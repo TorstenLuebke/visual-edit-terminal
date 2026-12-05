@@ -5,7 +5,7 @@ use std::env;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdout, Command, ExitCode, Stdio};
+use std::process::{Child, ChildStdout, Command, ExitCode, ExitStatus, Stdio};
 use std::thread::{self, JoinHandle};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -13,6 +13,21 @@ use shelldeck_shell::{
     BackgroundJobInfo, DirectoryEntry, ErrorTarget, PipelineInput, ProcessCommand, ProcessResult,
     ShellEngine, ShellHost, ShellPathKind, StreamTarget,
 };
+
+// Preserve the conventional 128 + signal status on POSIX, including Ctrl+C.
+fn process_exit_code(status: ExitStatus) -> i32 {
+    if let Some(code) = status.code() {
+        return code;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::ExitStatusExt;
+        if let Some(signal) = status.signal() {
+            return 128 + signal;
+        }
+    }
+    1
+}
 
 struct TrackedJob {
     id: u32,
@@ -207,10 +222,13 @@ impl CliHost {
             return Ok(Some(line));
         }
 
-        // The editor owns mouse tracking only while a command line is active.
-        // ShellDeck's terminal grid routes left clicks to Reedline and resets
-        // these modes before a foreground program is started.
+        // Private GUI-only mode 9696 identifies our editor, not just generic
+        // bracketed paste (which foreground applications may also enable).
+        let gui_tab = self.precommand_file.is_some() || self.precommand_skip_file.is_some();
         let mut stdout = io::stdout();
+        if gui_tab {
+            stdout.write_all(b"\x1b[?9696h")?;
+        }
         stdout.write_all(b"\x1b[?1000h\x1b[?1006h")?;
         stdout.flush()?;
 
@@ -219,6 +237,7 @@ impl CliHost {
 
         let reset_result = stdout
             .write_all(b"\x1b[?1000l\x1b[?1006l")
+            .and_then(|_| if gui_tab { stdout.write_all(b"\x1b[?9696l") } else { Ok(()) })
             .and_then(|_| stdout.flush());
         reset_result?;
 
@@ -333,11 +352,12 @@ impl ShellHost for CliHost {
             .args(&command.args)
             .current_dir(working_dir)
             .envs(variables.iter().map(|(key, value)| (key.as_str(), value.as_str())))
+            .envs(&command.environment)
             .stdin(Stdio::inherit())
             .stdout(Stdio::inherit())
             .stderr(Stdio::inherit())
             .status()?;
-        Ok(Some(status.code().unwrap_or(1)))
+        Ok(Some(process_exit_code(status)))
     }
 
     fn run_pipeline(
@@ -358,13 +378,13 @@ impl ShellHost for CliHost {
         let result = if matches!(stdout, StreamTarget::Capture) {
             let output = last_child.wait_with_output()?;
             ProcessResult {
-                status: output.status.code().unwrap_or(1),
+                status: process_exit_code(output.status),
                 stdout: output.stdout,
             }
         } else {
             let status = last_child.wait()?;
             ProcessResult {
-                status: status.code().unwrap_or(1),
+                status: process_exit_code(status),
                 stdout: Vec::new(),
             }
         };
@@ -505,7 +525,8 @@ fn spawn_pipeline_children(
         command
             .args(&spec.args)
             .current_dir(working_dir)
-            .envs(variables.iter().map(|(key, value)| (key.as_str(), value.as_str())));
+            .envs(variables.iter().map(|(key, value)| (key.as_str(), value.as_str())))
+            .envs(&spec.environment);
 
         if index == 0 {
             if input_bytes.is_some() {
@@ -590,7 +611,7 @@ fn refresh_job(job: &mut TrackedJob) -> io::Result<Option<i32>> {
     for (child, status) in job.children.iter_mut().zip(job.statuses.iter_mut()) {
         if status.is_none() {
             if let Some(exit_status) = child.try_wait()? {
-                *status = Some(exit_status.code().unwrap_or(1));
+                *status = Some(process_exit_code(exit_status));
             }
         }
     }
@@ -604,7 +625,7 @@ fn refresh_job(job: &mut TrackedJob) -> io::Result<Option<i32>> {
 fn finish_job(job: &mut TrackedJob) -> io::Result<i32> {
     for (child, status) in job.children.iter_mut().zip(job.statuses.iter_mut()) {
         if status.is_none() {
-            *status = Some(child.wait()?.code().unwrap_or(1));
+            *status = Some(process_exit_code(child.wait()?));
         }
     }
     join_writers(std::mem::take(&mut job.writers))?;
@@ -669,7 +690,7 @@ fn run_shell(
             None => format!("{} > ", cwd.display()),
         };
         let Some(input) = host.read_prompted_line(&prompt)? else {
-            return Ok(0);
+            return Ok(shell.last_status());
         };
 
         if !input.trim().is_empty() && !host.consume_precommand_skip() {

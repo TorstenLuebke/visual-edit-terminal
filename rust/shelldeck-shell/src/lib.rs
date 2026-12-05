@@ -50,6 +50,8 @@ pub enum ErrorTarget {
 pub struct ProcessCommand {
     pub program: OsString,
     pub args: Vec<OsString>,
+    /// Command-local environment, overriding the shared shell environment.
+    pub environment: BTreeMap<String, String>,
     pub stderr: ErrorTarget,
 }
 
@@ -315,7 +317,7 @@ fn parse_script_case_header<H: ShellHost>(
         host,
     )? {
         match token {
-            Token::Word(word) => words.push(word),
+            Token::Word(word, _) => words.push(word),
             _ => return Err("case-Kopf darf nur Argumente enthalten.".to_owned()),
         }
     }
@@ -406,7 +408,7 @@ fn parse_script_case_patterns<H: ShellHost>(
             host,
         )?;
         match tokens.pop() {
-            Some(Token::Word(pattern)) if tokens.is_empty() => parsed.push(pattern),
+            Some(Token::Word(pattern, _)) if tokens.is_empty() => parsed.push(pattern),
             _ => return Err("Jedes case-Muster muss genau ein Wort ergeben.".to_owned()),
         }
     }
@@ -585,7 +587,7 @@ fn parse_script_for_header<H: ShellHost>(
         host,
     )? {
         match token {
-            Token::Word(word) => words.push(word),
+            Token::Word(word, _) => words.push(word),
             _ => return Err("for-Kopf darf nur Argumente enthalten.".to_owned()),
         }
     }
@@ -644,6 +646,10 @@ impl ShellEngine {
 
     pub fn history(&self) -> &[String] {
         &self.history
+    }
+
+    pub fn last_status(&self) -> i32 {
+        self.last_status
     }
 
     pub fn variables(&self) -> &BTreeMap<String, String> {
@@ -903,8 +909,14 @@ impl ShellEngine {
             self.last_status,
             host,
         )
-        .map_err(ShellError::Parse)?;
-        let commands = parse_tokens(tokens).map_err(ShellError::Parse)?;
+        .map_err(|message| {
+            self.last_status = 2;
+            ShellError::Parse(message)
+        })?;
+        let commands = parse_tokens(tokens).map_err(|message| {
+            self.last_status = 2;
+            ShellError::Parse(message)
+        })?;
         let mut last_result = CommandResult::default();
         for command in commands {
             let should_run = match command.condition {
@@ -916,12 +928,18 @@ impl ShellEngine {
                 continue;
             }
             let command_label = format_command_label(&command.stages, command.background);
-            last_result = self.execute_stages(
+            last_result = match self.execute_stages(
                 command.stages,
                 command.background,
                 &command_label,
                 host,
-            )?;
+            ) {
+                Ok(result) => result,
+                Err(error) => {
+                    self.last_status = if matches!(&error, ShellError::Parse(_)) { 2 } else { 1 };
+                    return Err(error);
+                }
+            };
             self.last_status = last_result.status;
             if last_result.should_exit
                 || self.pending_loop_control.is_some()
@@ -940,6 +958,19 @@ impl ShellEngine {
         command_line: &str,
         host: &mut H,
     ) -> Result<CommandResult, ShellError> {
+        // A bare assignment follows the existing ShellDeck variable model.
+        if stages.len() == 1 && stages[0].words.is_empty() {
+            self.variables.extend(stages[0].environment.clone());
+            return Ok(CommandResult::default());
+        }
+        // Stateful builtins/functions need their own assignment scoping rules;
+        // do not silently execute them with incorrect scope.
+        for stage in &stages {
+            if !stage.environment.is_empty() && (self.functions.contains_key(&stage.words[0])
+                || (is_builtin(&stage.words[0]) && !pipeline_safe_builtin(&stage.words))) {
+                return Err(ShellError::Parse("Temporary assignments before stateful builtins or functions are not supported.".to_owned()));
+            }
+        }
         if stages
             .iter()
             .any(|stage| self.functions.contains_key(&stage.words[0]))
@@ -1007,11 +1038,22 @@ impl ShellEngine {
                 } else {
                     piped_bytes.take()
                 };
-                let (result, output) = self.execute_builtin(
+                let saved = if stages[index].environment.is_empty() {
+                    None
+                } else {
+                    let saved = self.variables.clone();
+                    self.variables.extend(stages[index].environment.clone());
+                    Some(saved)
+                };
+                let result = self.execute_builtin(
                     &stages[index].words,
                     stdin_bytes.as_deref(),
                     host,
-                )?;
+                );
+                if let Some(saved) = saved {
+                    self.variables = saved;
+                }
+                let (result, output) = result?;
                 last_result = result;
 
                 if index + 1 == stage_count {
@@ -1044,6 +1086,7 @@ impl ShellEngine {
                         .map(|arg| OsString::from(arg.as_str()))
                         .collect(),
                     stderr,
+                    environment: stage.environment.clone(),
                 });
             }
 
@@ -2961,6 +3004,7 @@ struct Redirection {
 
 #[derive(Debug, Default)]
 struct ParsedStage {
+    environment: BTreeMap<String, String>,
     words: Vec<String>,
     stdin: Option<String>,
     stdout: Option<Redirection>,
@@ -2969,7 +3013,7 @@ struct ParsedStage {
 
 #[derive(Debug)]
 enum Token {
-    Word(String),
+    Word(String, bool),
     Pipe,
     Background,
     CommandSeparator,
@@ -3033,7 +3077,14 @@ fn parse_pipeline(
     let mut tokens = tokens.into_iter().peekable();
     while let Some(token) = tokens.next() {
         match token {
-            Token::Word(word) => stage.words.push(word),
+            Token::Word(word, assignment) => {
+                if assignment && stage.words.is_empty() {
+                    let (name, value) = word.split_once('=').expect("assignment word");
+                    stage.environment.insert(name.to_owned(), value.to_owned());
+                } else {
+                    stage.words.push(word);
+                }
+            }
             Token::Pipe => {
                 if stage.words.is_empty() {
                     return Err("Pipe ohne vorherigen Befehl.".to_owned());
@@ -3072,7 +3123,8 @@ fn parse_pipeline(
             }
         }
     }
-    if stage.words.is_empty() {
+    if stage.words.is_empty() && (stage.environment.is_empty() || !stages.is_empty()
+        || background || stage.stdin.is_some() || stage.stdout.is_some() || stage.stderr.is_some()) {
         return Err(if stages.is_empty() {
             "Nach einer Umleitung fehlt ein Befehl.".to_owned()
         } else {
@@ -3100,7 +3152,7 @@ fn take_redirection_path(
     tokens: &mut std::iter::Peekable<std::vec::IntoIter<Token>>,
 ) -> Result<String, String> {
     match tokens.next() {
-        Some(Token::Word(path)) => Ok(path),
+        Some(Token::Word(path, _)) => Ok(path),
         _ => Err("Nach einer Umleitung muss ein Dateipfad stehen.".to_owned()),
     }
 }
@@ -3406,10 +3458,23 @@ fn tokenize<H: ShellHost>(
     let mut tokens = Vec::new();
     let mut word = String::new();
     let mut started = false;
+    let mut assignment_word = false;
     let mut quote: Option<char> = None;
     let mut chars = line.chars().peekable();
 
     while let Some(ch) = chars.next() {
+        if !started && quote.is_none() {
+            // Only a literal, unquoted NAME= prefix is an assignment. A
+            // quoted/expanded program name containing '=' remains a word.
+            assignment_word = false;
+            if valid_variable_start(ch) {
+                let mut rest = chars.clone();
+                while rest.peek().is_some_and(|c| valid_variable_continue(*c)) {
+                    rest.next();
+                }
+                assignment_word = rest.peek() == Some(&'=');
+            }
+        }
         if quote == Some('\'') {
             if ch == '\'' {
                 quote = None;
@@ -3507,7 +3572,7 @@ fn tokenize<H: ShellHost>(
         }
 
         if matches!(ch, '1' | '2') && !started && chars.peek() == Some(&'>') {
-            flush_word(&mut tokens, &mut word, &mut started);
+            flush_word(&mut tokens, &mut word, &mut started, assignment_word);
             chars.next();
             let append = chars.peek() == Some(&'>');
             if append {
@@ -3527,7 +3592,7 @@ fn tokenize<H: ShellHost>(
                 started = true;
             }
             '|' => {
-                flush_word(&mut tokens, &mut word, &mut started);
+                flush_word(&mut tokens, &mut word, &mut started, assignment_word);
                 if chars.peek() == Some(&'|') {
                     chars.next();
                     tokens.push(Token::OrIf);
@@ -3536,11 +3601,11 @@ fn tokenize<H: ShellHost>(
                 }
             }
             '<' => {
-                flush_word(&mut tokens, &mut word, &mut started);
+                flush_word(&mut tokens, &mut word, &mut started, assignment_word);
                 tokens.push(Token::RedirectInput);
             }
             '>' => {
-                flush_word(&mut tokens, &mut word, &mut started);
+                flush_word(&mut tokens, &mut word, &mut started, assignment_word);
                 let append = chars.peek() == Some(&'>');
                 if append {
                     chars.next();
@@ -3548,11 +3613,11 @@ fn tokenize<H: ShellHost>(
                 tokens.push(Token::RedirectOutput { append });
             }
             ';' => {
-                flush_word(&mut tokens, &mut word, &mut started);
+                flush_word(&mut tokens, &mut word, &mut started, assignment_word);
                 tokens.push(Token::CommandSeparator);
             }
             '&' => {
-                flush_word(&mut tokens, &mut word, &mut started);
+                flush_word(&mut tokens, &mut word, &mut started, assignment_word);
                 if chars.peek() == Some(&'&') {
                     chars.next();
                     tokens.push(Token::AndIf);
@@ -3560,7 +3625,7 @@ fn tokenize<H: ShellHost>(
                     tokens.push(Token::Background);
                 }
             }
-            ' ' | '\t' => flush_word(&mut tokens, &mut word, &mut started),
+            ' ' | '\t' => flush_word(&mut tokens, &mut word, &mut started, assignment_word),
             _ => {
                 word.push(ch);
                 started = true;
@@ -3570,13 +3635,13 @@ fn tokenize<H: ShellHost>(
     if quote.is_some() {
         return Err("Nicht geschlossenes Anführungszeichen.".to_owned());
     }
-    flush_word(&mut tokens, &mut word, &mut started);
+    flush_word(&mut tokens, &mut word, &mut started, assignment_word);
     Ok(tokens)
 }
 
-fn flush_word(tokens: &mut Vec<Token>, word: &mut String, started: &mut bool) {
+fn flush_word(tokens: &mut Vec<Token>, word: &mut String, started: &mut bool, assignment: bool) {
     if *started {
-        tokens.push(Token::Word(std::mem::take(word)));
+        tokens.push(Token::Word(std::mem::take(word), assignment));
         *started = false;
     }
 }

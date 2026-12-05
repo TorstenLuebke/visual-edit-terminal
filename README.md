@@ -561,3 +561,10 @@ prüfen außerdem Tabstopps und automatische Zeilenumbrüche am rechten Rand.
 Das ist noch keine vollständige Behebung vereinzelt fehlplatzierter Zeichen
 bei mehrspaltigen `dir`/`ls`-Ausgaben; hierzu müssen PTY-Bytefolge,
 VT-Zellposition und Qt-Rendering getrennt geprüft werden.
+
+### ShellDeck Shell 2.16.22: Eingabe, Auswahl und Downloads
+
+- `NAME=WERT programm` und mehrere vorangestellte Zuweisungen werden pro externem Befehl bzw. pro Pipe-Stufe übergeben. Die Shell-Umgebung bleibt unverändert. Beispiel: `WELTKI_TEST_BLENDER=1 python -m pytest -q`.
+- Linksklick und Ziehen markieren Text, Strg+Linksklick positioniert den Reedline-Eingabecursor. Doppelklick wählt ein Wort, Dreifachklick eine sichtbare Zeile. Über den Rand ziehen blättert im vorhandenen Scrollback. Das Kontextmenü bietet auch den gesamten gespeicherten Verlauf. Umschalt+Ziehen erzwingt weiterhin Auswahl in Anwendungen mit Mausmodus.
+- Für Fortschrittsanzeigen mit CR/ANSI ist die Ansicht Echtes Terminal erforderlich. Die klassische Textansicht emuliert keine vollständige VT-Semantik.
+- Nach Aktualisierung der Python-Dateien muss auch die Rust-Shell mit `cargo build --release` neu gebaut werden. Details, Grenzen und Prüfungen: [ShellDeck 2.16.22 – Fehlerbehebung](docs/native_shell_2.16.22.md).

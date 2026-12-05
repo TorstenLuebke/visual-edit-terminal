@@ -142,6 +142,14 @@ class TerminalGridView(QWidget):
         self._sel_anchor = None
         self._sel_head = None
         self._local_mouse_selection = False
+        self._selection_explicit = False
+        self._editor_mouse_press = False
+        self._double_click = None
+        self._selection_scroll_timer = QTimer(self)
+        self._selection_scroll_timer.setInterval(150)
+        self._selection_scroll_timer.timeout.connect(self._scroll_selection)
+        self._selection_scroll_direction = None
+        self._selection_scroll_column = 0
         # VT escape sequences can straddle PTY reader chunks.
         self._selection_control_tail = b""
         # Reedline asks the terminal for the cursor position (CSI 6 n) before
@@ -355,7 +363,12 @@ class TerminalGridView(QWidget):
         redraw_with_erase = b"\x1b[K" in raw or any(
             b"\x1b[" + n + b"K" in raw for n in (b"0", b"1", b"2")
         )
-        self._repaint_dirty(force_shell_full=redraw_with_erase)
+        # ShellDeck's foreground progress writers use CSI K to replace one
+        # line. Keep the established full repaint workaround for line editors
+        # and other shells, but not for every native-shell download update.
+        native_shell = str(getattr(self.parentWidget(), "shell_type", "")).lower() == "shelldeck"
+        self._repaint_dirty(force_shell_full=redraw_with_erase and (
+            not native_shell or self._shelldeck_line_editor_active()))
 
     def _invalidate_selection_on_screen_erase(self, data) -> None:
         """Drop stale highlights only for explicit whole-screen erasures.
@@ -548,7 +561,8 @@ class TerminalGridView(QWidget):
         # dem Programm, nicht dem pyte-Verlauf. Umschalt erzwingt Scrollback.
         delta = event.angleDelta().y()
         if (
-            self._mouse_tracking_level()
+            not self._local_mouse_selection
+            and self._mouse_tracking_level()
             and not self._shelldeck_line_editor_active()
             and not (event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         ):
@@ -578,6 +592,8 @@ class TerminalGridView(QWidget):
             self._model.scroll_history("up")
         elif delta < 0:
             self._model.scroll_history("down")
+        if self._local_mouse_selection:
+            self._extend_selection(*self._cell_at(event.position().toPoint()))
         self.update()
         event.accept()
 
@@ -681,9 +697,9 @@ class TerminalGridView(QWidget):
         host = self.parentWidget()
         if str(getattr(host, "shell_type", "")).strip().lower() != "shelldeck":
             return False
-        # Reedline brackets its editable prompt with DECSET 2004. Use that
-        # screen-local signal rather than guessing from the visible prompt.
-        return self._model.bracketed_paste()
+        # Native GUI shell marks its editor explicitly; foreground programs
+        # using ordinary bracketed paste are not mistaken for Reedline.
+        return self._model.shelldeck_editor_active()
 
     @staticmethod
     def _button_name(button):
@@ -704,14 +720,14 @@ class TerminalGridView(QWidget):
                 return name
         return None
 
-    def _send_sgr_mouse(self, kind, event, button="left") -> None:
+    def _send_sgr_mouse(self, kind, event, button="left", *, editor_click=False) -> None:
         row, col = self._cell_at(event.position().toPoint())
         mods = event.modifiers()
         self.dataReady.emit(encode_sgr_mouse(
             kind, row, col, button=button,
             shift=bool(mods & Qt.KeyboardModifier.ShiftModifier),
             alt=bool(mods & Qt.KeyboardModifier.AltModifier),
-            ctrl=bool(mods & Qt.KeyboardModifier.ControlModifier),
+            ctrl=not editor_click and bool(mods & Qt.KeyboardModifier.ControlModifier),
         ))
 
     # --- Mausauswahl / Zwischenablage ------------------------------------
@@ -724,100 +740,145 @@ class TerminalGridView(QWidget):
         row = max(0, min(rows - 1, row))
         return row, col
 
+    def _application_mouse_active(self, event):
+        return (self._mouse_tracking_level() and not self._shelldeck_line_editor_active()
+                and not (event.modifiers() & Qt.KeyboardModifier.ShiftModifier))
+
+    def _start_selection(self, row, first, last, *, explicit=False):
+        self._local_mouse_selection = True
+        self._selection_explicit = explicit
+        self._sel_anchor = (row, first)
+        self._sel_head = (row, last)
+        self._sel_anchor_row_id = self._selection_row_id(row)
+        self._sel_head_row_id = self._sel_anchor_row_id
+        self._selection_frozen_text = None
+        self.update()
+
     def mousePressEvent(self, event) -> None:
         self.setFocus()
-        # Shift behält die lokale Auswahl, selbst wenn die TUI Mausberichte
-        # aktiviert hat; ein Rechtsklick mit Shift oeffnet das Kontextmenue.
         button = self._button_name(event.button())
-        shell_editor_active = self._shelldeck_line_editor_active()
-        if shell_editor_active and not (
-            event.modifiers() & Qt.KeyboardModifier.ShiftModifier
-        ):
-            if event.button() == Qt.MouseButton.LeftButton:
-                self.clear_selection()
-                self._local_mouse_selection = False
-                self._send_sgr_mouse("press", event, "left")
-                event.accept()
-                return
-            if event.button() == Qt.MouseButton.MiddleButton:
-                self.paste_clipboard(selection=True)
-                event.accept()
-                return
-            if event.button() == Qt.MouseButton.RightButton:
-                super().mousePressEvent(event)
-                return
-        if button and self._mouse_tracking_level() and not (
-            event.modifiers() & Qt.KeyboardModifier.ShiftModifier
-        ):
+        mods = event.modifiers()
+        self._editor_mouse_press = False
+        if (button == "left" and self._shelldeck_line_editor_active()
+                and mods & Qt.KeyboardModifier.ControlModifier
+                and not mods & Qt.KeyboardModifier.ShiftModifier):
+            # Ctrl+click retains Reedline's click-to-cursor without stealing
+            # normal terminal text selection. Do not send the Ctrl modifier.
             self.clear_selection()
-            self._local_mouse_selection = False
+            self._editor_mouse_press = True
+            self._send_sgr_mouse("press", event, "left", editor_click=True)
+            event.accept()
+            return
+        if button and self._application_mouse_active(event):
+            self.clear_selection()
             self._send_sgr_mouse("press", event, button)
             event.accept()
             return
-        if event.button() == Qt.MouseButton.LeftButton and self._model is not None:
-            self._local_mouse_selection = True
-            self._sel_anchor = self._cell_at(event.position().toPoint())
-            self._sel_head = self._sel_anchor
-            self._sel_anchor_row_id = self._selection_row_id(self._sel_anchor[0])
-            self._sel_head_row_id = self._sel_anchor_row_id
-            self._selection_frozen_text = None
-            self.update()
+        if button == "left" and self._model is not None:
+            row, col = self._cell_at(event.position().toPoint())
+            previous = self._double_click
+            self._double_click = None
+            triple = (previous is not None
+                      and monotonic() - previous[0] <= QApplication.doubleClickInterval() / 1000
+                      and previous[1] == self._selection_row_id(row)
+                      and abs(previous[2] - col) <= 1)
+            if triple:
+                self._start_selection(row, 0, self._model.cols - 1, explicit=True)
+            else:
+                self._start_selection(row, col, col)
             event.accept()
             return
-        if event.button() == Qt.MouseButton.MiddleButton and self._model is not None:
+        if button == "middle" and self._model is not None:
             self.paste_clipboard(selection=True)
             event.accept()
             return
         super().mousePressEvent(event)
 
+    def mouseDoubleClickEvent(self, event) -> None:
+        if (event.button() != Qt.MouseButton.LeftButton or self._model is None
+                or self._application_mouse_active(event)
+                or (self._shelldeck_line_editor_active()
+                    and event.modifiers() & Qt.KeyboardModifier.ControlModifier)):
+            self.mousePressEvent(event)
+            return
+        row, col = self._cell_at(event.position().toPoint())
+        cells = self._model.row_cells(row)
+        def category(index):
+            value = cells[index]["char"]
+            if value.isspace():
+                return "space"
+            return "word" if value.isalnum() or value == "_" else "punctuation"
+        kind = category(col)
+        first = last = col
+        if kind != "punctuation":
+            while first > 0 and category(first - 1) == kind:
+                first -= 1
+            while last + 1 < len(cells) and category(last + 1) == kind:
+                last += 1
+        self._start_selection(row, first, last, explicit=True)
+        self._double_click = (monotonic(), self._selection_row_id(row), col)
+        event.accept()
+
+    def _extend_selection(self, row, col):
+        self._sel_head = (row, col)
+        self._sel_head_row_id = self._selection_row_id(row)
+        self._selection_frozen_text = None
+        self.update()
+
+    def _scroll_selection(self):
+        if not self._local_mouse_selection or self._model is None:
+            self._selection_scroll_timer.stop()
+            return
+        direction = self._selection_scroll_direction
+        if direction and self._model.scroll_history(direction):
+            row = 0 if direction == "up" else self._model.rows - 1
+            self._extend_selection(row, self._selection_scroll_column)
+
     def mouseMoveEvent(self, event) -> None:
+        if self._local_mouse_selection and event.buttons() & Qt.MouseButton.LeftButton:
+            pos = event.position().toPoint()
+            row, col = self._cell_at(pos)
+            self._extend_selection(row, col)
+            self._selection_scroll_column = col
+            self._selection_scroll_direction = ("up" if pos.y() < 0 else
+                                                "down" if pos.y() >= self.height() else None)
+            if self._selection_scroll_direction:
+                if not self._selection_scroll_timer.isActive():
+                    self._selection_scroll_timer.start()
+            else:
+                self._selection_scroll_timer.stop()
+            event.accept()
+            return
+        if self._editor_mouse_press:
+            event.accept()
+            return
         level = self._mouse_tracking_level()
-        if level and not self._local_mouse_selection and not (
-            event.modifiers() & Qt.KeyboardModifier.ShiftModifier
-        ):
+        if self._application_mouse_active(event):
             pressed = self._drag_button(event.buttons())
             if level == 1003 or (level == 1002 and pressed):
                 self._send_sgr_mouse("drag" if pressed else "move", event,
                                      pressed or "left")
                 event.accept()
                 return
-        if self._sel_anchor is not None and (event.buttons() & Qt.MouseButton.LeftButton):
-            self._sel_head = self._cell_at(event.position().toPoint())
-            self._sel_head_row_id = self._selection_row_id(self._sel_head[0])
-            self._selection_frozen_text = None
-            self.update()
-            event.accept()
-            return
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event) -> None:
         button = self._button_name(event.button())
-        if self._shelldeck_line_editor_active() and not (
-            event.modifiers() & Qt.KeyboardModifier.ShiftModifier
-        ):
-            if event.button() in (
-                Qt.MouseButton.LeftButton, Qt.MouseButton.MiddleButton
-            ):
-                event.accept()
-                return
-            if event.button() == Qt.MouseButton.RightButton:
-                super().mouseReleaseEvent(event)
-                return
-        if button and self._mouse_tracking_level() and not self._local_mouse_selection and not (
-            event.modifiers() & Qt.KeyboardModifier.ShiftModifier
-        ):
-            self._send_sgr_mouse("release", event, button)
-            event.accept()
-            return
-        if event.button() == Qt.MouseButton.LeftButton and self._sel_anchor is not None:
+        if button == "left" and self._local_mouse_selection:
+            self._selection_scroll_timer.stop()
             self._local_mouse_selection = False
-            # Text unmittelbar festhalten: spätere Scroll-/PTY-Ausgaben ändern
-            # niemals rückwirkend den Inhalt der abgeschlossenen Auswahl.
             if self.has_selection():
                 self._selection_frozen_text = self._selection_text_visible()
-            # Reiner Klick ohne Ziehen hebt die Auswahl auf.
-            if self._sel_head == self._sel_anchor:
+            else:
                 self.clear_selection()
+            event.accept()
+            return
+        if button == "left" and self._editor_mouse_press:
+            self._editor_mouse_press = False
+            event.accept()
+            return
+        if button and self._application_mouse_active(event):
+            self._send_sgr_mouse("release", event, button)
             event.accept()
             return
         super().mouseReleaseEvent(event)
@@ -835,6 +896,9 @@ class TerminalGridView(QWidget):
         select_action = menu.addAction("Alles Sichtbare markieren")
         select_action.setEnabled(self._model is not None)
         select_action.triggered.connect(self.select_all_visible)
+        all_action = menu.addAction(self.tr("Gesamten Terminalverlauf markieren"))
+        all_action.setEnabled(self._model is not None)
+        all_action.triggered.connect(self.select_all_history)
         clear_action = menu.addAction("Markierung aufheben")
         clear_action.setEnabled(self.has_selection())
         clear_action.triggered.connect(self.clear_selection)
@@ -1033,6 +1097,7 @@ class TerminalGridView(QWidget):
         """Nur die sichtbare VT-Seite markieren, nicht unbemerkt Scrollback."""
         if self._model is None:
             return
+        self._selection_explicit = True
         self._sel_anchor = (0, 0)
         self._sel_head = (self._model.rows - 1, self._model.cols - 1)
         self._sel_anchor_row_id = self._selection_row_id(0)
@@ -1040,7 +1105,24 @@ class TerminalGridView(QWidget):
         self._selection_frozen_text = self._selection_text_visible()
         self.update()
 
+    def select_all_history(self) -> None:
+        if self._model is None:
+            return
+        rows, _ = self._selection_rows()
+        if not rows:
+            return
+        self._selection_explicit = True
+        self._sel_anchor = (0, 0)
+        self._sel_head = (len(rows) - 1, self._model.cols - 1)
+        self._sel_anchor_row_id = id(rows[0])
+        self._sel_head_row_id = id(rows[-1])
+        self._selection_frozen_text = self._selection_text_visible()
+        self.update()
+
     def clear_selection(self) -> None:
+        self._local_mouse_selection = False
+        self._selection_explicit = False
+        self._selection_scroll_timer.stop()
         if self._sel_anchor is not None or self._sel_head is not None:
             self._sel_anchor = None
             self._sel_head = None
@@ -1051,7 +1133,9 @@ class TerminalGridView(QWidget):
 
     def has_selection(self) -> bool:
         return self._sel_anchor is not None and self._sel_head is not None \
-            and self._sel_anchor != self._sel_head
+            and (getattr(self, "_selection_explicit", False)
+                 or self._sel_anchor != self._sel_head
+                 or self._sel_anchor_row_id != self._sel_head_row_id)
 
     def _selection_row_id(self, row):
         """Identität der pyte-Verlaufszeile, nicht ihrer Viewport-Position."""
@@ -1062,27 +1146,43 @@ class TerminalGridView(QWidget):
         except (IndexError, KeyError, TypeError):
             return None
 
-    def _selection_viewport_rows(self):
-        """Anker nach Scrollen an die ursprüngliche Verlaufszeile binden."""
-        if not self.has_selection() or self._model is None:
-            return None
-        a = getattr(self, "_sel_anchor_row_id", None)
-        b = getattr(self, "_sel_head_row_id", None)
+    def _selection_rows(self):
+        screen = self._model.screen
+        visible = [screen.buffer[y] for y in range(self._model.rows)]
+        if self._model.in_alternate_screen():
+            return visible, 0
+        history = getattr(screen, "history", None)
+        top = list(history.top) if history is not None else []
+        bottom = list(history.bottom) if history is not None else []
+        return top + visible + bottom, len(top)
+
+    def _selection_bounds(self, rows):
+        indices = {id(row): i for i, row in enumerate(rows)}
+        a = indices.get(getattr(self, "_sel_anchor_row_id", None))
+        b = indices.get(getattr(self, "_sel_head_row_id", None))
         if a is None or b is None:
             return None
-        visible = {self._selection_row_id(y): y for y in range(self._model.rows)}
-        if a not in visible or b not in visible:
-            return None
-        return (visible[a], self._sel_anchor[1]), (visible[b], self._sel_head[1])
+        ends = ((a, self._sel_anchor[1]), (b, self._sel_head[1]))
+        return tuple(sorted(ends))
 
     def _normalized_selection(self):
-        if not self.has_selection():
+        if not self.has_selection() or self._model is None:
             return None
-        endpoints = self._selection_viewport_rows()
-        if endpoints is None:
+        # Fast path for ordinary viewport selections.
+        visible = [self._model.screen.buffer[y] for y in range(self._model.rows)]
+        bounds = self._selection_bounds(visible)
+        if bounds is not None:
+            return bounds
+        rows, offset = self._selection_rows()
+        bounds = self._selection_bounds(rows)
+        if bounds is None:
             return None
-        a, b = endpoints
-        return (a, b) if a <= b else (b, a)
+        (a, c0), (b, c1) = bounds
+        end = offset + self._model.rows - 1
+        if b < offset or a > end:
+            return None
+        return ((max(a, offset) - offset, c0 if a >= offset else 0),
+                (min(b, end) - offset, c1 if b <= end else self._model.cols - 1))
 
     @staticmethod
     def _cell_inside_selection(x: int, y: int, selection) -> bool:
@@ -1101,18 +1201,27 @@ class TerminalGridView(QWidget):
         return self._selection_text_visible()
 
     def _selection_text_visible(self) -> str:
-        sel = self._normalized_selection()
-        if sel is None or self._model is None:
+        if not self.has_selection() or self._model is None:
             return ""
-        (r0, c0), (r1, c1) = sel
-        lines = self._model.display()
+        rows, _ = self._selection_rows()
+        bounds = self._selection_bounds(rows)
+        if bounds is None:
+            return ""
+        (r0, c0), (r1, c1) = bounds
+        screen = self._model.screen
+        active = screen.alternate if self._model.in_alternate_screen() else screen.normal
+        wraps = getattr(active, "_shelldeck_softwrap_rows", {})
         parts = []
         for y in range(r0, r1 + 1):
-            line = lines[y] if y < len(lines) else ""
+            row = rows[y]
             start = c0 if y == r0 else 0
-            end = (c1 + 1) if y == r1 else len(line)
-            parts.append(line[start:end].rstrip())
-        return "\n".join(parts)
+            end = c1 + 1 if y == r1 else self._model.cols
+            text = "".join(getattr(row.get(x), "data", " ") for x in range(start, end))
+            soft_wrap = y < r1 and id(row) in wraps
+            parts.append(text if soft_wrap else text.rstrip())
+            if y < r1 and not soft_wrap:
+                parts.append("\n")
+        return "".join(parts)
 
     def find_transcript_text(self, query: str, backward=False, restart=False) -> bool:
         """Search retained normal-screen history without scrolling the live VT model.

@@ -271,7 +271,9 @@ class TerminalGridViewTests(unittest.TestCase):
         self._select_visible_cells(view)
         self.assertEqual(view.selected_text(), "hallo")
         view.feed("\r\nsecond\r\nthird\r\nfourth\r\nfifth")
-        self.assertEqual(view.selected_text(), "")
+        # The original row is now retained in scrollback. Copy the original
+        # content, never a different row at its former screen position.
+        self.assertEqual(view.selected_text(), "hallo")
 
     def test_context_menu_copy_and_paste(self):
         from PySide6.QtWidgets import QApplication
@@ -280,9 +282,9 @@ class TerminalGridViewTests(unittest.TestCase):
         QApplication.clipboard().setText("vorher")
         menu = view._create_context_menu()
         actions = [a for a in menu.actions() if not a.isSeparator()]
-        self.assertEqual(len(actions), 6)
-        self.assertEqual(actions[4].text(), "VT-Diagnose: Modell und Ansicht speichern …")
-        self.assertTrue(actions[4].isEnabled())
+        self.assertEqual(len(actions), 7)
+        self.assertEqual(actions[5].text(), "VT-Diagnose: Modell und Ansicht speichern …")
+        self.assertTrue(actions[5].isEnabled())
         self.assertFalse(actions[0].isEnabled())
         self.assertTrue(actions[1].isEnabled())
         self._select_visible_cells(view)
@@ -294,7 +296,7 @@ class TerminalGridViewTests(unittest.TestCase):
         view.dataReady.connect(lambda data: sent.append(bytes(data)))
         actions[1].trigger()
         self.assertEqual(sent[-1], b"hallo")
-        actions[3].trigger()
+        actions[4].trigger()
         self.assertFalse(view.has_selection())
         actions[2].trigger()
         self.assertTrue(view.has_selection())
@@ -509,6 +511,7 @@ class VtCellPaintIsolationTests(unittest.TestCase):
                                      (x, y))
 
 
+@unittest.skipUnless(vt.is_available(), "pyte not installed")
 class VtTraceInitialSnapshotTests(unittest.TestCase):
     """Startzustand muss bei spaeterem Rohdatenexport erhalten bleiben."""
 

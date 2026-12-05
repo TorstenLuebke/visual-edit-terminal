@@ -796,7 +796,8 @@ class PtyReaderThread(QThread):
                     if hasattr(proc, "isalive"):
                         proc.isalive()
                     actual_exit = getattr(proc, "exitstatus", None)
-                    if actual_exit is not None:
+                    if actual_exit is not None and (exit_code == 0 or int(actual_exit) != 0):
+                        # A zero child exit must not erase a transport error.
                         exit_code = int(actual_exit)
                 except (OSError, ValueError, TypeError):
                     pass
@@ -966,6 +967,7 @@ class PosixPtyChild:
             return False
 
     def read(self, size=4096):
+        import errno
         import select
 
         if self._closed or self.fd < 0:
@@ -976,11 +978,18 @@ class PosixPtyChild:
         if not ready:
             return b""
         try:
-            return os.read(self.fd, int(size))
+            data = os.read(self.fd, int(size))
+            if not data:
+                raise EOFError()
+            return data
         except BlockingIOError:
             return b""
-        except OSError:
-            raise EOFError()
+        except OSError as exc:
+            # Linux PTY masters report EIO when the last slave closes.
+            # Other I/O errors are real failures, not successful EOF.
+            if exc.errno == errno.EIO:
+                raise EOFError() from exc
+            raise
 
     def write(self, text):
         if self._closed or self.fd < 0 or not self.isalive():
@@ -2922,13 +2931,16 @@ class ShellDeckTerminalWidget(QWidget):
             if cursor.get("hidden", False):
                 return False
             row, column = int(cursor["y"]), int(cursor["x"])
-            rows = model.display()
-            if not (0 <= row < len(rows) and 0 <= column <= len(rows[row])):
+            if not (0 <= row < model.rows and 0 <= column <= model.cols):
                 return False
-            line = rows[row]
-            if line[column:].strip():
+            # The cursor's column is a cell coordinate, not a Unicode string
+            # index. Read just that row, including wide character cells.
+            cells = model.screen.buffer[row]
+            prefix = "".join(getattr(cells.get(x), "data", " ") for x in range(column))
+            suffix = "".join(getattr(cells.get(x), "data", " ") for x in range(column, model.cols))
+            if suffix.strip():
                 return False
-            return self.sync_shelldeck_context_from_prompt(line[:column].rstrip())
+            return self.sync_shelldeck_context_from_prompt(prefix.rstrip())
         except (AttributeError, TypeError, ValueError, IndexError):
             return False
 
@@ -7482,10 +7494,10 @@ class ShellDeckTerminalWidget(QWidget):
             str(getattr(self, "shell_type", "")).strip().lower() == "shelldeck"
             and model is not None
             and not model.in_alternate_screen()
-            and model.bracketed_paste()
+            and model.shelldeck_editor_active()
         ):
-            # Reedline's prompt owns mouse tracking while bracketed paste is
-            # active; prompt detection must not reset its click-to-cursor mode.
+            # The dedicated native editor marker distinguishes Reedline from
+            # other foreground programs using bracketed paste.
             return False
         screen = getattr(model, "screen", None)
         reset_mode = getattr(screen, "reset_mode", None)

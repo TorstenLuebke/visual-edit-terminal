@@ -589,3 +589,7 @@ are identified by their precommand channel and clear the desktop application's
 inherited venv before the first prompt. Standalone CLI launches without that
 channel retain the environment inherited from their caller. The parent
 application's process environment is never changed.
+
+### Temporary environment assignments (ShellDeck 2.16.22)
+
+`NAME=value program`, `NAME="two words" OTHER=value program`, and per-stage assignments in external pipelines override the environment of the respective process only. Standalone assignments follow ShellDeck's existing `set` variable model (shared shell variables, inherited by child processes). Temporary assignments before stateful builtins and shell functions are rejected explicitly. Expansion of complete compound lines remains ShellDeck-specific, not a complete Bash grammar. The GUI-only private DEC mode 9696 brackets the native Reedline editor so the GUI can distinguish it from application mouse tracking. Rebuild the executable together with the GUI updates.

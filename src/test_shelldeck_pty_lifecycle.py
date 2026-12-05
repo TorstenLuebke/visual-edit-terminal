@@ -131,11 +131,13 @@ class PtyReaderSignalIsolationTests(unittest.TestCase):
         stdout_signal, stderr_signal, error_signal, finish_signal = (
             RecordingSignal(), RecordingSignal(), RecordingSignal(), RecordingSignal()
         )
+        clear_input = RecordingSignal()
         process = SimpleNamespace(_reader=current_reader, _running=True,
                                   _stdout_buffer=bytearray(), _stderr_buffer=bytearray(),
                                   _error_string="", readyReadStandardOutput=stdout_signal,
                                   readyReadStandardError=stderr_signal, errorOccurred=error_signal,
-                                  finished=finish_signal, sender=lambda: old_reader)
+                                  finished=finish_signal, sender=lambda: old_reader,
+                                  _clear_posix_input=clear_input.emit)
         append(process, b"ALT")
         error(process, "old reader error")
         finished(process, 99, 0)
@@ -152,6 +154,7 @@ class PtyReaderSignalIsolationTests(unittest.TestCase):
         self.assertEqual(process._stdout_buffer, b"NEU")
         self.assertEqual(stdout_signal.events, [()])
         self.assertEqual(finish_signal.events, [(7, 0)])
+        self.assertEqual(clear_input.events, [()])
 
 
 class StaleRestoreTests(unittest.TestCase):

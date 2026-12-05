@@ -665,6 +665,11 @@ class VtScreen:
         mode = getattr(self.screen, "mode", set())
         return (2004 << 5) in mode or 2004 in mode
 
+    def shelldeck_editor_active(self) -> bool:
+        """ShellDeck-only GUI marker, distinct from generic bracketed paste."""
+        modes = getattr(self.screen, "mode", set())
+        return not self.in_alternate_screen() and (9696 << 5) in modes
+
     def sgr_mouse_tracking_level(self) -> int:
         """Aktiven xterm-Mausmodus zurueckgeben, oder 0 (normale Auswahl).
 
