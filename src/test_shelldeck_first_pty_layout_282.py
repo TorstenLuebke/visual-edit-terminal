@@ -54,6 +54,7 @@ class FirstPtyStartLayout282(unittest.TestCase):
             _initial_pty_hold_small_grid=False,
             _initial_pty_start_timer=startup,
             _initial_pty_timeout_timer=deadline,
+            _terminal_resize_timer=Timer(),
             _terminal_cleaned_up=False,
             _terminal_grid_size=lambda: tuple(size),
             process_uses_pty_engine=lambda: posix_pty,
@@ -74,6 +75,7 @@ class FirstPtyStartLayout282(unittest.TestCase):
             "_start_first_shell_after_layout", "_schedule_initial_pty_start",
             "_launch_initial_pty_shell", "_finish_initial_pty_shell_start",
             "_force_initial_pty_shell_start", "_on_terminal_grid_size",
+            "_schedule_terminal_size_update", "update_terminal_size",
         ):
             setattr(tab, name, MethodType(method(name), tab))
         tab._usable_initial_pty_geometry = method("_usable_initial_pty_geometry")
@@ -126,6 +128,9 @@ class FirstPtyStartLayout282(unittest.TestCase):
         size[:] = 58, 235
         tab._on_terminal_grid_size(*size)
         self.assertFalse(tab._initial_pty_hold_small_grid)
+        self.assertEqual(tab._terminal_resize_timer.starts, 1)
+        self.assertFalse([x for x in events if x[0] == "resize"])
+        tab.update_terminal_size()
         self.assertEqual([x for x in events if x[0] == "resize"],
                          [("resize", (58, 235))])
 
@@ -141,10 +146,14 @@ class FirstPtyStartLayout282(unittest.TestCase):
         self.assertEqual(events, [])
 
     def test_real_resize_failure_does_not_cache_wrong_geometry(self):
-        tab, _, events, _, _ = self.make_tab()
+        tab, size, events, _, _ = self.make_tab()
         tab.process._running = True
         tab.process.set_window_size = lambda *_: False
-        tab._on_terminal_grid_size(58, 235)
+        size[:] = 58, 235
+        tab._on_terminal_grid_size(*size)
+        self.assertEqual(tab._terminal_resize_timer.starts, 1)
+        self.assertFalse(events)
+        tab.update_terminal_size()
         self.assertFalse(getattr(tab, "_last_pty_size", None))
         self.assertEqual(events[-1][2]["success"], False)
 

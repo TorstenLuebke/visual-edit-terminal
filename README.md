@@ -568,3 +568,10 @@ VT-Zellposition und Qt-Rendering getrennt geprüft werden.
 - Linksklick und Ziehen markieren Text, Strg+Linksklick positioniert den Reedline-Eingabecursor. Doppelklick wählt ein Wort, Dreifachklick eine sichtbare Zeile. Über den Rand ziehen blättert im vorhandenen Scrollback. Das Kontextmenü bietet auch den gesamten gespeicherten Verlauf. Umschalt+Ziehen erzwingt weiterhin Auswahl in Anwendungen mit Mausmodus.
 - Für Fortschrittsanzeigen mit CR/ANSI ist die Ansicht Echtes Terminal erforderlich. Die klassische Textansicht emuliert keine vollständige VT-Semantik.
 - Nach Aktualisierung der Python-Dateien muss auch die Rust-Shell mit `cargo build --release` neu gebaut werden. Details, Grenzen und Prüfungen: [ShellDeck 2.16.22 – Fehlerbehebung](docs/native_shell_2.16.22.md).
+
+### ShellDeck Terminal 2.16.23: Größenänderungen
+
+- Höhenänderungen im normalen VT-Bildschirm erhalten Ausgabezeilen, Verlauf und Eingabecursor.
+- PTY-Größenmeldungen werden beim Ziehen zusammengefasst; fehlgeschlagene Meldungen werden nicht als erfolgreich gespeichert.
+- Die Korrektur übernimmt die in VisualEdit 1025–1026 praktisch bestätigte gemeinsame Terminaländerung; die eigenständige Qt-/PTY-Abnahme bleibt separat.
+- Beim Größenwechsel wird ein zurückgeblätterter Verlauf wieder an die aktuelle Ausgabe geführt. Details und Prüfungen: [Größenänderungen 2.16.23](docs/terminal_resize_2.16.23.md).

@@ -513,6 +513,64 @@ class VtScreen:
             normal.cursor.x = max(0, min(normal.columns, x))
         normal.dirty.update(range(rows))
 
+    def _main_height_snapshot(self, rows):
+        """Keep physical rows and the live cursor across height-only resizes.
+
+        pyte clips rows when shrinking, even when only unused space below
+        the prompt needs to disappear. Move the necessary prefix into the
+        bounded history instead; growing can bring those rows back. Never
+        rewrap text for a height-only change.
+        """
+        normal = self.screen.normal
+        history = getattr(normal, "history", None)
+        if normal.margins is not None or history is None or history.bottom:
+            return None
+        visible = [normal.buffer[y] for y in range(self._rows)]
+        past = list(history.top)
+        y = min(self._rows - 1, max(0, int(normal.cursor.y)))
+        x = int(normal.cursor.x)
+        if rows < self._rows:
+            last = max((i for i, line in enumerate(visible)
+                        if _row_has_text_cells(line)), default=-1)
+            shift = max(0, max(last, y) + 1 - rows)
+            past.extend(visible[:shift])
+            visible = visible[shift:shift + rows]
+            y = max(0, y - shift)
+        else:
+            take = min(rows - self._rows, len(past))
+            if take:
+                visible = past[-take:] + visible
+                past = past[:-take]
+                y += take
+        return past, visible, y, x
+
+    def _apply_main_height_snapshot(self, snapshot, rows):
+        past, visible, y, x = snapshot
+        normal = self.screen.normal
+        # Keep the original row objects, including styles and soft-wrap IDs.
+        normal.buffer.clear()
+        normal.buffer.update(enumerate(visible))
+        normal.history.top.clear()
+        normal.history.top.extend(past)
+        normal.cursor.y = min(rows - 1, y)
+        normal.cursor.x = x
+        normal.dirty.update(range(rows))
+
+    def _return_to_live_before_resize(self):
+        """Do not let pyte clip a paged-back view and lose retained output."""
+        if self.screen.alternate_active:
+            return
+        normal = self.screen.normal
+        history = getattr(normal, "history", None)
+        if history is None:
+            return
+        while history.bottom:
+            remaining = len(history.bottom)
+            normal.next_page()
+            history = normal.history
+            if len(history.bottom) >= remaining:
+                break  # Defensive: an unsupported history implementation.
+
     def resize(self, rows: int, cols: int) -> bool:
         """Ändert die Gittergröße. Gibt True zurück, wenn sich etwas geändert hat."""
         rows = max(1, int(rows))
@@ -521,13 +579,18 @@ class VtScreen:
             return False
         # Reflow uses original cell objects. pyte.Screen.resize would clip
         # them irretrievably before we could split the logical text lines.
+        self._return_to_live_before_resize()
         reflow = self._reflow_main_screen(rows, cols) if cols != self._cols else None
+        height_snapshot = (self._main_height_snapshot(rows)
+                           if cols == self._cols else None)
         self._rows, self._cols = rows, cols
         # pyte.Screen.resize erwartet (lines, columns) — andere Reihenfolge als
         # der Konstruktor (columns, lines).
         self.screen.resize(rows, cols)
         if reflow is not None:
             self._apply_main_reflow(reflow, rows)
+        elif height_snapshot is not None:
+            self._apply_main_height_snapshot(height_snapshot, rows)
         try:
             self.screen.dirty.update(range(rows))
         except Exception:

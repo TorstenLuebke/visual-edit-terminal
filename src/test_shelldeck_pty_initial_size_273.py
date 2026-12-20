@@ -103,6 +103,7 @@ class InitialSizeHandoff273(unittest.TestCase):
             return object()
 
         process = SimpleNamespace(
+            _clear_posix_input=lambda: events.append(("clear_input",)),
             availability_message=lambda: "",
             _command_line=lambda program, args: "/bin/bash -i",
             _working_directory="/tmp",
@@ -112,12 +113,13 @@ class InitialSizeHandoff273(unittest.TestCase):
             _handle_reader_finished=lambda *args: None,
         )
         start = extract_method("PtyTerminalProcess", "start", {
-            "sys": sys,
+            "sys": SimpleNamespace(platform="linux"),
             "PosixPtyChild": SimpleNamespace(spawn=spawn),
             "PtyReaderThread": Reader,
         })
         start(process, "/bin/bash", ["-i"])
         self.assertEqual(events, [
+            ("clear_input",),
             ("spawn", "/bin/bash -i", "/tmp", (46, 155)),
             ("reader_started",),
         ])

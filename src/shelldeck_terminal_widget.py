@@ -4852,15 +4852,19 @@ class ShellDeckTerminalWidget(QWidget):
             if not self._usable_initial_pty_geometry(size):
                 return
             self._initial_pty_hold_small_grid = False
+        if getattr(process, "_running", None) is False:
+            return
         if size == getattr(self, "_last_pty_size", None):
             return
-        self._last_pty_size = size
         rows, cols = size
         try:
-            setter(rows, cols)
-            getattr(self, "_vt_trace_event", lambda *_a, **_kw: None)("pty_resize", rows=rows, cols=cols, success=True)
+            success = setter(rows, cols) is not False
         except Exception:
-            getattr(self, "_vt_trace_event", lambda *_a, **_kw: None)("pty_resize", rows=rows, cols=cols, success=False)
+            success = False
+        if success:
+            self._last_pty_size = size
+        getattr(self, "_vt_trace_event", lambda *_a, **_kw: None)(
+            "pty_resize", rows=rows, cols=cols, success=success)
 
     def _reset_shell_transient_state(self):
         """Alte Echo-/Interaktionspuffer niemals in eine neue Shell übernehmen."""
@@ -7798,24 +7802,13 @@ class ShellDeckTerminalWidget(QWidget):
             if not self._usable_initial_pty_geometry(size):
                 return
             self._initial_pty_hold_small_grid = False
-        process = getattr(self, "process", None)
-        # A Qt grid can resize before the process has been started. Calling
-        # set_window_size then returns False, but the former code nevertheless
-        # recorded "success": true and cached a size the PTY never received.
-        if getattr(process, "_running", None) is False:
+        if getattr(getattr(self, "process", None), "_running", None) is False:
             return
-        setter = getattr(process, "set_window_size", None)
-        if callable(setter):
-            try:
-                result = setter(rows, cols)
-                success = result is not False
-            except Exception:
-                success = False
-            getattr(self, "_vt_trace_event", lambda *_a, **_kw: None)(
-                "pty_resize_from_grid", rows=int(rows), cols=int(cols),
-                success=success)
-            if success:
-                self._last_pty_size = size
+        # Use the same single-shot timer as the host resize path. Immediate
+        # grid notifications used to bypass it and trigger a Readline repaint
+        # for every cell crossed during a splitter drag. The timer reads the
+        # latest actual grid size, not the intermediate signal arguments.
+        self._schedule_terminal_size_update()
 
     @staticmethod
     def _new_qprocess_decoders():

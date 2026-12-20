@@ -262,7 +262,14 @@ class RealTerminalModeTests(unittest.TestCase):
     def test_grid_size_forwarded_to_pty(self):
         w = self._make_widget()
         w.set_real_terminal_mode(True)
+        w.terminal_grid.model().resize(11, 42)
+        w._last_pty_size = None
+        w.process.size = None
         w.terminal_grid.sizeChanged.emit(11, 42)
+        self.assertIsNone(w.process.size)
+        self.assertTrue(w._terminal_resize_timer.isActive())
+        w._terminal_resize_timer.stop()
+        w.update_terminal_size()
         self.assertEqual(w.process.size, (11, 42))
 
     def test_delayed_window_resize_does_not_restore_hidden_classic_size(self):
@@ -286,7 +293,13 @@ class RealTerminalModeTests(unittest.TestCase):
         self.assertTrue(w.set_real_terminal_mode(True))
         grid = w.terminal_grid
         grid.model().resize(11, 41)
+        w._last_pty_size = None
+        w.process.size = None
         w._on_terminal_grid_size(11, 41)
+        self.assertIsNone(w.process.size)
+        self.assertTrue(w._terminal_resize_timer.isActive())
+        w._terminal_resize_timer.stop()
+        w.update_terminal_size()
         self.assertEqual(w.process.size, (11, 41))
         w.process.size = None
         w.update_terminal_size()
