@@ -4304,6 +4304,79 @@ class ShellDeckTerminalWidget(QWidget):
             return None
         return separator.join(values)
 
+    def _bash_click_status(self, message):
+        show_status = getattr(self.window, "show_status", None)
+        if callable(show_status):
+            show_status(self.tr(message))
+
+    def _check_bash_click_ack(self, process, generation, path, attempt=0):
+        if (process is not self.process
+                or generation != getattr(self, "_shell_generation", 0)
+                or getattr(self, "_terminal_cleaned_up", False)):
+            return
+        ack = path.with_name(path.name + "_ack")
+        try:
+            result = ack.read_text(encoding="ascii")
+            if result in ("moved", "rejected"):
+                self._shelldeck_bash_click_pending = False
+                if result == "rejected":
+                    self._bash_click_status("Bash-Cursor: Eingabe oder Cursorposition stimmt nicht überein.")
+                return
+            if attempt < 40:
+                QTimer.singleShot(25, lambda: self._check_bash_click_ack(
+                    process, generation, path, attempt + 1))
+                return
+            path.write_bytes(b"")
+        except OSError:
+            pass
+        self._shelldeck_bash_click_pending = False
+        self._bash_click_status("Bash-Cursor: Keine Bestätigung von Readline. Bitte Tab neu öffnen.")
+
+    def move_bash_grid_cursor(self, model, row, col):
+        """Ctrl+click moves only a verified local Bash Readline input point."""
+        from shelldeck_bash_click import (CLICK_KEY, encode_click_request,
+                                          posix_readline_idle, visible_bash_click)
+        if (str(getattr(self, "shell_type", "")).lower() != "bash"
+                or not getattr(self, "real_terminal_active", False)
+                or not self.process_uses_pty_engine()):
+            return False
+        if (getattr(self, "_shelldeck_grid_quick_pending", None)
+                or getattr(self, "_shelldeck_bash_click_pending", False)):
+            return False
+        rc = getattr(self, "_shelldeck_prompt_rc", None)
+        process = getattr(self, "process", None)
+        child = getattr(process, "_pty", None)
+        if (rc is None or not isinstance(child, PosixPtyChild)
+                or not self.process_is_running(process)
+                or getattr(getattr(process, "_input_queue", None), "pending_bytes", 0)
+                or getattr(process, "_input_bracketed_paste_pending", False)
+                or not posix_readline_idle(child.pid, child.fd)):
+            self._bash_click_status("Bash-Cursor: Kein sicherer interaktiver Bash-Eingabemodus.")
+            return False
+        try:
+            path = Path(rc.name) / "grid_bash_click"
+            if path.with_name(path.name + "_ready").read_text(encoding="ascii") != "ready":
+                self._bash_click_status("Bash-Cursor: Bash 4.4 oder neuer und ShellDeck-Prompt erforderlich.")
+                return False
+            candidate = visible_bash_click(model, row, col)
+            if candidate is None:
+                self._bash_click_status("Bash-Cursor: Angeklickte Eingabe nicht eindeutig erkennbar.")
+                return False
+            line, origin, target = candidate
+            if path.stat().st_size:
+                return False  # an earlier request has not been consumed
+            path.with_name(path.name + "_ack").write_bytes(b"")
+            path.write_bytes(encode_click_request(line, origin, target))
+            if process.write(CLICK_KEY) != len(CLICK_KEY):
+                path.write_bytes(b"")
+                return False
+            self._shelldeck_bash_click_pending = True
+            self._check_bash_click_ack(process, getattr(self, "_shell_generation", 0), path)
+            return True
+        except (OSError, ValueError, AttributeError, IndexError, TypeError):
+            self._bash_click_status("Bash-Cursor: Übergabe an Readline fehlgeschlagen.")
+            return False
+
     def _vt_grid_at_empty_bash_prompt(self):
         """Conservative visual check of the *current* VT cursor line.
 
@@ -4555,7 +4628,37 @@ class ShellDeckTerminalWidget(QWidget):
         self.input_line.moveCursor(QTextCursor.MoveOperation.End)
         self.execute_command()
 
+    def live_shell_working_directory(self):
+        """Read the local shell's cwd, never the GUI or foreground child's cwd."""
+        if not sys.platform.startswith("linux"):
+            return ""
+        process = getattr(self, "process", None)
+        try:
+            if not self.process_is_running(process):
+                return ""
+            if isinstance(process, PtyTerminalProcess):
+                child = getattr(process, "_pty", None)
+                if not isinstance(child, PosixPtyChild):
+                    return ""
+                pid = int(child.pid)
+            else:
+                pid = int(process.processId())
+            if pid <= 0 or pid == os.getpid():
+                return ""
+            directory = os.readlink(f"/proc/{pid}/cwd")
+            if not self.process_is_running(process):
+                return ""
+            if os.path.isabs(directory) and Path(directory).is_dir():
+                return directory
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+            pass
+        return ""
+
     def guess_current_directory(self):
+        # The shell process is authoritative, even with a pathless PS1 or old output.
+        directory = self.live_shell_working_directory()
+        if directory:
+            return directory
         text = self.output_area.toPlainText()
         patterns = [
             r"PS\s+([^>]+)>\s*$",
@@ -5015,6 +5118,7 @@ class ShellDeckTerminalWidget(QWidget):
         self._shelldeck_grid_quick_command_file = None
         self._shelldeck_grid_quick_ack_file = None
         self._shelldeck_grid_quick_pending = None
+        self._shelldeck_bash_click_pending = False
         if (os.name == "posix" and self.process_uses_pty_engine()
                 and str(self.shell_type or "").lower() == "bash"):
             from shelldeck_prompt import create_bash_prompt_rc

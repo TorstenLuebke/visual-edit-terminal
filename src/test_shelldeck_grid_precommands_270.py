@@ -73,6 +73,115 @@ class GridBashPrecommands(unittest.TestCase):
         body = self.wait_for(output)
         return body + self.wait_for_prompt()
 
+    def test_click_moves_real_readline_point_without_executing(self):
+        from shelldeck_bash_click import CLICK_KEY, encode_click_request, posix_readline_idle
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        line = "printf '%s\\n' ABCDEF"
+        os.write(self.master, line.encode())
+        self.wait_for(line.encode())
+        deadline = time.monotonic() + 2
+        while not posix_readline_idle(self.pid, self.master) and time.monotonic() < deadline:
+            time.sleep(.01)
+        self.assertTrue(posix_readline_idle(self.pid, self.master))
+        request = self.prefix.with_name('grid_bash_click')
+        request.write_bytes(encode_click_request(line, len(line), line.index("D")))
+        os.write(self.master, CLICK_KEY)
+        deadline = time.monotonic() + 2
+        while request.stat().st_size and time.monotonic() < deadline:
+            time.sleep(.01)
+        self.assertEqual(request.stat().st_size, 0)
+        os.write(self.master, b'X\r')
+        self.wait_for(b'ABCXDEF\r\n')
+
+    def test_click_rejects_stale_line_and_point(self):
+        from shelldeck_bash_click import CLICK_KEY, encode_click_request
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        line = "printf '%s\\n' ABCDEF"
+        os.write(self.master, line.encode())
+        self.wait_for(line.encode())
+        request = self.prefix.with_name('grid_bash_click')
+        for origin, expected in ((len(line), line + 'stale'), (len(line)-1, line)):
+            request.write_bytes(encode_click_request(expected, origin, 0))
+            os.write(self.master, CLICK_KEY)
+            deadline = time.monotonic() + 2
+            while request.stat().st_size and time.monotonic() < deadline:
+                time.sleep(.01)
+            self.assertEqual(request.stat().st_size, 0)
+        os.write(self.master, b'X\r')
+        self.wait_for(b'ABCDEFX\r\n')
+
+    def test_click_pasted_multiline_moves_actual_point_without_accept(self):
+        from shelldeck_bash_click import CLICK_KEY, encode_click_request
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        line = "(\n    printf '%s\\n' ABCDEF\n\n)"
+        os.write(self.master, b"\x1b[200~" + line.encode() + b"\x1b[201~")
+        self.wait_for(b"ABCDEF")
+        self.wait_for(b")")
+        request = self.prefix.with_name('grid_bash_click')
+        ack = request.with_name(request.name + '_ack')
+        target = line.index("D")
+        request.write_bytes(encode_click_request(line, len(line), target))
+        os.write(self.master, CLICK_KEY)
+        deadline = time.monotonic() + 2
+        while not ack.read_text() and time.monotonic() < deadline:
+            time.sleep(.01)
+        self.assertEqual(ack.read_text(), 'moved')
+        os.write(self.master, b'X')
+        self.wait_for(b'XDEF')
+        # Readline remains active, the command has not yet been executed.
+        self.assertTrue(__import__('shelldeck_bash_click').posix_readline_idle(self.pid, self.master))
+        # A second request verifies the exact edited buffer and cursor offset.
+        ack.write_bytes(b'')
+        edited = line[:target] + 'X' + line[target:]
+        request.write_bytes(encode_click_request(edited, target + 1, len(edited)))
+        os.write(self.master, CLICK_KEY)
+        deadline = time.monotonic() + 2
+        while not ack.read_text() and time.monotonic() < deadline:
+            time.sleep(.01)
+        self.assertEqual(ack.read_text(), 'moved')
+        os.write(self.master, b'\r')
+        self.wait_for(b'ABCXDEF\r\n')
+        self.wait_for_prompt()
+
+    def test_real_vt_grid_pasted_multiline_click(self):
+        """Full PTY output -> pyte grid -> candidate -> actual Readline edit."""
+        import fcntl
+        import struct
+        import termios
+        from shelldeck_bash_click import CLICK_KEY, encode_click_request, visible_bash_click
+        import shelldeck_vt_screen as vt
+        if not vt.is_available():
+            self.skipTest("pyte not installed")
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        fcntl.ioctl(self.master, termios.TIOCSWINSZ, struct.pack('HHHH', 24, 80, 0, 0))
+        # Redraw the actual prompt after applying explicit terminal geometry.
+        os.write(self.master, b'\x0c')
+        model = vt.VtScreen(rows=24, cols=80)
+        model.feed(b'\x1b[?2004h' + self.wait_for_prompt())
+        command = "(\n    printf '%s\\n' ABCDEF\n\n)"
+        os.write(self.master, b'\x1b[200~' + command.encode() + b'\x1b[201~')
+        # Read through the last pasted line. SGR highlighting differs by
+        # Readline version, so do not depend on a particular reset escape.
+        model.feed(self.wait_for(b'ABCDEF') + self.wait_for(b')'))
+        row = next(i for i, text in enumerate(model.display()) if 'ABCDEF' in text)
+        col = model.display()[row].index('ABCDEF') + 3
+        candidate = visible_bash_click(model, row, col)
+        self.assertEqual(candidate, (command, len(command), command.index('D')))
+        request = self.prefix.with_name('grid_bash_click')
+        ack = request.with_name(request.name + '_ack')
+        request.write_bytes(encode_click_request(*candidate))
+        os.write(self.master, CLICK_KEY)
+        deadline = time.monotonic() + 2
+        while not ack.read_text() and time.monotonic() < deadline:
+            time.sleep(.01)
+        self.assertEqual(ack.read_text(), 'moved')
+        os.write(self.master, b'X\r')
+        self.wait_for(b'ABCXDEF\r\n')
+
     def test_prefix_on_each_enter_change_disable_and_bash_cls(self):
         self.prefix.write_text("printf '__BEFORE__\\n'", encoding="utf-8")
         one = self.send("printf '__ONE__\\n'", output=b"__ONE__\r\n")

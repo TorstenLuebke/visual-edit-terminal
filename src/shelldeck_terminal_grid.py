@@ -754,14 +754,22 @@ class TerminalGridView(QWidget):
         self._selection_frozen_text = None
         self.update()
 
+    @staticmethod
+    def _cursor_click_modifier(mods):
+        """Qt maps ControlModifier to Cmd on macOS, Ctrl on Linux/Windows.
+
+        Use the native shortcut convention: physical Ctrl+click on a Mac
+        may be interpreted by the window system as a right click.
+        """
+        return mods == Qt.KeyboardModifier.ControlModifier
+
     def mousePressEvent(self, event) -> None:
         self.setFocus()
         button = self._button_name(event.button())
         mods = event.modifiers()
         self._editor_mouse_press = False
         if (button == "left" and self._shelldeck_line_editor_active()
-                and mods & Qt.KeyboardModifier.ControlModifier
-                and not mods & Qt.KeyboardModifier.ShiftModifier):
+                and self._cursor_click_modifier(mods)):
             # Ctrl+click retains Reedline's click-to-cursor without stealing
             # normal terminal text selection. Do not send the Ctrl modifier.
             self.clear_selection()
@@ -769,6 +777,23 @@ class TerminalGridView(QWidget):
             self._send_sgr_mouse("press", event, "left", editor_click=True)
             event.accept()
             return
+        if (button == "left" and self._model is not None
+                and self._cursor_click_modifier(mods)
+                and not self._application_mouse_active(event)):
+            host = self.parentWidget()
+            move = getattr(host, "move_bash_grid_cursor", None)
+            shell = str(getattr(host, "shell_type", "")).lower()
+            row, col = self._cell_at(event.position().toPoint())
+            if shell == "bash" and callable(move) and move(self._model, row, col):
+                self.clear_selection()
+                self._editor_mouse_press = True
+                event.accept()
+                return
+            if shell and shell not in {"bash", "shelldeck"}:
+                status = getattr(getattr(host, "window", None), "show_status", None)
+                if callable(status):
+                    status(self.tr("Cursorpositionierung ist für diese Shell noch nicht verfügbar. "
+                                   "ShellDeck Shell oder lokale Bash 4.4+ verwenden."))
         if button and self._application_mouse_active(event):
             self.clear_selection()
             self._send_sgr_mouse("press", event, button)
@@ -797,8 +822,7 @@ class TerminalGridView(QWidget):
     def mouseDoubleClickEvent(self, event) -> None:
         if (event.button() != Qt.MouseButton.LeftButton or self._model is None
                 or self._application_mouse_active(event)
-                or (self._shelldeck_line_editor_active()
-                    and event.modifiers() & Qt.KeyboardModifier.ControlModifier)):
+                or self._cursor_click_modifier(event.modifiers())):
             self.mousePressEvent(event)
             return
         row, col = self._cell_at(event.position().toPoint())

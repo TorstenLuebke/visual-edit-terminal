@@ -2251,6 +2251,11 @@ class TerminalWindow(QMainWindow):
         open_action.setEnabled(bool(self.tab_profiles))
         self.profiles_menu.addAction(open_action)
 
+        edit_action = QAction("Profil bearbeiten", self)
+        edit_action.triggered.connect(self.edit_profile_dialog)
+        edit_action.setEnabled(bool(self.tab_profiles))
+        self.profiles_menu.addAction(edit_action)
+
         delete_action = QAction("Profil löschen", self)
         delete_action.triggered.connect(self.delete_profile_dialog)
         delete_action.setEnabled(bool(self.tab_profiles))
@@ -2270,59 +2275,191 @@ class TerminalWindow(QMainWindow):
             action.triggered.connect(lambda checked=False, p=normalized: self.open_profile_in_new_tab(p))
             self.profiles_menu.addAction(action)
 
-    def choose_profile_save_name(self, default_name):
-        profiles = normalize_profiles(self.tab_profiles)
-        names = [str(profile.get("name", "") or "").strip() for profile in profiles if str(profile.get("name", "") or "").strip()]
-        if names:
-            selected, ok = QInputDialog.getItem(
-                self,
-                "Tab-Profil speichern",
-                "Bestehendes Profil ersetzen oder neuen Namen eingeben:",
-                names,
-                0,
-                True,
-            )
-            if ok and str(selected or "").strip():
-                return str(selected).strip()
-            return ""
+    def profile_editor_dialog(self, profile, *, editing=False, directory_verified=True):
+        """Edit a copy of the profile; Cancel never changes stored profiles."""
+        profile = normalize_profile(profile)
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Profil bearbeiten" if editing else "Tab-Profil speichern")
+        dialog.setMinimumWidth(560)
+        layout = QVBoxLayout(dialog)
+        form = QFormLayout()
+        layout.addLayout(form)
 
-        name, ok = QInputDialog.getText(
-            self,
-            "Tab-Profil speichern",
-            "Profilname:",
-            text=str(default_name or "Profil"),
-        )
-        return str(name or "").strip() if ok else ""
+        name = QComboBox(dialog)
+        name.setEditable(True)
+        name.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        if not editing:
+            name.addItems([item["name"] for item in normalize_profiles(self.tab_profiles)])
+        # Set the edit text AFTER filling the list, which selects its first item.
+        name.setCurrentIndex(-1)
+        name.setEditText(profile["name"])
+        form.addRow("Profilname:", name)
+        title = QLineEdit(profile["title"], dialog)
+        form.addRow("Tab-Titel:", title)
+        directory = QLineEdit(profile["working_directory"], dialog)
+        browse = QPushButton("Auswählen …", dialog)
+        directory_row = QHBoxLayout()
+        directory_row.addWidget(directory, 1)
+        directory_row.addWidget(browse)
+        form.addRow("Arbeitsordner:", directory_row)
+
+        def browse_directory():
+            selected = QFileDialog.getExistingDirectory(dialog, "Arbeitsordner auswählen", directory.text())
+            if selected:
+                directory.setText(selected)
+
+        browse.clicked.connect(browse_directory)
+        if not directory_verified:
+            note = QLabel("Der aktuelle Shell-Ordner konnte nicht direkt bestätigt werden. "
+                          "Bitte den vorgeschlagenen Arbeitsordner prüfen.", dialog)
+            note.setWordWrap(True)
+            layout.addWidget(note)
+
+        shell = QComboBox(dialog)
+        for backend in self.available_shell_backends():
+            shell.addItem(backend["label"], backend["id"])
+        if shell.findData(profile["shell_type"]) < 0:
+            shell.addItem(self.shell_backend_label(profile["shell_type"]) + " (nicht verfügbar)", profile["shell_type"])
+        shell.setCurrentIndex(shell.findData(profile["shell_type"]))
+        form.addRow("Shell:", shell)
+        engine = QComboBox(dialog)
+        engine.addItem("QProcess", "qprocess")
+        engine.addItem("PTY/ConPTY", "pty")
+        engine.setCurrentIndex(engine.findData(profile["terminal_engine"]))
+        form.addRow("Terminal-Engine:", engine)
+        view = QComboBox(dialog)
+        for label, value in (("Standardeinstellung", ""), ("Klassisch", "classic"),
+                             ("Pure Terminal", "pure"), ("VT-Terminal", "real")):
+            view.addItem(label, value)
+        view.setCurrentIndex(view.findData(profile["terminal_view_mode"]))
+        form.addRow("Terminalansicht:", view)
+        startup = QLineEdit(profile["startup_command"], dialog)
+        startup.setPlaceholderText("Optional; leer = kein Startbefehl")
+        form.addRow("Startbefehl:", startup)
+        model = QLineEdit(profile["ollama_model"], dialog)
+        if profile["ollama_model"] or self.ai_features_enabled:
+            form.addRow("Ollama-Modell (optional):", model)
+        else:
+            model.hide()
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save |
+                                   QDialogButtonBox.StandardButton.Cancel, dialog)
+        buttons.button(QDialogButtonBox.StandardButton.Save).setText("Speichern")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Abbrechen")
+        layout.addWidget(buttons)
+        buttons.rejected.connect(dialog.reject)
+        result = {}
+
+        def accept_profile():
+            new_name = name.currentText().strip()
+            if not new_name:
+                QMessageBox.warning(dialog, "Profilname", "Bitte einen Profilnamen eingeben.")
+                return
+            old_key = profile["name"].lower() if editing else None
+            collision = any(item["name"].lower() == new_name.lower() and
+                            item["name"].lower() != old_key
+                            for item in normalize_profiles(self.tab_profiles))
+            if collision:
+                if editing:
+                    QMessageBox.warning(dialog, "Profilname", "Dieser Profilname ist bereits vergeben.")
+                    return
+                if QMessageBox.question(dialog, "Profil ersetzen",
+                        f"Das vorhandene Profil »{new_name}« wirklich überschreiben?",
+                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                        QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                    return
+            folder = directory.text().strip().strip('"')
+            if folder:
+                try:
+                    candidate = Path(folder).expanduser()
+                    valid = candidate.is_absolute() and candidate.is_dir()
+                except (OSError, RuntimeError, ValueError):
+                    valid = False
+                if not valid:
+                    if QMessageBox.question(dialog, "Arbeitsordner prüfen",
+                            "Dieser Ordner ist lokal nicht als absolutes Verzeichnis verfügbar. "
+                            "Den Pfad trotzdem speichern?",
+                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                            QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                        return
+                else:
+                    folder = str(candidate)
+            if view.currentData() == "real" and engine.currentData() != "pty":
+                QMessageBox.warning(dialog, "Terminal-Engine", "Die VT-Ansicht benötigt PTY/ConPTY.")
+                return
+            result.update(normalize_profile({**profile,
+                "name": new_name, "title": title.text().strip(),
+                "working_directory": folder, "shell_type": shell.currentData(),
+                "terminal_engine": engine.currentData(), "terminal_view_mode": view.currentData(),
+                "startup_command": startup.text().strip(), "ollama_model": model.text().strip(),
+                "client_mode": ("ollama_api" if model.text().strip() else
+                                "" if profile["ollama_model"] else profile["client_mode"]),
+            }))
+            dialog.accept()
+
+        buttons.accepted.connect(accept_profile)
+        name.setFocus()
+        name.lineEdit().selectAll()
+        return result if dialog.exec() == QDialog.DialogCode.Accepted else None
+
+    def store_edited_profile(self, profile, *, previous_name=None):
+        old_profiles = self.tab_profiles
+        key = (previous_name if previous_name is not None else profile["name"]).lower()
+        profiles = normalize_profiles(old_profiles)
+        position = next((i for i, item in enumerate(profiles) if item["name"].lower() == key), None)
+        if position is None:
+            profiles.append(profile)
+        else:
+            profiles[position] = profile
+        self.tab_profiles = profiles
+        renamed_tabs = []
+        old_workspaces = self.workspaces
+        workspace_changed = False
+        if previous_name is not None and previous_name != profile["name"]:
+            for _, _, tab in self.all_terminal_tabs():
+                source = str(getattr(tab, "source_profile_name", "") or "")
+                if source.lower() == key:
+                    renamed_tabs.append((tab, source))
+                    tab.source_profile_name = profile["name"]
+            self.workspaces = normalize_workspaces(old_workspaces)
+            for workspace in self.workspaces:
+                for item in workspace["tabs"]:
+                    if item["source_profile_name"].lower() == key:
+                        item["source_profile_name"] = profile["name"]
+                        workspace_changed = True
+        if not self.save_settings():
+            self.tab_profiles = old_profiles
+            self.workspaces = old_workspaces
+            for tab, source in renamed_tabs:
+                tab.source_profile_name = source
+            return
+        self.rebuild_profiles_menu()
+        if workspace_changed and not self.save_persistent_workspaces():
+            QMessageBox.warning(self, "Workspace-Speicherfehler",
+                                "Das Profil wurde gespeichert, aber die getrennte Workspace-Datei "
+                                "konnte nicht aktualisiert werden.")
+        self.show_status(f"Profil gespeichert: {profile['name']}")
 
     def save_current_tab_as_profile(self):
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
             self.show_status("Kein aktiver Terminal-Tab")
             return
+        # Snapshot this tab, not a selected profile or another tab.
+        profile = profile_from_tab(tab)
+        live_directory = tab.live_shell_working_directory()
+        if live_directory:
+            profile["working_directory"] = live_directory
+        edited = self.profile_editor_dialog(profile, directory_verified=bool(live_directory))
+        if edited is not None:
+            self.store_edited_profile(edited)
 
-        default_name = tab.custom_title or tab.title or self.shell_backend_label(tab.shell_type)
-        name = self.choose_profile_save_name(default_name)
-        if not name:
-            return
-
-        startup_command, ok = QInputDialog.getText(
-            self,
-            "Optionaler Startbefehl",
-            "Startbefehl beim Öffnen dieses Profils (leer lassen für keinen):",
-            text="",
-        )
-        if not ok:
-            return
-
-        profile = profile_from_tab(tab, name=name.strip(), startup_command=startup_command.strip())
-        self.tab_profiles = [
-            item for item in normalize_profiles(self.tab_profiles)
-            if str(item.get("name", "")).strip().lower() != profile["name"].strip().lower()
-        ]
-        self.tab_profiles.append(profile)
-        self.rebuild_profiles_menu()
-        self.save_settings()
-        self.show_status(f"Profil gespeichert: {profile['name']}")
+    def edit_profile_dialog(self):
+        profile = self.profile_choice("Profil bearbeiten")
+        if profile is not None:
+            edited = self.profile_editor_dialog(profile, editing=True)
+            if edited is not None:
+                self.store_edited_profile(edited, previous_name=profile["name"])
 
     def profile_choice(self, title):
         profiles = normalize_profiles(self.tab_profiles)
@@ -5091,7 +5228,8 @@ Pfade-Menü
 - Für WSL und Git Bash werden Windows-Pfade möglichst passend umgewandelt.
 
 Profile-Menü
-- Aktuellen Tab als Profil speichern: speichert Backend, Titel, Arbeitsordner und optionalen Startbefehl.
+- Aktuellen Tab als Profil speichern: schlägt den Titel und Arbeitsordner des aktiven Tabs vor. Unter Linux wird der lokale Shell-Ordner direkt ermittelt, unabhängig vom Prompt. Name und Pfad sind vor dem Speichern sichtbar und änderbar. Wenn der Ordner nicht direkt bestätigt werden kann, bitte den Vorschlag prüfen.
+- Profil bearbeiten: erlaubt das nachträgliche Ändern von Name, Tab-Titel, Arbeitsordner, Shell, Engine, Ansicht, Startbefehl und ggf. Ollama-Modell. Die Änderung gilt beim nächsten Öffnen; laufende Tabs werden nicht neu gestartet. Beim Speichern unter einem vorhandenen Namen wird vor dem Ersetzen nachgefragt.
 - Profil in neuem Tab öffnen: startet ein gespeichertes Profil als neuen Tab.
 - Profil löschen: entfernt gespeicherte Profile.
 - Profile eignen sich für wiederkehrende Einzeltabs, zum Beispiel Projekt-Terminal, Python-REPL, Node-Konsole, SQL-Client oder Ollama-Chat.
@@ -5345,6 +5483,7 @@ Echtes Terminal (VT)
 - Voraussetzung: das optionale Paket pyte (pip install pyte) und die PTY-Engine (wird bei Bedarf automatisch aktiviert). Fehlt pyte, bleibt die klassische Ansicht.
 - Normal ohne Mausmodus: Text markieren und kopieren, Kontextmenue, Mittelklick-Einfuegen und lokaler Scrollback. Bei explizitem xterm-SGR 1006 + Mausmodus 1000/1002/1003 werden Klicks, Ziehen und Mausrad an das laufende VT-Programm gesendet (nur betroffener Tab). Shift+Ziehen/Rechtsklick erzwingt lokale Auswahl/Kontextmenue; Shift+Mausrad erzwingt den lokalen Verlauf nur auf dem normalen Shell-Bildschirm. Im alternativen Vollbildschirm bleibt der Shell-Verlauf unveraendert; xterm-Modus 1007 setzt das Rad optional in Pfeiltasten um. Ctrl+Shift+C/V und Ctrl+Insert/Shift+Insert bleiben Zwischenablage-Kuerzel; Ctrl+C/V gehen an das Programm. Aeltere Mausprotokolle sind noch nicht implementiert.
 - In ShellDeck Shell markiert normales Ziehen auch am Eingabeprompt Text; Strg+Linksklick setzt dort den Reedline-Eingabecursor. Doppelklick markiert ein Wort, Dreifachklick eine sichtbare Zeile. Über den Fensterrand ziehen blättert im vorhandenen Verlauf; Rechtsklick bietet Kopieren und die Auswahl des gesamten gespeicherten Terminalverlaufs. Bereits kopierbar gehaltene Auswahl bleibt bei neuer Ausgabe erhalten, solange kein explizites Löschen erfolgt. Bei Programmen mit eigenem Mausmodus gelten die Umschalt-Ausnahmen weiterhin. Nach dem Update muss die Rust-Shell neu gebaut werden.
+- Maus-Cursor: Strg+Linksklick (macOS: Cmd+Linksklick) in ShellDeck Shell (Reedline, alle Plattformen) oder lokaler Bash 4.4+ unter Linux/macOS mit PTY, VT und ShellDeck-Prompt. Bash unterstützt sichtbare ASCII-Eingaben mit echten Zeilenumbrüchen, Leerzeilen und erkennbaren automatischen Umbrüchen. Readline prüft Befehl und bisherige Position und bestätigt die Änderung. Keine Ausführung durch den Klick; bei Ablehnung Statushinweis. PowerShell/CMD, Git Bash/WSL, Zsh und Fish benötigen noch eigene Cursorbrücken. Windows/macOS praktisch separat prüfen. Bash-Tabs nach dem Update neu öffnen.
 - Fortschrittsausgaben (Git, pip, npm usw.): Für zeilenweises Überschreiben muss Echtes Terminal (VT/PTY bzw. ConPTY) aktiv sein. Die klassische Textansicht ist keine vollständige VT-Emulation. Bei Abbruch Strg+C, Rückgabecode in ShellDeck Shell mit echo $? prüfen.
 - Vim/Htop/Nano und andere Vollbildprogramme benutzen ein separates, verlaufsfreies Bildschirmgitter (DECSET 47/1047/1049). Nach dem Beenden wird der normale Shell-Bildschirm wiederhergestellt. Mehrere Tabs verwenden unabhaengige Bildschirmzustände.
 - Die VT-Zellzeichnung verwendet wiederverwendete Schriftvarianten und einen begrenzten Farbcache; bei kleinen Aenderungen werden nur betroffene Zeilen neu gezeichnet. Bei einer Groessenaenderung wird dagegen die gesamte VT-Flaeche neu gezeichnet und nur die aktive VT-Gittergroesse an das PTY gemeldet. VT- und klassische Scrollback-Grenze werden getrennt eingestellt und gespeichert.

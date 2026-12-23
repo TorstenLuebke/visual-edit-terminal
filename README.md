@@ -24,6 +24,43 @@ Der Regressionstest ist in `src/test_shelldeck_startup_session.py` enthalten.
 Das behebt den fehlenden Relaunch-Pfad; ein davon unabhängiger Segmentation-Fault
 im kompilierten Programm muss separat untersucht werden.
 
+## Eingabecursor per Mausklick (2.16.27)
+
+**Strg+Linksklick** unter Linux/Windows bzw. **Cmd+Linksklick** unter macOS
+positioniert den Eingabecursor in einer unterstützten interaktiven Shell.
+Normales Ziehen markiert weiterhin Text; ein Klick führt keinen Befehl aus.
+
+- Lokale Bash ab 4.4 mit PTY, VT-Ansicht und ShellDeck-Prompt: Linux/macOS.
+  Neben automatischen Umbrüchen werden echte Zeilenumbrüche, Einrückungen und
+  Leerzeilen berücksichtigt. Nur sichtbare, eindeutig zuordenbare ASCII-Puffer
+  werden übernommen. Readline prüft den vollständigen Befehl und die bisherige
+  Position und bestätigt die Änderung; keine Änderung bei Abweichung.
+- ShellDeck Shell (Reedline): derselbe Mausgriff über den vorhandenen
+  Editor-Mausmodus auf Linux, Windows (ConPTY) und macOS (POSIX-PTY).
+  Die native Shell muss auf dem jeweiligen System verfügbar/gebaut sein.
+- Native PowerShell/CMD, Git Bash/WSL, Zsh, Fish und ältere Bash-Versionen
+  haben noch keine abgesicherte Cursorbrücke. Andere Terminalprogramme und
+  nicht erkennbare Eingaben werden nicht verändert. Bei einem abgelehnten
+  Bash-Klick erscheint ein Hinweis in der Statuszeile.
+
+Nach dem Update ShellDeck/Bash-Tabs neu öffnen. Die praktische Abnahme von
+Windows und macOS muss auf den jeweiligen Zielsystemen erfolgen.
+
+## Tab-Profile (2.16.25)
+
+**Profile → Aktuellen Tab als Profil speichern** übernimmt den Namen und unter
+Linux den aktuellen Arbeitsordner des aktiven lokalen Shell-Prozesses. Auch
+bei einem Bash-Prompt ohne Pfad und nach `cd` in der direkten VT-Ansicht ist
+kein zusätzlicher Terminalbefehl nötig. Falls der direkte Abruf nicht möglich
+ist (z. B. Windows/macOS), wird der bisher erkannte Pfad mit einem Prüfhinweis
+angeboten. Der Pfad kann eingetippt oder über die Ordnerauswahl geändert werden.
+
+**Profile → Profil bearbeiten** öffnet die gespeicherten Angaben zur Änderung
+von Name, Titel, Arbeitsordner, Shell, Engine, Ansicht und Startbefehl (sowie ggf.
+Ollama-Modell). Bestehende Namen werden beim Neuspeichern nur nach Bestätigung
+ersetzt; eine Umbenennung auf einen belegten Namen wird abgewiesen. Laufende
+Terminalprozesse bleiben unverändert. Abbrechen verwirft die Dialogeingaben.
+
 ## Kommandozeile
 
 ShellDeck versteht die von Terminal-Emulatoren üblichen Startargumente. Die

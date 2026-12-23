@@ -64,6 +64,23 @@ class NativeGridTests(unittest.TestCase):
         v.mouseReleaseEvent(click)
         self.assertEqual(self.events, [b'\x1b[<0;2;3M'])
 
+    def test_cursor_shortcut_routes_bash_without_stealing_normal_mouse(self):
+        self.host.shell_type = 'bash'
+        self.view.feed(b'abcdef')
+        calls = []
+        self.host.move_bash_grid_cursor = lambda model, row, col: calls.append((row, col)) or True
+        normal = self.event(0, 2)
+        self.view.mousePressEvent(normal)
+        self.view.mouseReleaseEvent(normal)
+        self.assertEqual(calls, [])
+        # The same Qt modifier means Ctrl on Linux/Windows and Cmd on Mac.
+        click = self.event(0, 3, Qt.KeyboardModifier.ControlModifier)
+        self.view.mousePressEvent(click)
+        self.view.mouseReleaseEvent(click)
+        self.assertEqual(calls, [(0, 3)])
+        self.assertEqual(self.events, [])
+        self.assertFalse(self.view.has_selection())
+
     def test_double_and_triple_click(self):
         v = self.view
         v.feed(b'alpha beta')

@@ -98,6 +98,32 @@ def bash_prompt_script(colors: dict, *, precommand_file: str | None = None,
             # accept-line skips Enter's precommand macro: it already ran if selected.
             "bind '\"\\C-x\\C-^\": accept-line'\n"
         )
+    click_dispatch = ""
+    if precommand_file is not None and include_prompt:
+        click_file = str(Path(precommand_file).with_name("grid_bash_click"))
+        click_dispatch = (
+            "__shelldeck_grid_click_file=" + shlex.quote(click_file) + "\n"
+            "__shelldeck_grid_move_point() {\n"
+            "  local __sd_origin __sd_target __sd_line __sd_valid=0\n"
+            "  local __sd_ack=${__shelldeck_grid_click_file}_ack\n"
+            "  [[ -s $__shelldeck_grid_click_file ]] || return 0\n"
+            "  { IFS= read -r __sd_origin && IFS= read -r __sd_target && IFS= read -r -d '' __sd_line && __sd_valid=1; } < \"$__shelldeck_grid_click_file\"\n"
+            "  : > \"$__shelldeck_grid_click_file\"\n"
+            "  if [[ $__sd_valid == 1 && ${READLINE_LINE+x} && ${READLINE_POINT+x} ]] &&\n"
+            "     [[ $__sd_origin =~ ^[0-9]{1,6}$ && $__sd_target =~ ^[0-9]{1,6}$ ]] &&\n"
+            "     [[ $READLINE_LINE == \"$__sd_line\" && $READLINE_POINT == \"$__sd_origin\" ]] &&\n"
+            "     (( 10#$__sd_target <= ${#READLINE_LINE} )); then\n"
+            "    READLINE_POINT=$__sd_target\n"
+            "    printf moved > \"$__sd_ack\"\n"
+            "  else\n"
+            "    printf rejected > \"$__sd_ack\"\n"
+            "  fi\n"
+            "}\n"
+            "if (( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 4) )); then\n"
+            "  bind 'set enable-bracketed-paste on'\n"
+            "  bind -x '\"\\C-x\\C-k\": __shelldeck_grid_move_point' && printf ready > \"${__shelldeck_grid_click_file}_ready\"\n"
+            "fi\n"
+        )
     prompt_setup = (
         "# ShellDeck: ausschliesslich lokale PTY-Bash; kein Eingriff in ~/.bashrc\n"
         "__shelldeck_update_prompt() {\n"
@@ -116,6 +142,7 @@ def bash_prompt_script(colors: dict, *, precommand_file: str | None = None,
         + "cls() { command clear \"$@\"; }\n"
         + before_enter
         + quick_dispatch
+        + click_dispatch
     )
 
 
@@ -133,6 +160,13 @@ def create_bash_prompt_rc(colors: dict, *, include_prompt: bool = True):
         quick_file.chmod(0o600)
         ack_file.write_text("", encoding="ascii")
         ack_file.chmod(0o600)
+        click_file = Path(directory.name) / "grid_bash_click"
+        click_file.write_text("", encoding="ascii")
+        click_file.chmod(0o600)
+        for suffix in ("_ack", "_ready"):
+            marker = click_file.with_name(click_file.name + suffix)
+            marker.write_text("", encoding="ascii")
+            marker.chmod(0o600)
         path.write_text(bash_prompt_script(colors, precommand_file=str(prefix_file),
                                            include_prompt=include_prompt), encoding="utf-8")
         path.chmod(0o600)
