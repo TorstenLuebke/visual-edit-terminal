@@ -433,7 +433,7 @@ in 1–3 Serien vor nativer Abnahme, unsicher wegen Layout- und Shell-Risiken.
 Keine Sicherheitsfreigabe für nicht geprüfte Mausziele. Ziel 3 bleibt nachgeordnet.
 
 
-## Terminalentwicklung 2.16.89 – Serie 019–020 (geliefert, lokale Abnahme offen)
+## Terminalentwicklung 2.16.89 – Serie 019–020 (lokale Manifest- und Beispielabnahme bestätigt)
 
 Bestätigter Ausgangsstand: 2.16.88, Serie 017–018 installiert, SHA-256-
 Integrität bestanden, 34 Manifestdateien, 758 Tests bestanden, 0 fehlgeschlagen,
@@ -456,10 +456,18 @@ Entwicklungsprüfung 35 Manifestdateien: 679 bestanden, 106 übersprungen,
 11 Subtests bestanden, 0 fehlgeschlagen, 18,05 s; Python 3.13.5, Qt/pyte fehlen.
 Gezielter Testlauf: 94 bestanden, 5 übersprungen, 1,58 s.
 11 forkpty-Deprecation-Warnungen, keine Unterdrückung.
-Keine neue native GUI-Abnahme behauptet. Ziel 2 bleibt aktiv: Layoutbasierte
+Anwenderabnahme 24.12.2026: Serie 019–020 erfolgreich installiert, SHA-256-
+Integrität der betroffenen Zieldateien bestanden. 35 Manifestdateien, 785 Tests
+bestanden, 0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 12,57 s.
+Praktischer Bash-/VT-Test mit japanischen Zeichen, persischer Zahlenphrase
+und lateinischem ABCDEF bestätigt: X wurde vor D eingefügt (ABCXDEF).
+Nachweis durch Anwender-Screenshots; kein vollständiger nativer GUI-, BiDi-
+oder plattformübergreifender Abnahmenachweis. Stabiler Commit-Zwischenstand.
+021: Dokumentarische Übernahme der Anwenderabnahme ohne Funktionsänderung
+oder Versionsanhebung. Ziel 2 bleibt aktiv: Layoutbasierte
 buchstabengenaue RTL-Textauswahl und Cursorzuordnung, allgemeine BiDi-Darstellung,
 weitere Shells, praktische Abnahme der Zoomoptionen sowie native Plattformen.
-Nächste globale Patchnummer 021, nächste Version 2.16.90. Restaufwand für Ziel 2
+Nächste globale Patchnummer 022, nächste Version 2.16.90. Restaufwand für Ziel 2
 vor nativer Abnahme grob 4–8 Patches in 2–4 Serien; unsicher, weil Schriftlayout,
 visuelle Auswahl und shellabhängige Protokolle nicht vollständig geprüft sind.
 Ziel 3 bleibt nachgeordnet.
