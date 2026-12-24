@@ -95,7 +95,15 @@ def relaunch_without_controlling_tty(argv=None):
             start_new_session=True,
         )
     except OSError as exc:
-        print(f"ShellDeck: Start in separater Terminalsitzung fehlgeschlagen: {exc}", file=sys.stderr)
+        # Only load localization on the failure path, before any Qt import.
+        from shelldeck_i18n import DEFAULT_LANGUAGE, language_store_path, load_language, translate
+        try:
+            language = load_language(language_store_path())
+        except (OSError, RuntimeError):
+            # Even without a resolvable home directory the launch error must remain visible.
+            language = DEFAULT_LANGUAGE
+        message = translate("startup.session_failed", language).format(error=exc)
+        print("ShellDeck: " + message, file=sys.stderr)
         return 1
 
     # Forward termination to avoid leaving a running GUI behind when the

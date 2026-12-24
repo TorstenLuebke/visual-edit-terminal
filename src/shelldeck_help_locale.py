@@ -66,10 +66,14 @@ def localized_topics(base_topics, language):
     result, fallback = [], set()
     for topic in base_topics:
         entry = CHAPTERS.get(topic.key)
-        row = entry[1].get(language) if entry and entry[0] == source_digest(topic) else None
-        if row:
+        row = None
+        if (isinstance(entry, tuple) and len(entry) == 2
+                and entry[0] == source_digest(topic) and isinstance(entry[1], dict)):
+            row = entry[1].get(language)
+        if isinstance(row, tuple) and len(row) == 2:
             title, body = row
-            if title.strip() and body.strip():
+            if (isinstance(title, str) and title.strip()
+                    and isinstance(body, str) and body.strip()):
                 result.append(replace(topic, title=title, body=body))
                 continue
         result.append(topic)

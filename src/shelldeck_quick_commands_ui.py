@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
 )
 
 from shelldeck_i18n import translate
+from shelldeck_i18n_dialogs import localized_warning
+from shelldeck_rtl import apply_ui_direction, keep_technical_ltr
 from shelldeck_quick_commands import normalized_command, resolved_command
 
 
@@ -37,6 +39,7 @@ class QuickCommandDialog(QDialog):
     def __init__(self, command: dict, shell_type: str, parent=None, shortcut_validator=None):
         super().__init__(parent)
         self._language = getattr(parent, "ui_language", "de")
+        apply_ui_direction(self, self._language)
         self._shortcut_validator = shortcut_validator
         self._accepted_shortcut = ""
         self.setWindowTitle(translate("qc.edit_title", self._language))
@@ -70,6 +73,7 @@ class QuickCommandDialog(QDialog):
         shortcut_layout = QHBoxLayout(shortcut_row)
         shortcut_layout.setContentsMargins(0, 0, 0, 0)
         self.shortcut = QKeySequenceEdit(shortcut_row)
+        keep_technical_ltr(self.shortcut)
         self.shortcut.setKeySequence(QKeySequence(str(command.get("shortcut", "") or "")))
         self.shortcut.setToolTip(translate("qc.shortcut_tip", self._language))
         self.shortcut.setAccessibleName(translate("qc.shortcut_access", self._language))
@@ -94,15 +98,15 @@ class QuickCommandDialog(QDialog):
     def accept(self):
         sequence = self.shortcut.keySequence()
         if sequence.count() > 1:
-            QMessageBox.warning(self, translate("qc.shortcut", self._language).rstrip(":"),
-                                translate("qc.single_shortcut", self._language))
+            localized_warning(self, translate("qc.shortcut", self._language).rstrip(":"),
+                              translate("qc.single_shortcut", self._language), self._language)
             self.shortcut.setFocus()
             return
         key = sequence.toString(QKeySequence.SequenceFormat.PortableText).strip()
         if key and self._shortcut_validator is not None:
             message = self._shortcut_validator(key)
             if message:
-                QMessageBox.warning(self, translate("qc.unavailable", self._language), message)
+                localized_warning(self, translate("qc.unavailable", self._language), message, self._language)
                 self.shortcut.setFocus()
                 return
         self._accepted_shortcut = key

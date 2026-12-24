@@ -30,6 +30,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Tuple
 
+from shelldeck_i18n import translate
+
 
 # Optionen, die ein Verzeichnis erwarten.
 _WORKDIR_OPTS = {"--working-directory", "--work-directory", "--workdir"}
@@ -67,7 +69,7 @@ class LaunchOptions:
     ignored: List[str] = field(default_factory=list)
     # Unbekannte Optionen, die nicht zugeordnet werden konnten.
     unknown: List[str] = field(default_factory=list)
-    # Verständliche deutsche Meldungen für die Oberfläche.
+    # Verständliche Meldungen in der gewählten Sprache für die Oberfläche.
     errors: List[str] = field(default_factory=list)
 
     @property
@@ -99,7 +101,7 @@ def _option_name_and_inline_value(arg: str) -> Tuple[str, str, bool]:
     return arg, "", False
 
 
-def parse_launch_arguments(argv) -> LaunchOptions:
+def parse_launch_arguments(argv, language="de") -> LaunchOptions:
     """Wertet die Argumentliste (ohne Programmnamen) aus.
 
     Die Funktion verändert nichts am System und wirft keine Ausnahmen bei
@@ -125,7 +127,7 @@ def parse_launch_arguments(argv) -> LaunchOptions:
             opts.execute_command = command
             if not command:
                 opts.errors.append(
-                    "Nach »{opt}« wurde kein Befehl angegeben.".format(opt=name)
+                    translate("launch_ui.command_missing", language).format(opt=name)
                 )
             # Rest der Zeile gehört zum Befehl -> Auswertung beenden.
             break
@@ -134,7 +136,7 @@ def parse_launch_arguments(argv) -> LaunchOptions:
             value, consumed = _consume_value(name, inline_value, has_inline, args, index)
             if value is None:
                 opts.errors.append(
-                    "Für »{opt}« wurde kein Verzeichnis angegeben.".format(opt=name)
+                    translate("launch_ui.directory_missing", language).format(opt=name)
                 )
             else:
                 opts.working_directory = value

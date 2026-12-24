@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (QDialog, QInputDialog, QMessageBox, QComboBox,
                                QDialogButtonBox, QFormLayout, QLabel, QAbstractButton, QGroupBox)
 
 from shelldeck_i18n import translate
+from shelldeck_rtl import apply_ui_direction
 
 
 def localized_text_input(parent, title, prompt, language, *, items=None,
@@ -31,6 +32,7 @@ def localized_text_input(parent, title, prompt, language, *, items=None,
 
 def localized_warning(parent, title, text, language):
     dialog = QMessageBox(parent)
+    apply_ui_direction(dialog, language)
     dialog.setIcon(QMessageBox.Icon.Warning)
     dialog.setWindowTitle(title)
     dialog.setTextFormat(Qt.TextFormat.PlainText)
@@ -45,6 +47,7 @@ def localized_warning(parent, title, text, language):
 
 def localized_information(parent, title, text, language):
     dialog = QMessageBox(parent)
+    apply_ui_direction(dialog, language)
     dialog.setIcon(QMessageBox.Icon.Information)
     dialog.setWindowTitle(title)
     dialog.setTextFormat(Qt.TextFormat.PlainText)

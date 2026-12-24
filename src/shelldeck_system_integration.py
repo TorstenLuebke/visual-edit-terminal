@@ -343,6 +343,7 @@ def _windows_command_for(executable_path: str, placeholder: str) -> str:
 def build_windows_registry_entries(
     executable_path: str,
     include_drives: bool = False,
+    *, menu_label: str = WINDOWS_MENU_LABEL,
 ) -> List[RegistryEntry]:
     """Beschreibt alle zu setzenden Registry-Einträge (rein, gut testbar).
 
@@ -358,7 +359,7 @@ def build_windows_registry_entries(
     # Rechtsklick auf einen Ordner -> %1 ist der Ordnerpfad.
     entries.append(RegistryEntry(
         "HKCU", r"{b}\Directory\shell\{k}".format(b=base, k=key),
-        {"": WINDOWS_MENU_LABEL, "Icon": icon_value},
+        {"": menu_label, "Icon": icon_value},
     ))
     entries.append(RegistryEntry(
         "HKCU", r"{b}\Directory\shell\{k}\command".format(b=base, k=key),
@@ -368,7 +369,7 @@ def build_windows_registry_entries(
     # Rechtsklick auf den freien Hintergrund -> %V ist der aktuelle Ordner.
     entries.append(RegistryEntry(
         "HKCU", r"{b}\Directory\Background\shell\{k}".format(b=base, k=key),
-        {"": WINDOWS_MENU_LABEL, "Icon": icon_value},
+        {"": menu_label, "Icon": icon_value},
     ))
     entries.append(RegistryEntry(
         "HKCU", r"{b}\Directory\Background\shell\{k}\command".format(b=base, k=key),
@@ -379,7 +380,7 @@ def build_windows_registry_entries(
         # Rechtsklick auf ein Laufwerk -> %V ist der Laufwerksstamm.
         entries.append(RegistryEntry(
             "HKCU", r"{b}\Drive\shell\{k}".format(b=base, k=key),
-            {"": WINDOWS_MENU_LABEL, "Icon": icon_value},
+            {"": menu_label, "Icon": icon_value},
         ))
         entries.append(RegistryEntry(
             "HKCU", r"{b}\Drive\shell\{k}\command".format(b=base, k=key),
@@ -403,6 +404,7 @@ def windows_registry_key_paths(include_drives: bool = True) -> List[str]:
 
 def get_windows_explorer_integration_status(
     executable_path: Optional[str] = None,
+    *, menu_label: Optional[str] = None,
 ) -> IntegrationResult:
     """Prüft, ob das ShellDeck-Kontextmenü existiert und aktuell ist."""
     if not is_windows():
@@ -418,14 +420,38 @@ def get_windows_explorer_integration_status(
     except FileNotFoundError:
         return IntegrationResult(
             True, False,
-            "Der Explorer-Eintrag »In ShellDeck öffnen« ist nicht installiert.", message_key='integration.win_missing',
+            "Der Explorer-Eintrag »ShellDeck« ist nicht installiert.", message_key='integration.win_missing',
         )
     except OSError as exc:
         return IntegrationResult(False, False,
                                  "Status konnte nicht gelesen werden.", str(exc), message_key='integration.win_status_error')
     up_to_date = exe and exe in str(value)
+    if up_to_date and menu_label is not None:
+        # Read only; never change the registry during status/language refresh.
+        try:
+            for path in windows_registry_key_paths(include_drives=True):
+                try:
+                    handle = winreg.OpenKey(winreg.HKEY_CURRENT_USER, path)
+                except FileNotFoundError:
+                    # A drive entry is optional, but if present its label must match.
+                    if path.startswith(WINDOWS_CLASSES_BASE + "\\Drive\\"):
+                        continue
+                    current_label = None
+                else:
+                    with handle:
+                        try:
+                            current_label, _ = winreg.QueryValueEx(handle, "")
+                        except FileNotFoundError:
+                            current_label = None
+                if current_label != menu_label:
+                    return IntegrationResult(True, False,
+                        "Die Beschriftung des Explorer-Eintrags entspricht nicht der gewählten Sprache.",
+                        str(value), message_key='integration.win_label_stale')
+        except OSError as exc:
+            return IntegrationResult(False, False, "Status konnte nicht gelesen werden.",
+                                     str(exc), message_key='integration.win_status_error')
     if up_to_date:
-        msg = "Der Explorer-Eintrag »In ShellDeck öffnen« ist installiert und aktuell."
+        msg = "Der Explorer-Eintrag »ShellDeck« ist installiert und aktuell."
         message_key = 'integration.win_current'
     else:
         msg = ("Der Explorer-Eintrag ist installiert, verweist aber auf einen anderen "
@@ -437,6 +463,7 @@ def get_windows_explorer_integration_status(
 def install_windows_explorer_integration(
     executable_path: Optional[str] = None,
     include_drives: bool = False,
+    *, menu_label: str = WINDOWS_MENU_LABEL,
 ) -> IntegrationResult:
     """Legt das benutzerbezogene Explorer-Kontextmenü an bzw. aktualisiert es.
 
@@ -454,7 +481,7 @@ def install_windows_explorer_integration(
     # Vor dem Neuschreiben veraltete Schlüssel entfernen (auch Laufwerke), damit
     # ein abgewählter Laufwerkseintrag nicht zurückbleibt.
     _delete_windows_keys(winreg, windows_registry_key_paths(include_drives=True))
-    entries = build_windows_registry_entries(exe, include_drives=include_drives)
+    entries = build_windows_registry_entries(exe, include_drives=include_drives, menu_label=menu_label)
     try:
         for entry in entries:
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER, entry.path) as handle:
@@ -467,7 +494,7 @@ def install_windows_explorer_integration(
     scope = "Ordner, Ordnerhintergründe" + (", Laufwerke" if include_drives else "")
     return IntegrationResult(
         True, True,
-        "Der Explorer-Eintrag »In ShellDeck öffnen« wurde installiert (" + scope + ").",
+        "Der Explorer-Eintrag »ShellDeck« wurde installiert (" + scope + ").",
         exe, message_key=("integration.win_installed_drives" if include_drives else "integration.win_installed"),
     )
 
@@ -481,7 +508,7 @@ def remove_windows_explorer_integration() -> IntegrationResult:
     removed = _delete_windows_keys(winreg, windows_registry_key_paths(include_drives=True))
     if removed:
         return IntegrationResult(True, True,
-                                 "Der Explorer-Eintrag »In ShellDeck öffnen« wurde entfernt.", message_key='integration.win_removed')
+                                 "Der Explorer-Eintrag »ShellDeck« wurde entfernt.", message_key='integration.win_removed')
     return IntegrationResult(True, False,
                              "Es war kein ShellDeck-Explorer-Eintrag vorhanden.", message_key='integration.win_absent')
 

@@ -1,0 +1,1254 @@
+{
+  "status": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow._dispatch_quick_command",
+      "expression": "self.show_status(translate('qc.dispatched', self.ui_language))",
+      "fingerprint": "10e3786b0a8a9d49317301e7874d3a9ce75c2cb2536e194e726e21fc6c983b62"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow._schedule_launch_command",
+      "expression": "self.show_status(translate('status.relaunch_block', getattr(self, 'ui_language', 'de')).format(command=command_string))",
+      "fingerprint": "0f06d21e30cb397f5d4fea6745f1bc9fc8706e56a0d5cb84cae4a8266b049087"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow._schedule_launch_command.run_when_ready",
+      "expression": "self.show_status(translate('status.start_failed', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "6114b4c602b70478d112a53aed421a1de07fcfe4656cd84e789640c4243296f7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.apply_launch_options",
+      "expression": "self.show_status(translate('status.directory_missing', getattr(self, 'ui_language', 'de')).format(path=raw_directory))",
+      "fingerprint": "1d9e282c0e4ec6a0adf7585a940cc7200d5ffe813034a139ecb9ae7c8e2c2313"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.apply_launch_options",
+      "expression": "self.show_status(message)",
+      "fingerprint": "72e9a4e90b2e910ca91c5ae4452a3d0c5b0c03f8eac345f08be581d44b8fc3b2"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.apply_launch_options",
+      "expression": "self.show_status(translate('status.args_ignored', getattr(self, 'ui_language', 'de')).format(args=' '.join(unknown)))",
+      "fingerprint": "bfb0e30fedb287566424a27c8a6fbcb3a4895134c2198360d53c3506f3b5436c"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.attach_file_to_current_prompt",
+      "expression": "self.show_status(translate('terminal_ui.attached', language).format(name=file_context.get('name', path)))",
+      "fingerprint": "54d1dee6d0bf54a6f17fdda314bd671ffdee59c582775a870fe8ae9545b6fb31"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.attach_file_to_current_prompt",
+      "expression": "self.show_status(translate('profile_dialog.no_tab', language))",
+      "fingerprint": "8f79cdd6419e5e11d4e63a2fca846961a3dc351c7e01c24427e88f5cbcd50bd2"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.attach_file_to_current_prompt",
+      "expression": "self.show_status(translate('terminal_ui.attach_error', language).format(error=exc))",
+      "fingerprint": "9fe69f1c454591784ecd6768e1077c8c299e0f5d504558d0f90e093fea34f07d"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.clear_current_ollama_chat",
+      "expression": "self.show_status(translate('ai_ui.conversation_cleared', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "d769f1a1a962245512240b95a66b48f76f4e7fc44914c256a2bd40ce7b21f84b"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.clear_current_ollama_chat",
+      "expression": "self.show_status(translate('ai_ui.output_cleared', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "f923048d57a3618e812fb570d6d9b80882110d6a04c71f1902ed516dd20a46bc"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.clear_current_ollama_context",
+      "expression": "self.show_status(translate('ai_ui.no_tab', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "73bdf4c7914ae38e9e029c310f51f879a8ed3685c52adf5443c202343842ad24"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.clear_current_ollama_context",
+      "expression": "self.show_status(translate('ai_ui.context_cleared', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "9acada0d955b057a2d949a271556dff1e66059902d929d01d354bec1a065d1e5"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.clear_current_output",
+      "expression": "self.show_status(translate('status.output_cleared', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "e255268186d6367e2659c4693d5b7bdb0a5a66ec0996daf509130a8654e86bb7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.copy_last_ollama_code_block",
+      "expression": "self.show_status(translate('ai_ui.no_tab', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "73bdf4c7914ae38e9e029c310f51f879a8ed3685c52adf5443c202343842ad24"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.delete_profile_dialog",
+      "expression": "self.show_status(translate('profile_dialog.deleted', getattr(self, 'ui_language', 'de')).format(name=profile.get('name', '')))",
+      "fingerprint": "5d2c9cd36a171ecbe0828e55321abf34dc8d791a1b6d45541946154b75e70b24"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.delete_workspace_dialog",
+      "expression": "self.show_status(translate('profile_dialog.workspace_deleted', getattr(self, 'ui_language', 'de')).format(name=workspace.get('name', '')))",
+      "fingerprint": "690844c754b7980bc94bc9271163bc0abeb0922e83fdcfd1e2ad12b59640a439"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.detach_current_tab",
+      "expression": "self.show_status(translate('status.detached_already', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "108a709e30024e9521d1796bcc08800ba331afe0d66bee92d2a09524815ce21c"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.detach_current_tab",
+      "expression": "self.show_status(translate('status.tab_detached', getattr(self, 'ui_language', 'de')).format(name=label))",
+      "fingerprint": "119d8d836bc5119ad00f1fb07a5c54a0aa446068a2da77f72a9549ac3d90c84c"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.ensure_ai_features_enabled",
+      "expression": "self.show_status(translate('ai_ui.disabled_hint', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "08f86ee15535e18e4f4583a0f9722f189266c8deaadc33ac57baef0e68507a04"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.install_missing_backend_package",
+      "expression": "self.show_status(translate('backend.starting', language).format(package=package_label))",
+      "fingerprint": "49b02d4ecf912e02ab57e408212495ae8e6e9c501e9a730234031b40d78be2c5"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.install_missing_backend_package",
+      "expression": "self.show_status(translate('backend.installing', language).format(package=package_label))",
+      "fingerprint": "66e500579ee331dd90e542a3da15f8d7ddc1d982c2e8249ca854fd84b224f600"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.install_missing_backend_package",
+      "expression": "self.show_status(translate('backend.available', language))",
+      "fingerprint": "7ff0f9cd1c20923e7541cfcd63f9af6accaf31b69fcbfe8301424d8121c9c0ee"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.install_missing_backend_package",
+      "expression": "self.show_status(translate('backend.running', language))",
+      "fingerprint": "85485af2329cb570d06a4ff05172fee19c70c89ba64c10d39eb632a8ffed51d5"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.install_missing_backend_package.finish_installation",
+      "expression": "self.show_status(message)",
+      "fingerprint": "72e9a4e90b2e910ca91c5ae4452a3d0c5b0c03f8eac345f08be581d44b8fc3b2"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.load_workspace",
+      "expression": "self.show_status(translate('profile_dialog.workspace_loaded', getattr(self, 'ui_language', 'de')).format(name=workspace.get('name', '')))",
+      "fingerprint": "65a73ef76cbb00e9a138e25ea8097c55ce0e6b439abd5d7e9f5eb6aed8795f34"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.move_current_tab_to_pane",
+      "expression": "self.show_status(translate('status.tab_already', getattr(self, 'ui_language', 'de')).format(view=self.logical_pane_label(self.logical_pane_for_widget(source))))",
+      "fingerprint": "b3eb14a1a41e1bce4d5f0bff359e95b6c752daa1a3198d254d33104d0f24a41a"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.move_current_tab_to_pane",
+      "expression": "self.show_status(translate('status.tab_moved', getattr(self, 'ui_language', 'de')).format(view=self.logical_pane_label(self.logical_pane_for_widget(target))))",
+      "fingerprint": "bb52858a918404999c20f238cc73c07d03703e64b8da3dd0f5c76d61b8f0e364"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.new_tab",
+      "expression": "self.show_status(translate('status.vt_unavailable', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "650a3ede21595a5a61f3075c05678cda61b99e83fa02edf776bcbf65b5f44a47"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.persist_quick_commands",
+      "expression": "self.show_status(translate('qc.save_error', self.ui_language).format(error=exc))",
+      "fingerprint": "b651e0c4cc677ed9d43c7bf56cf29eb5e3b2eae3a6b11ee1308f56b0edf1d96a"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.profile_choice",
+      "expression": "self.show_status(translate('profiles.empty', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "a1a4dcbc166fd1fb33b2b56e5a4a737672f28850f1e8e3212eb35d98a56c8c81"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.reattach_current_tab",
+      "expression": "self.show_status(translate('status.main_already', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "9243cf5823a01674c35ea644413b3704744b972dac9683f6e5849848b86a2443"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.reattach_current_tab",
+      "expression": "self.show_status(translate('status.tab_reattached', getattr(self, 'ui_language', 'de')).format(name=label))",
+      "fingerprint": "ed854d527a2e25ac1cfa3f184355e06703815dff226fcd598b0ec9df2f6ab6ef"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_quick_command",
+      "expression": "self.show_status(translate('qc.empty_status', self.ui_language))",
+      "fingerprint": "38781796fe9b31ea9f653099c6e78542b1b6904bc14c987b6efa940949612976"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_quick_command",
+      "expression": "self.show_status(translate('qc.no_tab', self.ui_language))",
+      "fingerprint": "c4830e17b8bdb276a77c24941f8df79889c95a75eb066702bf21752c6bec699d"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_command_history",
+      "expression": "self.show_status(translate('status.history_error', getattr(self, 'ui_language', 'de')).format(error=exc))",
+      "fingerprint": "73ef1690c58cc4eb586759c4da2d5facede6412f3eb60695ddc416ef0c7b6f52"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_ollama_chat_markdown",
+      "expression": "self.show_status(translate('ai_ui.no_chat', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "0ec2aee43ac7638fb35be24d1a4920b46cdf8189618ce75606a557781fa9cc20"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_ollama_chat_markdown",
+      "expression": "self.show_status(translate('ai_ui.saved', getattr(self, 'ui_language', 'de')).format(path=path))",
+      "fingerprint": "28fa80aa910f131ec91691ecfe21e17b97faf0b765dd112d3ec0a266d6096ce9"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_ollama_chat_markdown",
+      "expression": "self.show_status(translate('ai_ui.no_tab', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "73bdf4c7914ae38e9e029c310f51f879a8ed3685c52adf5443c202343842ad24"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_ollama_chat_markdown",
+      "expression": "self.show_status(translate('ai_ui.save_error', getattr(self, 'ui_language', 'de')).format(error=exc))",
+      "fingerprint": "8c4513154c46ef1e8a6d66725ff1c121c69fbb400bbbb085e6d6dbdd6dae63ae"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_output",
+      "expression": "self.show_status(translate('output.save_error', language).format(error=exc))",
+      "fingerprint": "c566eafd47bd2f704ab7899cbbba2a9e140e020a5bed32a0cc1724d21713fe27"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_output",
+      "expression": "self.show_status(translate('output.saved', language).format(path=path))",
+      "fingerprint": "ce48936b5b8eaafb9b0bea8c3a3fde61726d58a8e33c3061d3da031d9d68b257"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_output",
+      "expression": "self.show_status(translate('output.empty', language))",
+      "fingerprint": "dd87067f5991388a8ce31b416fd321685e3e53ab86f7d0b01262867d89622d17"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_tab_as_profile",
+      "expression": "self.show_status(translate('profile_dialog.no_tab', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "f9154ca16ef476bf2e26abb70f64383be7f2ca054849f05c845bc836bf894038"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_workspace",
+      "expression": "self.show_status(translate('profile_dialog.workspace_saved', getattr(self, 'ui_language', 'de')).format(name=workspace['name']))",
+      "fingerprint": "0935fce67f5546fb3d820445fc6bf41fee37dec27fc07f8a4e130c8624af59f1"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_workspace",
+      "expression": "self.show_status(translate('profile_dialog.workspace_volatile', getattr(self, 'ui_language', 'de')).format(name=workspace['name']))",
+      "fingerprint": "810634e0a7494b6cc15e344d02eae73c8372bf374906474eb16c676ca0608bcc"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_persistent_workspaces",
+      "expression": "self.show_status(translate('profile_dialog.workspace_error_detail', getattr(self, 'ui_language', 'de')).format(error=exc))",
+      "fingerprint": "a342bdcd8e728264ca2e933893c88cda493e4a17bb3b9c5733fd382765ad0002"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_settings",
+      "expression": "self.show_status(translate('status.settings_error', getattr(self, 'ui_language', 'de')).format(error=exc))",
+      "fingerprint": "e980e166b8d512897682530612bbf5dbb27553104b0f5d37b3cb22b8109eb84c"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_ai_features_enabled",
+      "expression": "self.show_status(translate('ai_ui.disabled', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "67274b8ff0dc5e388084d9bde5f6a4a1507201a9b576377f242845a607ca869f"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_ai_features_enabled",
+      "expression": "self.show_status(translate('ai_ui.enabled', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "84b433df684e436887eaf8700ea055fc90b6b14ae22e505092bf1db967a48322"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_command_task_panel_expanded",
+      "expression": "self.show_status(translate('status.recent_expanded', getattr(self, 'ui_language', 'de')) if checked else translate('status.recent_collapsed', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "5b9affe71185a04e3d6572bd21c9b3dc5ca5ad763391b28b6f4d70c1095aa256"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_command_task_panel_visible",
+      "expression": "self.show_status(translate('status.recent_shown', getattr(self, 'ui_language', 'de')) if checked else translate('status.recent_hidden', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "e0b54946781d0b63e93723a44d17a9021f4c9243253f73cbccfdd53ae3e49383"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_ollama_system_prompt",
+      "expression": "self.show_status(note)",
+      "fingerprint": "2b170cd5a08ca3d9266dd03262084843b48ce0404cb8a29eb3bb19cd65363899"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_ollama_system_prompt",
+      "expression": "self.show_status(translate('ai_ui.no_tab', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "73bdf4c7914ae38e9e029c310f51f879a8ed3685c52adf5443c202343842ad24"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_pure_terminal_mode",
+      "expression": "self.show_status(translate('status.separate_active', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "0d46f841506c681184e2a5d2f40b35312fe602ffc84747ab9eaa659a80b0a837"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_pure_terminal_mode",
+      "expression": "self.show_status(translate('status.pure_active', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "b2a08aa0205a7ecd5a1e910fb2c4294d0fe77366ceeddf52f9b3bef89e2c9546"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_real_terminal_mode",
+      "expression": "self.show_status(translate('status.vt_active', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "d341a8441d1bada644c550fef7f8cb6cde4b7c748a27b3139df1a40812d87154"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_real_terminal_mode",
+      "expression": "self.show_status(translate('status.vt_requires', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "e56133870161ec282682a8beb39b5807c35350c1c86ac92d4814320f67df21ed"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_real_terminal_mode",
+      "expression": "self.show_status(translate('status.classic_active', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "f40e5ceb2743cf757d56e2e1e8d052ad3b193e6abb5257af140c923231ed7305"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_pre_command_bar_visible",
+      "expression": "self.show_status(translate('status.bar_shown', getattr(self, 'ui_language', 'de')) if self.pre_command_visible else translate('status.bar_hidden', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "32140106c326d92e7f1edfebe72b144dba6ca27e63108502c02eb9291456b27a"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_pre_command_enabled",
+      "expression": "self.show_status(translate('status.pre_empty', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "42906cd65f973353abfce517402bc93ec44d84bc7c6001eaa43a90cccaf20585"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_pre_command_enabled",
+      "expression": "self.show_status(translate('status.pre_enabled', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "8673a7105625a063e0900dc720b0947b52900c601218ffc9e3252b2b50724a5c"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_pre_command_enabled",
+      "expression": "self.show_status(translate('status.pre_disabled', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "ad922d2659be1ecf776f4af4877fbcb0b57f943e9f7479c39d666df61d4c0438"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_qprocess_bash_from_combo",
+      "expression": "self.show_status(translate('status.bash_changed', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "bc092a0b89dba65b8ad6100e5f7f6d710d1656c1cfdf7465b879ebb842b6c26f"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_terminal_engine",
+      "expression": "self.show_status(translate('status.engine_changed', getattr(self, 'ui_language', 'de')).format(engine=self.terminal_engine_label(new_engine), detail=suffix))",
+      "fingerprint": "1be30791e933024b2b27e7ff23ce94a9ea487c23fa1a64fa30492d0cdf862b55"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_terminal_engine",
+      "expression": "self.show_status(translate('status.pty_unavailable', getattr(self, 'ui_language', 'de')).format(detail=message))",
+      "fingerprint": "bb9f9eb66eccfee5d36cd04fb415316710753e6e992a0638b0538d6118b00443"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_view_layout_mode",
+      "expression": "self.show_status(translate('status.layout_active', language).format(view=labels[mode]))",
+      "fingerprint": "0c80345437c6bf8e14c05bbe4de3bffd95819248e8696063c841ddf6d6934634"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.should_use_pty_backend",
+      "expression": "self.show_status(translate('status.pty_inactive', getattr(self, 'ui_language', 'de')).format(detail=m))",
+      "fingerprint": "abe0939dd66ed5247606f9cea208950542cf93b20172eee01cbeb6e34d05c623"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_command_palette",
+      "expression": "self.show_status(translate('palette.empty', language))",
+      "fingerprint": "1b57ef57da0a49d287eddc1bf83b13220bf38d23d3a6f9df8db8a6d852f381ce"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_personal_defaults_dialog",
+      "expression": "self.show_status(translate('settings_dialog.defaults_saved', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "835d9dae14b5f44c0e0e6f0497decc8ffd5b17ceaf9201681f47f5f244b72ecd"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_pre_command_settings_dialog",
+      "expression": "self.show_status(translate('settings_dialog.pre_saved', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "3398c798d009c0c527d23525219e66ff57c0b4e5ef239da0e709b53a3d45ee4b"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_quick_commands_manager",
+      "expression": "self.show_status(translate('qc.manager', self.ui_language))",
+      "fingerprint": "0cd4693f4cd012acfcc766d61a705cbc736a2acb387c80829492512065c5d3b7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.stop_current_ollama_response",
+      "expression": "self.show_status(translate('ai_ui.no_tab', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "73bdf4c7914ae38e9e029c310f51f879a8ed3685c52adf5443c202343842ad24"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.store_edited_profile",
+      "expression": "self.show_status(translate('profile_dialog.saved', getattr(self, 'ui_language', 'de')).format(name=profile['name']))",
+      "fingerprint": "165207627e1ecf4b8f9294f3ba784b5aff214c20a58768398f4b8903f1e3ef25"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.toggle_current_pure_terminal_mode",
+      "expression": "self.show_status(translate('status.separate_active', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "0d46f841506c681184e2a5d2f40b35312fe602ffc84747ab9eaa659a80b0a837"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.toggle_current_pure_terminal_mode",
+      "expression": "self.show_status(translate('status.pure_active', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "b2a08aa0205a7ecd5a1e910fb2c4294d0fe77366ceeddf52f9b3bef89e2c9546"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.workspace_choice",
+      "expression": "self.show_status(translate('workspaces.empty', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "9e473d340afc23fbefeee47b68c4e3598272106ff50800f5f7b7183cc9670447"
+    },
+    {
+      "file": "src/shelldeck_command_history.py",
+      "scope": "CommandHistoryDialog.export_csv",
+      "expression": "self.owner.show_status(translate('hist.export_error', self.language).format(error=exc))",
+      "fingerprint": "5e1f7bad3efb1dce0623e883441ae881f7431b56be6bff9a92758e86f3bf86e8"
+    },
+    {
+      "file": "src/shelldeck_terminal_grid.py",
+      "scope": "TerminalGridView.mousePressEvent",
+      "expression": "status(translate('shell_diag.cursor_unsupported', getattr(getattr(host, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "0282153e6bfc56d17bf62fee7983cdc225ec8e50fd36a6127943393964a96230"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget._bash_click_status",
+      "expression": "show_status(translate(key, getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "498e106b067a09fad923c251b7e587ab0abb4d350d8716a6b488cf3f71e3e55d"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget._check_bash_click_ack",
+      "expression": "self._bash_click_status('shell_diag.cursor_no_ack')",
+      "fingerprint": "c93372a3e077a68f288e7fc52ef885f924771270841e2d68aacaa3e43f4d3114"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget._check_bash_click_ack",
+      "expression": "self._bash_click_status('shell_diag.cursor_mismatch')",
+      "fingerprint": "d0419bf286f96dc700715e3186693af632cff3ca077b4d4228b3db0622dc713d"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget._quick_command_ack_check",
+      "expression": "self.window.show_status(translate('shell_diag.ack_timeout', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "701c461951f1d9808ba5737ad7fe90bb311672023e95cdb2a1d75f25121d846d"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget._quick_command_ack_check",
+      "expression": "self.window.show_status(translate('shell_diag.ack_busy', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "fe636e8124202b5c000b340fb9c6826c0d7fe570715d1ddd4fd73bb888536c4d"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.activate_interaction_prompt_mode",
+      "expression": "self.window.show_status(status_message or translate('terminal_ui.process_wait', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "989bff0a0cd9b20b8761ed6ce4004b164fff95d45e9cb3335b8b64066c176b9a"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.copy_all_output_plain_text",
+      "expression": "self.window.show_status(translate('status.copied_all', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "f06cbc621c33f03c7f981c88876fe7e5153c854eee3b53e36f0dbb318998ec69"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.copy_ollama_code_block",
+      "expression": "self.window.show_status(translate('ai_ui.code_copied', getattr(getattr(self, 'window', None), 'ui_language', 'de')).format(name=language))",
+      "fingerprint": "85e77043e6af5cd60b4463e756c887ecfee0b5633cbcd098f7c0832b41eb7e97"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.copy_ollama_code_block",
+      "expression": "self.window.show_status(translate('ai_ui.no_code', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "f2ef78e700cca383efc7d485b54658d88da9669e41d57420f8db0599b6c12166"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.copy_output_plain_text",
+      "expression": "self.window.show_status(translate('status.copied_selection', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "b3c3faf180e5cc3b5002673f1470f0b10099a3c3e35bb0459f9f0579aefc3155"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.execute_command",
+      "expression": "self.activate_interaction_prompt_mode(prompt_text, clear_input=True)",
+      "fingerprint": "af6818348078d7e89612ff119b02bb80cd962449f4a4706a642810474ce01aad"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.execute_command",
+      "expression": "self.activate_interaction_prompt_mode(prompt, clear_input=False)",
+      "fingerprint": "f4813ca0ee82ae984c2ff9a03e5290ffa5c374f680a65a183193f519db3f0194"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.handle_possible_interactive_prompt",
+      "expression": "self.activate_interaction_prompt_mode(prompt_text, clear_input=True)",
+      "fingerprint": "af6818348078d7e89612ff119b02bb80cd962449f4a4706a642810474ce01aad"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.move_bash_grid_cursor",
+      "expression": "self._bash_click_status('shell_diag.cursor_transfer')",
+      "fingerprint": "155f4c70b6ba4bab314fb74d6fd4b1b1814ca6326a69f23d6fcaf8e0fec9ed3c"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.move_bash_grid_cursor",
+      "expression": "self._bash_click_status('shell_diag.cursor_unsafe')",
+      "fingerprint": "5ac649e46b1c6338e9fb8a66436682f852b40fa798562580802879b132767dbf"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.move_bash_grid_cursor",
+      "expression": "self._bash_click_status('shell_diag.cursor_unknown')",
+      "fingerprint": "7418bd3c2a0b7b7b317f5b2ed581c4edc5d09cded6018a689f73a30f04fea886"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.move_bash_grid_cursor",
+      "expression": "self._bash_click_status('shell_diag.cursor_version')",
+      "fingerprint": "c27e732e711eec00e638100ad53a197a10f6b057346a44faa86af324bfaed9db"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.refresh_process_input_mode_hint",
+      "expression": "self.activate_interaction_prompt_mode(self.extract_interactive_prompt_from_command(getattr(self, '_last_sent_shell_command', '')) or translate('process_ui.process_accepts', getattr(getattr(self, 'window', None), 'ui_language', 'de')), clear_input=False, status_message=translate('terminal_ui.process_active', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "897537e9e0adc0ade33eb7d3c6f61d45808162a16f7e276c30e4f009a9dc67d9"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.reset_interaction_prompt_mode",
+      "expression": "self.window.show_status(status_message)",
+      "fingerprint": "59a92128a8e7592811713abff2b7786513a4838ce3d61b0eed3d855a6bdb8c6c"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.reset_password_prompt_mode",
+      "expression": "self.window.show_status(status_message)",
+      "fingerprint": "59a92128a8e7592811713abff2b7786513a4838ce3d61b0eed3d855a6bdb8c6c"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.restart_lost_batch_shell",
+      "expression": "self.window.show_status(translate('status.restart_done', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "22261a53e07c7e5a8dda9ec6f8cf19bfeddc25a178e7271023b79526c53dccd0"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.restart_lost_batch_shell",
+      "expression": "self.window.show_status(translate('status.restart_blocked', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "e0f2c9512c20302537eacd1d62a0f592f725a39a4d54507ca9594058c79e811e"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.send_control_character",
+      "expression": "self.window.show_status(translate('status.sigint_sent', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "36809b1034c1824dbf4ed3db7bebbf07aac2be36f7484bd50cb986c0226dda75"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.send_control_character",
+      "expression": "self.window.show_status(translate('status.no_process', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "ea7fe5a099f6d9711809166670447ffde409eae56ac9ad15a74780752dce5cca"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.send_control_character",
+      "expression": "self.window.show_status(translate('status.qprocess_signal', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "fe47c8a77f96dd953258dae0e62635872b3bfd09da012e3130579374b7f195db"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.send_return_key",
+      "expression": "self.window.show_status(translate('status.enter_sent', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "2eb7c794e746634045a0731435c51da5fc53cf22eb44eb4ca526806a3fcb0b2c"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.set_terminal_engine",
+      "expression": "self.window.show_status(translate('status.engine_blocked', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "f5f41483fa161c70b485d026054ee3025c1b7a8517b07263b0e84af840f1e5d6"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.show_password_prompt_dialog",
+      "expression": "self.window.show_status(translate('terminal_ui.pass_empty', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "18f7c6ab170d2913e67f8e0ee6f0100511c948b737126a7c7453b0b1f0a84e8d"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.start_shell",
+      "expression": "show_status(translate('status.shell_missing', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "8ba6aac5e7f58239c7a509696ba550a490800296b536c797101875d7f97aab33"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.start_shell",
+      "expression": "show_status(translate('status.pre_error', getattr(getattr(self, 'window', None), 'ui_language', 'de')).format(error=exc))",
+      "fingerprint": "b31d99e1316f105efe13ddbef877e0b9c8d870eccc9dfb226e9c8ee457f88e8d"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.stop_ollama_response",
+      "expression": "self.window.show_status(translate('ai_ui.stopped', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "9464ec3a4d84f83d527e58702057296847b30b3e32fe0f0ee8f771b842adb751"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.stop_ollama_response",
+      "expression": "self.window.show_status(translate('ai_ui.no_response', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "98970b33429cfc5ddee642fc8ac711cbade37ce331ba2a48af54efa3070473a1"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.undo_command_task",
+      "expression": "self.window.show_status(translate('undo.deleted', language).format(path=target))",
+      "fingerprint": "06b3f8ac2ed7c911745b4d8c19db2ab17f6583a476008c702a4d54627f45b5cd"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.undo_command_task",
+      "expression": "self.window.show_status(translate('undo.full_deleted', language).format(path=target))",
+      "fingerprint": "8f9260b001dab100f3ee34cbdd78786a391c9cfc1b1b286190a61c88cc97ec1f"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.update_command_completion_state_from_output",
+      "expression": "self.activate_interaction_prompt_mode(translate('process_ui.continuation', getattr(getattr(self, 'window', None), 'ui_language', 'de')), clear_input=False, status_message=translate('process_ui.continuation_wait', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "6e798a2e889919fc4d6a8851347c86873aac9c38966f7a652348c8ca864207da"
+    }
+  ],
+  "help_html": [
+    {
+      "file": "src/shelldeck_help_dialog.py",
+      "scope": "ShellDeckHelpDialog._filter_index",
+      "expression": "self.page.setHtml(results_html(self._topics, query, self._language, self._fallback_keys))",
+      "fingerprint": "41fc00b303ef5d47847fe3a1e656b3eb0f19ca60e69befb80e1ae0c20489d3c6"
+    },
+    {
+      "file": "src/shelldeck_help_dialog.py",
+      "scope": "ShellDeckHelpDialog._render",
+      "expression": "self.page.setHtml(html)",
+      "fingerprint": "e94adcfef50f4582a878ce06ee46a923ca53e260ab270ccd9dae342e2dedb593"
+    }
+  ],
+  "localized_text_input": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.choose_ollama_model",
+      "expression": "localized_text_input(self, translate('ai_ui.model', getattr(self, 'ui_language', 'de')), translate('ai_ui.no_model', getattr(self, 'ui_language', 'de')), getattr(self, 'ui_language', 'de'), text=self.selected_ollama_model or 'gemma3:1b')",
+      "fingerprint": "7035bfb1cfd3b2401e1818384350ee5d6e8103044bf435149a59eaf048d1071b"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.choose_workspace_save_name",
+      "expression": "localized_text_input(self, translate('profile_dialog.workspace_save_title', getattr(self, 'ui_language', 'de')), translate('profile_dialog.workspace_replace_hint', getattr(self, 'ui_language', 'de')), getattr(self, 'ui_language', 'de'), items=names, editable=True)",
+      "fingerprint": "01ae76989899966dc496d5c155b3e494ffea11b4812e61f6ec43905def9009ad"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.choose_workspace_save_name",
+      "expression": "localized_text_input(self, translate('profile_dialog.workspace_save_title', getattr(self, 'ui_language', 'de')), translate('profile_dialog.workspace_name', getattr(self, 'ui_language', 'de')), getattr(self, 'ui_language', 'de'), text=str(default_name or 'ShellDeck Workspace'))",
+      "fingerprint": "5557cfb9223c198bdff3578c5b8abb1e780eda6feb092589fef705b21ba635ea"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.delete_profile_dialog",
+      "expression": "self.profile_choice(translate('profiles.delete', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "0fa94dc407fc00b6c167b24f102a503e6dfafdbb9ca35caaad4baa097993f53f"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.delete_workspace_dialog",
+      "expression": "self.workspace_choice(translate('workspaces.delete', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "f368241a12ca2b3a90470f0e14ca4d3e7e7f3c5f91b5b864f9bc29fc590749c8"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.edit_profile_dialog",
+      "expression": "self.profile_choice(translate('profiles.edit', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "e749e2a21a53004510dd2475edd62c0f972cd019d15d014c7eab24ad9c981205"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.load_workspace_dialog",
+      "expression": "self.workspace_choice(translate('workspaces.load', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "63d98656b473efadfec69b1dc3041529f4701af2af6ded801a8901e982312fd7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.open_profile_dialog",
+      "expression": "self.profile_choice(translate('profile_dialog.open_title', getattr(self, 'ui_language', 'de')))",
+      "fingerprint": "9bc1c87837d38b89b455f86b543fda04cbd91f8588805c09242327b907b5d80a"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.profile_choice",
+      "expression": "localized_text_input(self, title, translate('profile_dialog.choose', getattr(self, 'ui_language', 'de')), getattr(self, 'ui_language', 'de'), items=labels)",
+      "fingerprint": "7e48356d891a16f11f1f8cbc25f96eeef72e6859aea19f9fd11ec258a7a72298"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.rename_current_tab",
+      "expression": "localized_text_input(self, translate('file.rename', language), translate('standard.tab_name', language), language, text=tab.custom_title or tab.title)",
+      "fingerprint": "468d1b453fbb62992f6e35ae79803fb91098af7a453b9798b68cff5cb7a37788"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_current_path",
+      "expression": "localized_text_input(self, translate('paths.save', language), translate('standard.path_name', language), language, text=Path(current_path).name or current_path)",
+      "fingerprint": "73b18e7264b856044521da647de9612ef930087355070bedec1b6df6135fcb96"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_manual_path",
+      "expression": "localized_text_input(self, translate('paths.manual', language), translate('standard.path_value', language), language)",
+      "fingerprint": "268678e629ddfa9944e0b76149d25c8ad4553b3c00f8d1d3262d2b80fc195592"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_manual_path",
+      "expression": "localized_text_input(self, translate('standard.path_save', language), translate('standard.path_name', language), language, text=Path(path).name or path)",
+      "fingerprint": "5a31fb5b63e211684599de7e360d1e1779e4532b11311772371287b19858131c"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_command_dialog",
+      "expression": "localized_text_input(self, translate('settings.command', getattr(self, 'ui_language', 'de')), translate('settings_dialog.startup_prompt', getattr(self, 'ui_language', 'de')), getattr(self, 'ui_language', 'de'), text=self.default_command)",
+      "fingerprint": "7b594cde240c6fa18da0601756a74a142dccaee8fb04af0768fd96137ae9dc77"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.workspace_choice",
+      "expression": "localized_text_input(self, title, translate('profile_dialog.workspace_choose', getattr(self, 'ui_language', 'de')), getattr(self, 'ui_language', 'de'), items=labels)",
+      "fingerprint": "7e08b2075d297062dcae49164fbfae6413eae7a57dea2ff90f414079d3fa1df4"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.show_output_search_dialog",
+      "expression": "localized_text_input(self, translate('terminal_extra.search', getattr(getattr(self, 'window', None), 'ui_language', 'de')), translate('terminal_extra.search_text', getattr(getattr(self, 'window', None), 'ui_language', 'de')), getattr(getattr(self, 'window', None), 'ui_language', 'de'), text=self.output_search_text)",
+      "fingerprint": "a6bde7d0284868d226fd8cdfd7e0735c3565215fe389b077ff4fd3f3c456840d"
+    }
+  ],
+  "localized_warning": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.add_quick_command",
+      "expression": "localized_warning(self, translate('qc.noun', self.ui_language), translate('qc.empty', self.ui_language), self.ui_language)",
+      "fingerprint": "890b0e976a3350155a5a96ee8f01913d7c388c3450b18a41a98342b3fd0a62c9"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.change_ui_language",
+      "expression": "localized_warning(self, APP_NAME, translate('language.save_error', self.ui_language), self.ui_language)",
+      "fingerprint": "23117bae18524f7f4b8f7114ab967606f84adb08ad44dafa6d2cc74241782479"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.edit_quick_command",
+      "expression": "localized_warning(self, translate('qc.noun', self.ui_language), translate('qc.empty', self.ui_language), self.ui_language)",
+      "fingerprint": "890b0e976a3350155a5a96ee8f01913d7c388c3450b18a41a98342b3fd0a62c9"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.profile_editor_dialog.accept_profile",
+      "expression": "localized_warning(dialog, translate('profile_dialog.name_title', language), translate('profile_dialog.name_used', language), language)",
+      "fingerprint": "3015e04d6b287b36a750320c30df3297c19642faddbbad184d9ca2af453c95d7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.profile_editor_dialog.accept_profile",
+      "expression": "localized_warning(dialog, translate('profile_dialog.name_title', language), translate('profile_dialog.name_required', language), language)",
+      "fingerprint": "592db66156ff94962746438cafbe29802ef7903081ff342227ec7571b17a7eb4"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.profile_editor_dialog.accept_profile",
+      "expression": "localized_warning(dialog, translate('profile_dialog.engine', language).rstrip(':： '), translate('profile_dialog.vt_requires', language), language)",
+      "fingerprint": "e5b8916325ca5c12a47cb5cbfc8eebba5b260b4686ffaa9d81daffeadbbb6c91"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.restore_tabs_from_settings",
+      "expression": "localized_warning(self, translate('diag.startup_missing', self.ui_language), translate('diag.startup_missing_body', self.ui_language), self.ui_language)",
+      "fingerprint": "d828b4bb19366455630cefe82ae579c57b761a0ce629c2620bf4cdf33ab646e3"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.store_edited_profile",
+      "expression": "localized_warning(self, translate('profile_dialog.workspace_error', getattr(self, 'ui_language', 'de')), translate('profile_dialog.workspace_update_failed', getattr(self, 'ui_language', 'de')), getattr(self, 'ui_language', 'de'))",
+      "fingerprint": "38d019d0fe73182a94746ec1b61c296bcee6357db64c21255d0de491a2e2c07e"
+    },
+    {
+      "file": "src/shelldeck_quick_commands_ui.py",
+      "scope": "QuickCommandDialog.accept",
+      "expression": "localized_warning(self, translate('qc.shortcut', self._language).rstrip(':'), translate('qc.single_shortcut', self._language), self._language)",
+      "fingerprint": "aca7f1f3c71874e5472b9d1db28b68caba058c5e4d3b4ff36aa766a8ec05b201"
+    },
+    {
+      "file": "src/shelldeck_quick_commands_ui.py",
+      "scope": "QuickCommandDialog.accept",
+      "expression": "localized_warning(self, translate('qc.unavailable', self._language), message, self._language)",
+      "fingerprint": "baf31726ea4e88e8dc680dcdf5b8c52511f9a3727c3b33e23f322a0ceda3a06d"
+    },
+    {
+      "file": "src/shelldeck_terminal_grid.py",
+      "scope": "TerminalGridView.save_vt_diagnostic",
+      "expression": "localized_warning(self, translate('diag.snapshot_save', language), translate('diag.save_error', language).format(error=exc), language)",
+      "fingerprint": "081a779c2bd03623bb571bc26ecf7b652435ef6615b1b8bfe9505176d4fca299"
+    },
+    {
+      "file": "src/shelldeck_terminal_grid.py",
+      "scope": "TerminalGridView.toggle_vt_raw_trace",
+      "expression": "localized_warning(self, translate('diag.raw_save', language), translate('diag.save_error', language).format(error=exc), language)",
+      "fingerprint": "754df09b509f53d69044367f8295a060ddc285585b80ff12295b009612c767b0"
+    },
+    {
+      "file": "src/shelldeck_terminal_grid.py",
+      "scope": "TerminalGridView.toggle_vt_raw_trace",
+      "expression": "localized_warning(self, translate('diag.startup_title', language), translate('diag.save_error', language).format(error=exc), language)",
+      "fingerprint": "dba624b3943e5e37a30050b6235e9d0f252be60e8637210ebaf9307e86f8af17"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.restart_shelldeck_with_vt_startup_trace",
+      "expression": "localized_warning(self, translate('diag.startup_title', language), translate('diag.restart_error', language).format(error=exc), language)",
+      "fingerprint": "56d8b046390ce3320052feec49dd12eecf2c467ffe7e7a64150793c29d2dc9d9"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.restart_shelldeck_with_vt_startup_trace",
+      "expression": "localized_warning(self, translate('diag.startup_title', language), translate('diag.tab_missing', language), language)",
+      "fingerprint": "8e73552d1f76d8aaa09fc1c40f206cfe958597ebbecf12fb9b4ad444898999e2"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.undo_command_task",
+      "expression": "localized_warning(self, translate('undo.inspect_error', language), f'{target}\\n\\n{exc}', language)",
+      "fingerprint": "4fce0ad51b7fe17a4d8c3ae5e69d01d493248cbce1174f7ca77c5e4f4dec56fb"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.undo_command_task",
+      "expression": "localized_warning(self, translate('undo.delete_error', language), f'{target}\\n\\n{exc}', language)",
+      "fingerprint": "53f7c6839262cd66ac386a163691edcf98065bb7dfa27cf38f2a52e2ed07fc0a"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.undo_command_task",
+      "expression": "localized_warning(self, translate('undo.delete_error', language), f'{target}\\n\\n{exc}', language)",
+      "fingerprint": "53f7c6839262cd66ac386a163691edcf98065bb7dfa27cf38f2a52e2ed07fc0a"
+    }
+  ],
+  "localized_information": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow._dispatch_quick_command",
+      "expression": "localized_information(self, translate('qc.not_run', self.ui_language), reason, self.ui_language)",
+      "fingerprint": "4efd1a75755752bdf5f0564a34502fe66467bc93c5d7567e5713ba176e182496"
+    },
+    {
+      "file": "src/shelldeck_help_dialog.py",
+      "scope": "ShellDeckHelpDialog.arrange_next_to_terminal",
+      "expression": "localized_information(self, help_label('arrange', self._language), help_label('narrow', self._language), self._language)",
+      "fingerprint": "b3d5bb1b87f8ccb77d2ebbf176fbce624f09c6d525775ea0ca365189585ed973"
+    },
+    {
+      "file": "src/shelldeck_terminal_grid.py",
+      "scope": "TerminalGridView.save_vt_diagnostic",
+      "expression": "localized_information(self, translate('diag.snapshot_saved', language), translate('diag.snapshot_saved_body', language).format(text=path.name, image=path.with_suffix('.png').name), language)",
+      "fingerprint": "b93633709f559dcc1d9fc3b42f1153ff7bcc099f1a8d91b1565202e408f53384"
+    },
+    {
+      "file": "src/shelldeck_terminal_grid.py",
+      "scope": "TerminalGridView.toggle_vt_raw_trace",
+      "expression": "localized_information(self, translate('diag.raw_saved', language), translate('diag.raw_saved_body', language), language)",
+      "fingerprint": "2685478f7777d1db368e5dfce6570e7e8619fb89a585a9f08bf86073df4a002a"
+    },
+    {
+      "file": "src/shelldeck_terminal_grid.py",
+      "scope": "TerminalGridView.toggle_vt_raw_trace",
+      "expression": "localized_information(self, translate('diag.startup_saved', language), translate('diag.startup_saved_body', language).format(path=result.parent), language)",
+      "fingerprint": "f0fd853cab166ab15f5c2bc4c344364e125f801a2d35cb67d05121548263e9fe"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.undo_command_task",
+      "expression": "localized_information(self, translate('undo.unavailable', language), translate('undo.unavailable_body', language), language)",
+      "fingerprint": "1f89eed605db8686e9e47f6dccbd0742f2eefa570cbf48dfa4500ad0cc356e5e"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.undo_command_task",
+      "expression": "localized_information(self, translate('undo.missing', language), translate('undo.missing_body', language).format(path=target), language)",
+      "fingerprint": "d56d6c8c28ab78c2de318d372265d50cd8108d5bda66a6ebf6bab5f48d907e33"
+    }
+  ],
+  "localized_question": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.carry_over_profiles_on_exit_confirmed",
+      "expression": "localized_question(self, translate('profile_dialog.profiles_apply', getattr(self, 'ui_language', 'de')), translate('profile_dialog.profiles_apply_question', getattr(self, 'ui_language', 'de')).format(names=', '.join(names)), getattr(self, 'ui_language', 'de'), default_no=False)",
+      "fingerprint": "e1187c64035cf4e11652f53a825ad9d66d82b675b976c4bb5a3655cd44898e64"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.carry_over_workspace_on_exit",
+      "expression": "localized_question(self, translate('profile_dialog.workspace_apply', getattr(self, 'ui_language', 'de')), translate('profile_dialog.workspace_apply_question', getattr(self, 'ui_language', 'de')).format(name=name), getattr(self, 'ui_language', 'de'), default_no=False)",
+      "fingerprint": "c170694419023a00f4ed82f2f1b57a94e06897640ebd0056032188bcbbe59027"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.profile_editor_dialog.accept_profile",
+      "expression": "localized_question(dialog, translate('profile_dialog.folder_check', language), translate('profile_dialog.folder_question', language), language)",
+      "fingerprint": "012df5f80050324094c40447c10c0d709add397e58112754e788bae7796901c8"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.profile_editor_dialog.accept_profile",
+      "expression": "localized_question(dialog, translate('profile_dialog.replace_title', language), translate('profile_dialog.replace_question', language).format(name=new_name), language)",
+      "fingerprint": "4cd1a8e8c408925af0496aa5edb3fc6fd4ededb280ae485064d37d4ae0eed052"
+    },
+    {
+      "file": "src/shelldeck_terminal_grid.py",
+      "scope": "TerminalGridView.save_vt_diagnostic",
+      "expression": "localized_question(self, translate('diag.snapshot_privacy', language), translate('diag.snapshot_consent', language), language, default_no=True, warning=True)",
+      "fingerprint": "16972030b75dedf9e7a17056b4912a6409a8d2dc0ad920b702b530a474899028"
+    },
+    {
+      "file": "src/shelldeck_terminal_grid.py",
+      "scope": "TerminalGridView.toggle_vt_raw_trace",
+      "expression": "localized_question(self, translate('diag.privacy_title', language), translate('diag.raw_consent', language), language, default_no=True, warning=True)",
+      "fingerprint": "7895d931ab456625e93a5a72ae198eb3b1a0f2f42160dac186580eadcc375065"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget._show_detected_program_actions",
+      "expression": "localized_question(self, translate('terminal_extra.discard_title', getattr(getattr(self, 'window', None), 'ui_language', 'de')), translate('terminal_extra.discard_question', getattr(getattr(self, 'window', None), 'ui_language', 'de')), getattr(getattr(self, 'window', None), 'ui_language', 'de'), default_no=True, warning=True)",
+      "fingerprint": "65889dd00512de6d12a4a92322f565d3b9fd23fa3609944dbed7916724cba153"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.restart_lost_batch_shell",
+      "expression": "localized_question(self, translate('status.bash_restart_title', language), translate('status.bash_restart_consent', language), language, default_no=True)",
+      "fingerprint": "9c177e2b536282586bf8137fc79f4abdbd25796def7dccee0f2da103f1664c6b"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.restart_shelldeck_with_vt_startup_trace",
+      "expression": "localized_question(self, translate('diag.restart_title', language), translate('diag.restart_consent', language), language, default_no=True, warning=True)",
+      "fingerprint": "79b58dd9ac6556306b3d5686ebbaa899a616c9449a2f6cbf51cadfaa7e354c7a"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.undo_command_task",
+      "expression": "localized_question(self, translate('undo.title', language), translate('undo.empty_question', language).format(path=target), language, default_no=True)",
+      "fingerprint": "7d71196129f14817154d4c39823c354394d3cb867e75ec8120b461cf54019300"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.undo_command_task",
+      "expression": "localized_question(self, translate('undo.full_title', language), translate('undo.full_question', language).format(path=target), language, default_no=True)",
+      "fingerprint": "92b97c60d148239cb2208c1798a6f64d8c7990d2fcd141871768d1aef48e569c"
+    }
+  ],
+  "localized_int_input": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_history_dialog",
+      "expression": "localized_int_input(self, translate('settings.history', getattr(self, 'ui_language', 'de')), translate('settings_dialog.history_limit', getattr(self, 'ui_language', 'de')), self.max_history_size, 1, 10000, 1, language=getattr(self, 'ui_language', 'de'))",
+      "fingerprint": "d4ac6249257381d1413986acc0647ad71411a3f11ec0dc1026450d1401eeadf2"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_scrollback_dialog",
+      "expression": "localized_int_input(self, translate('settings.scrollback', getattr(self, 'ui_language', 'de')), translate('settings_dialog.classic_limit', getattr(self, 'ui_language', 'de')), normalize_scrollback_blocks(self.scrollback_blocks), MIN_SCROLLBACK_BLOCKS, MAX_SCROLLBACK_BLOCKS, 1000, language=getattr(self, 'ui_language', 'de'))",
+      "fingerprint": "97a3bb03a20fc8b4e32c98ceb0293f83f8ae96dfa10768c0fba61a88f0db4a81"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_vt_scrollback_dialog",
+      "expression": "localized_int_input(self, translate('settings.vt_scrollback', getattr(self, 'ui_language', 'de')), translate('settings_dialog.vt_limit', getattr(self, 'ui_language', 'de')), normalize_vt_scrollback_lines(self.vt_scrollback_lines), MIN_VT_SCROLLBACK_LINES, MAX_VT_SCROLLBACK_LINES, 100, language=getattr(self, 'ui_language', 'de'))",
+      "fingerprint": "58005981157f53822c26b66e04b552da109d68d4675f299b92e8867820b8f245"
+    }
+  ],
+  "localized_choice_input": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.choose_ollama_model",
+      "expression": "localized_choice_input(self, translate('ai.model', getattr(self, 'ui_language', 'de')), translate('ai_ui.model', getattr(self, 'ui_language', 'de')), [(name, name) for name in models], models[index], getattr(self, 'ui_language', 'de'))",
+      "fingerprint": "b3c0e05329bcad488e5b30b5312b81fb7e3c3e2a5e776f431188f8d80e7242fe"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.delete_saved_path",
+      "expression": "localized_choice_input(self, translate('paths.delete', language), translate('standard.path_choose', language), options, 0, language)",
+      "fingerprint": "3e8099f7918fd8c2cb5b775b0900c5cf8c8fa3a6f319d2addbdea70ce523c557"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.install_missing_backend_package",
+      "expression": "localized_choice_input(self, translate('backend.title', language), translate('backend.choose', language), options, options[0][0], language)",
+      "fingerprint": "f4ed690674b5ad1e7e1b816cc4829a853423a02d834f66885eb8b6fd41547691"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.select_shell",
+      "expression": "localized_choice_input(self, translate('standard.shell_title', language), translate('standard.shell_prompt', language), choices, current_shell if current_shell in ids else ids[0], language)",
+      "fingerprint": "fb16cc7162ac375e3feefd8f5d0b0023c787ddb8b0f9eb6ae8b91ea38a56b4b4"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.select_terminal_engine",
+      "expression": "localized_choice_input(self, translate('settings_dialog.engine', language), translate('standard.engine_prompt', language), options, current_engine, language)",
+      "fingerprint": "f6b90fe7a17b42e275d1e9e4777ce39901e87a9ffef07de89bb25df492777610"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_color_dialog",
+      "expression": "localized_choice_input(self, translate('settings.colors', getattr(self, 'ui_language', 'de')), translate('theme.choose_scheme', getattr(self, 'ui_language', 'de')), schemes, current_scheme, getattr(self, 'ui_language', 'de'))",
+      "fingerprint": "28124f8beb01fdaf9aa8608d180e4782fc44c0f5b2ecef00fe52fca06e6d54f0"
+    }
+  ],
+  "localize_standard_dialog": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_font_dialog",
+      "expression": "localize_standard_dialog(dialog, 'QFontDialog', language)",
+      "fingerprint": "130d1aa0934283d379d6fc4216ab44254ad81137824afbfda5e719124dca994d"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_theme_dialog.make_color_row.choose_color",
+      "expression": "localize_standard_dialog(picker, 'QColorDialog', getattr(self, 'ui_language', 'de'))",
+      "fingerprint": "a638c3c52c235be5e771ee4b9b7a7f3787cf4168c933e1ce7f7cbc87b2c92a99"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.show_theme_dialog.make_terminal_color_row.choose_color",
+      "expression": "localize_standard_dialog(picker, 'QColorDialog', getattr(self, 'ui_language', 'de'))",
+      "fingerprint": "a638c3c52c235be5e771ee4b9b7a7f3787cf4168c933e1ce7f7cbc87b2c92a99"
+    }
+  ],
+  "localized_multiline_input": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.set_current_ollama_system_prompt",
+      "expression": "localized_multiline_input(self, translate('ai_ui.system', getattr(self, 'ui_language', 'de')), translate('ai_ui.system_for_tab', getattr(self, 'ui_language', 'de')), tab.ollama_system_prompt, getattr(self, 'ui_language', 'de'))",
+      "fingerprint": "f09ff2b08ccddb9e105564197ee99770bedfbb30863eb3d5d03b7e3e13476b83"
+    }
+  ],
+  "quick_question": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.remove_quick_command",
+      "expression": "quick_question(self, translate('qc.remove_title', self.ui_language), translate('qc.remove_question', self.ui_language).format(name=item.get('name') or translate('hist.command', self.ui_language)), self.ui_language)",
+      "fingerprint": "9ded68110227aa3dd925c00b42228afbd9ee95ed44704adeb029187bd56c7158"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_quick_command",
+      "expression": "quick_question(self, translate('qc.run_title', self.ui_language), f'{label}\\n\\n{command}', self.ui_language)",
+      "fingerprint": "88eafc836697ba36b169fe3e565ea3ee40ec16e0918a1a9e1c9b011a63a4c94d"
+    }
+  ],
+  "shortcut_validator": [
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.add_quick_command",
+      "expression": "QuickCommandDialog(item, shell, self, shortcut_validator=lambda key: self.validate_quick_command_shortcut(key, item['id']))",
+      "fingerprint": "00409011e7ef3505510a6bc364e6e050621648411649d7fb50dba73fd77c6468"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.edit_quick_command",
+      "expression": "QuickCommandDialog(item, shell, self, shortcut_validator=lambda key: self.validate_quick_command_shortcut(key, item['id']))",
+      "fingerprint": "00409011e7ef3505510a6bc364e6e050621648411649d7fb50dba73fd77c6468"
+    }
+  ],
+  "reset_password_prompt_mode": [
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.execute_command",
+      "expression": "self.reset_password_prompt_mode(translate('terminal_ui.pass_stale', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "a4d60f9a2b2a0b43aac6b0642dba8d36d1ef9a94260200c026c5af764e91f116"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.refresh_password_prompt_state_after_output",
+      "expression": "self.reset_password_prompt_mode()",
+      "fingerprint": "d7442613f6b2e05298ef7e0fa8312a33a7a1e1a2c2528c85bca2a90d3f459fc2"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.send_password_input",
+      "expression": "self.reset_password_prompt_mode(translate('terminal_ui.pass_stale', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "a4d60f9a2b2a0b43aac6b0642dba8d36d1ef9a94260200c026c5af764e91f116"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.send_password_input",
+      "expression": "self.reset_password_prompt_mode()",
+      "fingerprint": "d7442613f6b2e05298ef7e0fa8312a33a7a1e1a2c2528c85bca2a90d3f459fc2"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.send_password_input",
+      "expression": "self.reset_password_prompt_mode(translate('terminal_ui.pass_sent', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "fd161690ec73f4b5214b32ae17c1d9b99b14efc82b31f99596cbcaa86dd7805b"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.show_password_prompt_dialog",
+      "expression": "self.reset_password_prompt_mode(translate('terminal_ui.pass_stale', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "a4d60f9a2b2a0b43aac6b0642dba8d36d1ef9a94260200c026c5af764e91f116"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.show_password_prompt_dialog",
+      "expression": "self.reset_password_prompt_mode()",
+      "fingerprint": "d7442613f6b2e05298ef7e0fa8312a33a7a1e1a2c2528c85bca2a90d3f459fc2"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.show_password_prompt_dialog",
+      "expression": "self.reset_password_prompt_mode()",
+      "fingerprint": "d7442613f6b2e05298ef7e0fa8312a33a7a1e1a2c2528c85bca2a90d3f459fc2"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.show_password_prompt_dialog",
+      "expression": "self.reset_password_prompt_mode()",
+      "fingerprint": "d7442613f6b2e05298ef7e0fa8312a33a7a1e1a2c2528c85bca2a90d3f459fc2"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.show_password_prompt_dialog",
+      "expression": "self.reset_password_prompt_mode()",
+      "fingerprint": "d7442613f6b2e05298ef7e0fa8312a33a7a1e1a2c2528c85bca2a90d3f459fc2"
+    }
+  ],
+  "reset_interaction_prompt_mode": [
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.eventFilter",
+      "expression": "self.reset_interaction_prompt_mode(translate('process_ui.reply_exit', getattr(getattr(self, 'window', None), 'ui_language', 'de')))",
+      "fingerprint": "e139cffd3c02c1bcfa3e498725af5749f97d9b2a57d80649408acb96b6d2bd64"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.execute_command",
+      "expression": "self.reset_interaction_prompt_mode()",
+      "fingerprint": "58fe9f6ce7cd0f9e754d107e052fab1306f670d670dfb61f8f1aa620bc6e7a63"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.handle_stdout",
+      "expression": "self.reset_interaction_prompt_mode()",
+      "fingerprint": "58fe9f6ce7cd0f9e754d107e052fab1306f670d670dfb61f8f1aa620bc6e7a63"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.refresh_interaction_prompt_state_after_output",
+      "expression": "self.reset_interaction_prompt_mode()",
+      "fingerprint": "58fe9f6ce7cd0f9e754d107e052fab1306f670d670dfb61f8f1aa620bc6e7a63"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.refresh_interaction_prompt_state_after_output",
+      "expression": "self.reset_interaction_prompt_mode()",
+      "fingerprint": "58fe9f6ce7cd0f9e754d107e052fab1306f670d670dfb61f8f1aa620bc6e7a63"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.run_startup_command",
+      "expression": "self.reset_interaction_prompt_mode()",
+      "fingerprint": "58fe9f6ce7cd0f9e754d107e052fab1306f670d670dfb61f8f1aa620bc6e7a63"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.send_interactive_input",
+      "expression": "self.reset_interaction_prompt_mode()",
+      "fingerprint": "58fe9f6ce7cd0f9e754d107e052fab1306f670d670dfb61f8f1aa620bc6e7a63"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.set_terminal_engine",
+      "expression": "self.reset_interaction_prompt_mode()",
+      "fingerprint": "58fe9f6ce7cd0f9e754d107e052fab1306f670d670dfb61f8f1aa620bc6e7a63"
+    },
+    {
+      "file": "src/shelldeck_terminal_widget.py",
+      "scope": "ShellDeckTerminalWidget.update_command_completion_state_from_output",
+      "expression": "self.reset_interaction_prompt_mode()",
+      "fingerprint": "58fe9f6ce7cd0f9e754d107e052fab1306f670d670dfb61f8f1aa620bc6e7a63"
+    }
+  ]
+}

@@ -101,11 +101,13 @@ def test_live_switch_updates_labels_and_help_without_touching_shell(tmp_path):
     fake.refresh_language_labels = lambda: refresh(fake)
     warning = Mock()
     change = _method('change_ui_language', dict(LANGUAGES=LANGUAGES, save_language=save_language,
-                      translate=translate, QMessageBox=SimpleNamespace(warning=warning), APP_NAME='ShellDeck'))
+                      translate=translate, localized_warning=warning, APP_NAME='ShellDeck'))
     change(fake, 'ja')
     assert fake.ui_language == load_language(path) == 'ja'
     setter.assert_called_once_with('ファイル')
     actions['ja'].setChecked.assert_called_once_with(True)
+    for code, action in actions.items():
+        action.setToolTip.assert_called_once_with(translate("tip.language_choice", code))
     help_window.set_ui_language.assert_called_once_with('ja')
     warning.assert_not_called()
     change(fake, 'invalid')
@@ -120,12 +122,12 @@ def test_live_switch_handles_write_failure():
                            language_store_file=Path('unused'), refresh_language_labels=refresh)
     change = _method('change_ui_language', dict(LANGUAGES=LANGUAGES,
                      save_language=Mock(side_effect=OSError('readonly')), translate=translate,
-                     QMessageBox=SimpleNamespace(warning=warn), APP_NAME='ShellDeck'))
+                     localized_warning=warn, APP_NAME='ShellDeck'))
     change(fake, 'en')
     assert fake.ui_language == 'de'
     refresh.assert_not_called()
     original_action.setChecked.assert_called_once_with(True)
-    warn.assert_called_once_with(fake, 'ShellDeck', translate('language.save_error', 'de'))
+    warn.assert_called_once_with(fake, 'ShellDeck', translate('language.save_error', 'de'), 'de')
 
 
 def test_constructor_binds_every_current_menu_and_action_key():
@@ -134,15 +136,16 @@ def test_constructor_binds_every_current_menu_and_action_key():
                       and any(isinstance(t, ast.Attribute) and t.attr == '_language_targets' for t in n.targets))
     bound = [row.elts[0].value for row in assignment.value.elts]
     assert len(bound) == len(set(bound))
-    # Terminal menus live in two separate modules; require their keys to be
-    # referenced by actual translation calls too (not merely present in a catalog).
+    # Check actual translation calls in the UI modules and CLI parser,
+    # not merely the presence of their keys in a catalog.
     trees = [tree] + [ast.parse(MAIN.with_name(name).read_text(encoding='utf-8'))
                       for name in ('shelldeck_terminal_grid.py', 'shelldeck_terminal_widget.py',
                                    'shelldeck_command_history.py', 'shelldeck_quick_commands_ui.py',
                                    'shelldeck_quick_shortcuts.py', 'shelldeck_i18n_dialogs.py',
                                    'shelldeck_i18n_backend_ui.py', 'shelldeck_i18n_integration_ui.py',
                                    'shelldeck_ollama.py', 'shelldeck_markdown.py', 'shelldeck_program_help_dialog.py',
-                                   'shelldeck_file_context.py')]
+                                   'shelldeck_file_context.py', 'shelldeck_help_dialog.py',
+                                   'shelldeck_cli.py', 'shelldeck_startup_session.py', 'shelldeck_program_help.py')]
     dynamic = {node.args[0].value for source in trees for node in ast.walk(source)
                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                and node.func.id == 'translate' and node.args
@@ -181,4 +184,4 @@ def test_constructor_binds_every_current_menu_and_action_key():
         # Shared output export dialog title.
         'ai.save_output',
     }
-    assert set(bound) | dynamic == set(KEYS) - {'help.language_title'}
+    assert set(bound) | dynamic == set(KEYS)

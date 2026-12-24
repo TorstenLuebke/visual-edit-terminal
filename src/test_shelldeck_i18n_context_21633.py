@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from shelldeck_i18n import CATALOGS, LANGUAGES, translate
+from shelldeck_i18n import CATALOGS, LANGUAGES, translate, text_direction
 from shelldeck_i18n_context import CONTEXT_KEYS, CONTEXT_ROWS
 from test_shelldeck_i18n_terminal_21632 import _terminal_method
 
@@ -119,7 +119,12 @@ def command_text_function():
 
 def method(name, clipboard, menu=Menu, action=Action):
     file, cls = ('shelldeck_command_history.py', 'CommandHistoryDialog') if name == 'show_context_menu' else ('shelldeck_terminal_widget.py', 'ShellDeckTerminalWidget')
-    return _terminal_method(file, cls, name, {'translate': translate, 'QMenu': menu,
+    if menu is Menu:
+        direction = lambda widget, language: setattr(widget, "direction", text_direction(language))
+    else:
+        from shelldeck_rtl import apply_ui_direction as direction
+    return _terminal_method(file, cls, name, {'translate': translate, 'QMenu': menu, 'RightAlignedMenu': menu,
+                            'apply_ui_direction': direction,
                             'QAction': action, 'command_text': command_text_function(), 'QApplication': SimpleNamespace(clipboard=lambda: clipboard)})
 
 
@@ -157,6 +162,7 @@ def test_context_menus_labels_callbacks_and_protection(code):
     classic(host, 1)
     menu = host.last_menu
     assert menu.deleted
+    assert menu.direction == text_direction(code)
     assert [a.text for a in menu.actions] == [translate(k, code) for k in OUTPUT_KEYS + COMMON_KEYS]
     assert menu.submenus[0][0] == translate('classic.signal', code)
     assert not menu.actions[2].enabled
@@ -169,6 +175,7 @@ def test_context_menus_labels_callbacks_and_protection(code):
     classic(host, 2)
     menu = host.last_menu
     assert menu.deleted
+    assert menu.direction == text_direction(code)
     assert [a.text for a in menu.actions] == [translate(k, code) for k in INPUT_KEYS + COMMON_KEYS]
     assert menu.actions[2].tooltip == translate('classic.tip_paste_execute', code)
     host.paste_and_execute_command.assert_not_called()
@@ -178,6 +185,7 @@ def test_context_menus_labels_callbacks_and_protection(code):
     task_menu(host, 3)
     menu = host.last_menu
     assert menu.deleted
+    assert menu.direction == text_direction(code)
     assert [a.text for a in menu.actions] == [translate(k, code) for k in TASK_KEYS]
     for index, key in ((1, 'history.tip_load'), (2, 'history.tip_undo'), (3, 'history.tip_delete'), (4, 'history.tip_clear')):
         assert menu.actions[index].tooltip == translate(key, code)
@@ -205,7 +213,7 @@ def test_context_menus_labels_callbacks_and_protection(code):
 
 def test_real_qt_menu_ownership_and_cleanup():
     pytest.importorskip('PySide6')
-    from PySide6.QtCore import QPoint
+    from PySide6.QtCore import QPoint, Qt
     from PySide6.QtGui import QAction
     from PySide6.QtWidgets import QApplication, QMenu, QWidget
     from shiboken6 import isValid
@@ -223,7 +231,7 @@ def test_real_qt_menu_ownership_and_cleanup():
         def exec(self, pos):
             actions = [action for action in self.actions() if not action.isSeparator()]
             assert all(action.parent() is self for action in actions)
-            snapshots.append(([action.text() for action in actions], [action.toolTip() for action in actions]))
+            snapshots.append(([action.text() for action in actions], [action.toolTip() for action in actions], self.layoutDirection()))
 
     try:
         host = host_for('es')
@@ -231,7 +239,8 @@ def test_real_qt_menu_ownership_and_cleanup():
         for code in ('es', 'tr', 'fa', 'de'):
             host.window.ui_language = code
             run(host, QPoint())
-            labels, tips = snapshots[-1]
+            labels, tips, direction = snapshots[-1]
+            assert direction == (Qt.LayoutDirection.RightToLeft if code == "fa" else Qt.LayoutDirection.LeftToRight)
             assert labels == [translate(k, code) for k in TASK_KEYS]
             assert tips == [translate(k, code) for k in (
                 'terminal.tip_rerun', 'history.tip_load', 'history.tip_undo',

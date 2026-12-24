@@ -38,8 +38,9 @@ from shelldeck_quick_commands_ui import QuickCommandsDock, QuickCommandDialog, q
 from shelldeck_quick_shortcuts import shortcut_identity, system_shortcut_conflict
 from shelldeck_vt_diagnostics_help_283 import vt_diagnostics_help_section
 from shelldeck_help_dialog import ShellDeckHelpDialog
-from shelldeck_i18n import LANGUAGES, load_language, save_language, translate, update_labels
-from shelldeck_i18n_dialogs import localized_text_input, localized_warning, localized_question, localized_int_input, localized_choice_input, localize_dialog_buttons, localize_standard_dialog, localized_multiline_input
+from shelldeck_i18n import LANGUAGES, language_store_path, load_language, save_language, translate, update_labels
+from shelldeck_rtl import WindowDirectionScope, apply_ui_direction, keep_technical_ltr
+from shelldeck_i18n_dialogs import localized_text_input, localized_warning, localized_information, localized_question, localized_int_input, localized_choice_input, localize_dialog_buttons, localize_standard_dialog, localized_multiline_input
 from shelldeck_profiles import normalize_profile, normalize_profiles, profile_display_label, profile_from_tab
 from shelldeck_workspaces import normalize_workspace, normalize_workspaces, workspace_display_label, workspace_from_tabs
 from shelldeck_ollama import build_generate_payload, extract_generate_response, list_ollama_models, ollama_api_error_message, markdown_chat_export, normalize_system_prompt
@@ -115,6 +116,7 @@ class DetachedTerminalWindow(QMainWindow):
     def __init__(self, owner, title="Entkoppelte Tabs", window_id=""):
         super().__init__(owner)
         self.owner = owner
+        apply_ui_direction(self, getattr(owner, "ui_language", "de"))
         self.window_id = str(window_id or "").strip() or owner.next_detached_window_id()
         self._closing_from_owner = False
         self.setWindowTitle(f"{APP_NAME} - {title}")
@@ -207,15 +209,16 @@ class TerminalWindow(QMainWindow):
         self.detached_windows = []
         self.history_file = Path.home() / ".visual_edit_terminal_history"
         self.settings_file = Path.home() / ".visual_edit_terminal_settings.json"
-        workspace_config_base = Path(os.environ.get("APPDATA") or Path.home()) / "ShellDeckTerminal"
+        self.language_store_file = language_store_path()
+        workspace_config_base = self.language_store_file.parent
         self.workspace_store_file = workspace_config_base / "workspaces.json"
         self.pre_command_store_file = workspace_config_base / "pre_command.json"
         self.terminal_engine_store_file = workspace_config_base / "terminal_engine.json"
         self.theme_store_file = workspace_config_base / "theme.json"
         self.command_history_store_file = workspace_config_base / "command_history.json"
         self.quick_commands_store_file = workspace_config_base / "quick_commands.json"
-        self.language_store_file = workspace_config_base / "language.json"
         self.ui_language = load_language(self.language_store_file)
+        self._direction_scope = WindowDirectionScope(self, self.ui_language)
         self.quick_commands_data = load_quick_commands(self.quick_commands_store_file)
         self.quick_command_shortcuts = []
         self.load_history()
@@ -662,6 +665,7 @@ class TerminalWindow(QMainWindow):
 
         self.pre_command_input = QComboBox(self.pre_command_bar)
         self.pre_command_input.setEditable(True)
+        keep_technical_ltr(self.pre_command_input.lineEdit())
         self.pre_command_input.setMinimumWidth(320)
         self.pre_command_input.setFixedWidth(320)
         self.pre_command_input.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
@@ -1041,6 +1045,7 @@ class TerminalWindow(QMainWindow):
         form = QFormLayout()
 
         command_edit = QLineEdit(self.current_pre_command_widget_text(), dialog)
+        keep_technical_ltr(command_edit)
         command_edit.setPlaceholderText(translate("toolbar.pre_placeholder", getattr(self, "ui_language", "de")))
         form.addRow(translate("settings_dialog.pre_commands", getattr(self, "ui_language", "de")), command_edit)
 
@@ -1141,7 +1146,7 @@ class TerminalWindow(QMainWindow):
         previous_choice = self.terminal_engine_is_user_choice
         self.terminal_engine_is_user_choice = bool(user_choice and new_engine != "auto")
         if new_engine == "pty":
-            message = PtyTerminalProcess.availability_message()
+            message = PtyTerminalProcess.availability_message(getattr(self, "ui_language", "de"))
             if message and show_message:
                 self.show_status(translate("status.pty_unavailable", getattr(self, "ui_language", "de")).format(detail=message))
         current_tab = self.current_terminal() if apply_to_current_tab else None
@@ -1355,8 +1360,8 @@ class TerminalWindow(QMainWindow):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             candidate = dialog.result_command(item)
             if not candidate["command"].strip():
-                QMessageBox.warning(self, translate("qc.noun", self.ui_language),
-                                    translate("qc.empty", self.ui_language))
+                localized_warning(self, translate("qc.noun", self.ui_language),
+                                    translate("qc.empty", self.ui_language), self.ui_language)
                 return
             self.quick_commands_data["commands"].append(candidate)
             self._quick_commands_updated()
@@ -1374,8 +1379,8 @@ class TerminalWindow(QMainWindow):
             return
         candidate = dialog.result_command(item)
         if not resolved_command(candidate, shell):
-            QMessageBox.warning(self, translate("qc.noun", self.ui_language),
-                                    translate("qc.empty", self.ui_language))
+            localized_warning(self, translate("qc.noun", self.ui_language),
+                                    translate("qc.empty", self.ui_language), self.ui_language)
             return
         self.quick_commands_data["commands"][self.quick_commands_data["commands"].index(item)] = candidate
         self._quick_commands_updated()
@@ -1478,7 +1483,7 @@ class TerminalWindow(QMainWindow):
         result, reason = tab.execute_saved_shell_command(command, use_precommand=use_precommand, fresh_tab=fresh_tab)
         if not result:
             # Kein automatischer neuer Tab; keine unkontrollierte Eingabe.
-            QMessageBox.information(self, translate("qc.not_run", self.ui_language), reason)
+            localized_information(self, translate("qc.not_run", self.ui_language), reason, self.ui_language)
         else:
             self.show_status(translate("qc.dispatched", self.ui_language))
 
@@ -2379,6 +2384,7 @@ class TerminalWindow(QMainWindow):
         title = QLineEdit(profile["title"], dialog)
         form.addRow(translate("profile_dialog.tab_title", language), title)
         directory = QLineEdit(profile["working_directory"], dialog)
+        keep_technical_ltr(directory)
         browse = QPushButton(translate("profile_dialog.browse", language), dialog)
         directory_row = QHBoxLayout()
         directory_row.addWidget(directory, 1)
@@ -2415,9 +2421,11 @@ class TerminalWindow(QMainWindow):
         view.setCurrentIndex(view.findData(profile["terminal_view_mode"]))
         form.addRow(translate("profile_dialog.view", language), view)
         startup = QLineEdit(profile["startup_command"], dialog)
+        keep_technical_ltr(startup)
         startup.setPlaceholderText(translate("profile_dialog.startup_optional", language))
         form.addRow(translate("profile_dialog.startup", language), startup)
         model = QLineEdit(profile["ollama_model"], dialog)
+        keep_technical_ltr(model)
         if profile["ollama_model"] or self.ai_features_enabled:
             form.addRow(translate("profile_dialog.model", language), model)
         else:
@@ -3778,7 +3786,7 @@ class TerminalWindow(QMainWindow):
         selected = self.normalize_terminal_engine(engine or getattr(self, "terminal_engine", "auto"))
         if selected == "qprocess":
             return False
-        message = PtyTerminalProcess.availability_message()
+        message = PtyTerminalProcess.availability_message(getattr(self, "ui_language", "de"))
         if message:
             if selected == "pty":
                 QTimer.singleShot(0, lambda m=message: self.show_status(translate("status.pty_inactive", getattr(self, "ui_language", "de")).format(detail=m)))
@@ -3858,6 +3866,7 @@ class TerminalWindow(QMainWindow):
         layout.addWidget(progress_bar)
 
         output_view = QPlainTextEdit(dialog)
+        keep_technical_ltr(output_view)
         output_view.setReadOnly(True)
         output_view.setMaximumBlockCount(500)
         output_view.setMinimumHeight(120)
@@ -5547,7 +5556,8 @@ Systemintegration (Einstellungen -> Systemintegration...)
 - Linux: ShellDeck kann als auswaehlbare x-terminal-emulator-Alternative registriert werden. ShellDeck wird dadurch NICHT automatisch zum Standard.
 - Das Standardterminal waehlt man selbst mit: sudo update-alternatives --config x-terminal-emulator (jederzeit umkehrbar).
 - Dateimanager verhalten sich unterschiedlich: nur wer das Terminal ueber x-terminal-emulator startet (z.B. Caja/MATE), uebernimmt die Auswahl automatisch.
-- Windows: Der Explorer-Eintrag "In ShellDeck oeffnen" (Ordner, Ordnerhintergrund, optional Laufwerke) kann installiert und entfernt werden; unter Windows 11 ggf. unter "Weitere Optionen anzeigen".
+- Windows: Der Explorer-Eintrag "In ShellDeck öffnen" (Ordner, Ordnerhintergrund, optional Laufwerke) kann installiert und entfernt werden; unter Windows 11 ggf. unter "Weitere Optionen anzeigen".
+- Bei ausdrücklicher Installation des Explorer-Eintrags in ShellDeck wird dessen Beschriftung in der gewählten Oberflächensprache gespeichert. Für ältere oder vom Installer angelegte Einträge installiere den Eintrag in ShellDeck erneut und wähle dabei den gewünschten Laufwerksumfang. Ein Sprachwechsel allein ändert die Registry nicht.
 - Die Windows-Integration macht ShellDeck NICHT zum nativen Standard-Terminalhost (Konsolendelegierung ist ein separates Projekt).
 - Systemaenderungen erfolgen nie automatisch beim Start, sondern nur auf ausdrueckliche Aktion.
 
@@ -5635,6 +5645,9 @@ Hinweise
             editor.setPlaceholderText(translate("toolbar.pre_placeholder", language))
 
     def refresh_language_labels(self):
+        refresh_direction = getattr(self, "refresh_ui_direction", None)
+        if callable(refresh_direction):
+            refresh_direction()
         update_labels(self._language_targets, self.ui_language)
         refresh_toolbar = getattr(self, "refresh_toolbar_language", None)
         if callable(refresh_toolbar):
@@ -5647,7 +5660,7 @@ Hinweise
             self.rebuild_move_view_menu()
         self.language_actions[self.ui_language].setChecked(True)
         for code, action in self.language_actions.items():
-            action.setToolTip(translate("help.language_body", code))
+            action.setToolTip(translate("tip.language_choice", code))
         if self._help_window is not None:
             self._help_window.set_ui_language(self.ui_language)
         history = getattr(self, "command_history_dialog", None)
@@ -5672,6 +5685,11 @@ Hinweise
                 if callable(refresh_terminal):
                     refresh_terminal()
 
+    def refresh_ui_direction(self):
+        self._direction_scope.set_language(self.ui_language)
+        for window in self.detached_windows:
+            apply_ui_direction(window, self.ui_language)
+
     def change_ui_language(self, language):
         if language == self.ui_language or language not in LANGUAGES:
             return
@@ -5679,7 +5697,7 @@ Hinweise
             save_language(self.language_store_file, language)
         except OSError:
             self.language_actions[self.ui_language].setChecked(True)
-            QMessageBox.warning(self, APP_NAME, translate("language.save_error", self.ui_language))
+            localized_warning(self, APP_NAME, translate("language.save_error", self.ui_language), self.ui_language)
             return
         self.ui_language = language
         self.refresh_language_labels()
@@ -5955,7 +5973,8 @@ Hinweise
                 res = system_integration.get_linux_terminal_alternative_status()
                 status_label.setText("x-terminal-emulator: " + integration_result_text(res, language)[0])
             elif info.get("is_windows"):
-                res = system_integration.get_windows_explorer_integration_status()
+                res = system_integration.get_windows_explorer_integration_status(
+                    menu_label=translate("integration.win_label", language))
                 status_label.setText(translate("integration.explorer", language) + " " + integration_result_text(res, language)[0])
             else:
                 status_label.setText(translate("integration.unsupported", language))
@@ -6008,7 +6027,8 @@ Hinweise
             drives_check = QCheckBox(translate("integration.drives", language))
             install_btn = QPushButton(translate("integration.win_install", language))
             remove_btn = QPushButton(translate("integration.win_remove", language))
-            install_btn.clicked.connect(lambda: report(system_integration.install_windows_explorer_integration(include_drives=drives_check.isChecked())))
+            install_btn.clicked.connect(lambda: report(system_integration.install_windows_explorer_integration(
+                include_drives=drives_check.isChecked(), menu_label=translate("integration.win_label", language))))
             remove_btn.clicked.connect(lambda: report(system_integration.remove_windows_explorer_integration()))
             layout.addWidget(drives_check)
             layout.addWidget(install_btn)
@@ -6050,7 +6070,7 @@ def main(argv=None) -> int:
     install_crash_logging()
     # Suppress only the repeated QtWayland textinput warning; keep PTY output.
     configure_wayland_textinput_logging()
-    launch_options = parse_launch_arguments(list(argv[1:]))
+    launch_args = list(argv[1:])
     app = QApplication(sys.argv)
     # Optional Qt-Wayland focus diagnostics; disabled unless explicitly requested.
     from shelldeck_wayland_focus_trace import install_focus_trace
@@ -6060,6 +6080,7 @@ def main(argv=None) -> int:
     except Exception:
         pass
     w = TerminalWindow()
+    launch_options = parse_launch_arguments(launch_args, w.ui_language)
     if not getattr(w, "_window_geometry_restored", False):
         w.resize(800, 600)
         screen = w.screen() or QApplication.primaryScreen()

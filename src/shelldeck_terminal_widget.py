@@ -36,6 +36,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from shelldeck_i18n import translate
+from shelldeck_rtl import WindowDirectionScope, apply_ui_direction, keep_technical_ltr, RightAlignedMenu
 from shelldeck_resize_audit_288 import ResizeAudit
 from shelldeck_pty_input_queue_289 import PtyInputQueue
 from shelldeck_ollama import build_generate_payload, extract_generate_response, ollama_api_error_message, normalize_system_prompt
@@ -1128,22 +1129,24 @@ class PtyTerminalProcess(QThread):
         self._initial_window_size = (rows, cols)
         return True
 
+    def _message_language(self):
+        # Read the current host preference at emission time. Do not change
+        # the language or process state of an embedding application.
+        return getattr(getattr(self.parent(), "window", None), "ui_language", "de")
+
     @staticmethod
-    def availability_message():
+    def availability_message(language="de"):
         if sys.platform == "win32":
             try:
                 import winpty  # noqa: F401
                 return ""
             except Exception as exc:
-                return (
-                    "pywinpty ist nicht installiert. Installiere es im App-Interpreter mit: "
-                    "python -m pip install pywinpty. Details: " + str(exc)
-                )
+                return translate("launch_ui.winpty_missing", language).format(error=exc)
         if os.name == "posix":
             if Path("/dev/ptmx").exists() or Path("/dev/pts").exists():
                 return ""
-            return "Kein POSIX-PTY-Gerät gefunden (/dev/ptmx oder /dev/pts fehlt)."
-        return "PTY ist auf diesem Betriebssystem noch nicht unterstützt."
+            return translate("launch_ui.posix_missing", language)
+        return translate("launch_ui.pty_unsupported", language)
 
     @classmethod
     def is_available(cls):
@@ -1171,7 +1174,7 @@ class PtyTerminalProcess(QThread):
 
     def start(self, program, args=None):
         self._clear_posix_input()
-        message = self.availability_message()
+        message = self.availability_message(self._message_language())
         if message:
             self._error_string = message
             self._running = False
@@ -1180,7 +1183,7 @@ class PtyTerminalProcess(QThread):
 
         command_line = self._command_line(program, args or [])
         if not command_line:
-            self._error_string = "Kein Startbefehl für PTY/ConPTY angegeben."
+            self._error_string = translate("launch_ui.pty_command_missing", self._message_language())
             self._running = False
             QTimer.singleShot(0, lambda: self.errorOccurred.emit(QProcess.ProcessError.FailedToStart))
             return
@@ -1245,8 +1248,10 @@ class PtyTerminalProcess(QThread):
         sender = self.sender()
         if sender is not None and sender is not self._reader:
             return
-        self._error_string = str(message or "Unbekannter PTY/ConPTY-Fehler")
-        self._stderr_buffer.extend(("\n[PTY/ConPTY-Fehler] " + self._error_string + "\n").encode("utf-8", errors="replace"))
+        language = self._message_language()
+        self._error_string = str(message or translate("launch_ui.pty_unknown", language))
+        label = translate("launch_ui.pty_error", language)
+        self._stderr_buffer.extend(("\n[" + label + "] " + self._error_string + "\n").encode("utf-8", errors="replace"))
         self.readyReadStandardError.emit()
         self.errorOccurred.emit(QProcess.ProcessError.UnknownError)
 
@@ -1296,7 +1301,7 @@ class PtyTerminalProcess(QThread):
         try:
             self._input_queue.drain_once(self._pty.write)
         except Exception as exc:
-            self._error_string = "PTY-Eingabe fehlgeschlagen: " + str(exc)
+            self._error_string = translate("launch_ui.pty_input_failed", self._message_language()).format(error=exc)
             self._clear_posix_input()
             self.errorOccurred.emit(QProcess.ProcessError.WriteError)
             return False
@@ -1310,7 +1315,7 @@ class PtyTerminalProcess(QThread):
 
     def write(self, data):
         if not self._running or self._pty is None:
-            self._error_string = "PTY/ConPTY-Prozess läuft nicht."
+            self._error_string = translate("launch_ui.pty_inactive", self._message_language())
             return -1
         raw = bytes(data or b"")
         if isinstance(self._pty, PosixPtyChild):
@@ -1326,7 +1331,7 @@ class PtyTerminalProcess(QThread):
                 self._clear_posix_input()
                 raw = close_bracket + raw
             if not self._input_queue.enqueue(raw):
-                self._error_string = "PTY-Eingabepuffer voll (32 MiB)."
+                self._error_string = translate("launch_ui.pty_buffer_full", self._message_language())
                 self.errorOccurred.emit(QProcess.ProcessError.WriteError)
                 return -1
             if raw.startswith(b"\x1b[200~") and raw.endswith(b"\x1b[201~"):
@@ -1364,7 +1369,7 @@ class PtyTerminalProcess(QThread):
         command as one paste operation and then execute it with Enter.
         """
         if not self._running or self._pty is None:
-            self._error_string = "PTY/ConPTY-Prozess läuft nicht."
+            self._error_string = translate("launch_ui.pty_inactive", self._message_language())
             return -1
         value = str(text or "").replace("\r\n", "\n").replace("\r", "\n")
         value = value.rstrip("\n")
@@ -1626,6 +1631,12 @@ class ShellDeckTerminalWidget(QWidget):
             parent = window
         super().__init__(parent)
         self.window = window
+        language = getattr(window, "ui_language", "de")
+        if getattr(window, "_direction_scope", None) is None:
+            self._direction_scope = WindowDirectionScope(self, language)
+        else:
+            self._direction_scope = None
+            apply_ui_direction(self, language)
         normalize_shell = getattr(window, "normalize_shell_type", None)
         requested_shell = shell_type or window.shell_type
         self.shell_type = normalize_shell(requested_shell) if callable(normalize_shell) else requested_shell
@@ -1708,6 +1719,7 @@ class ShellDeckTerminalWidget(QWidget):
         layout.setSpacing(8)
 
         self.output_area = TerminalOutputArea(self)
+        keep_technical_ltr(self.output_area)
         self.output_area.setReadOnly(True)
         self.output_area.setUndoRedoEnabled(False)
         self.output_area.setFont(self.window.terminal_font)
@@ -1869,6 +1881,7 @@ class ShellDeckTerminalWidget(QWidget):
         self._inline_input_cursor = None
 
         self.input_prompt_label = QLineEdit()
+        keep_technical_ltr(self.input_prompt_label)
         self.input_prompt_label.setToolTip(translate("terminal_ui.prompt_tip", getattr(getattr(self, "window", None), "ui_language", "de")))
         self.input_prompt_label.setReadOnly(True)
         self.input_prompt_label.setFont(self.window.terminal_font)
@@ -1877,6 +1890,7 @@ class ShellDeckTerminalWidget(QWidget):
         layout.addWidget(self.input_prompt_label)
 
         self.input_line = QPlainTextEdit()
+        keep_technical_ltr(self.input_line)
         self.input_line.setToolTip(
             translate("terminal_ui.input_tip", getattr(getattr(self, "window", None), "ui_language", "de"))
         )
@@ -2576,7 +2590,7 @@ class ShellDeckTerminalWidget(QWidget):
             translated = self.translate_cross_platform_command(command)
             if command_targets_shelldeck(translated):
                 self.output_area.append(
-                    f"\n[Automatischer Startbefehl übersprungen (zeigt auf ShellDeck selbst): {translated}]\n"
+                    "\n[" + translate("startup.self_skipped", getattr(getattr(self, "window", None), "ui_language", "de")).format(command=translated) + "]\n"
                 )
                 continue
             if translated.lower() in {"cls", "clear"} and not self.process_uses_pty_engine():
@@ -3264,8 +3278,9 @@ class ShellDeckTerminalWidget(QWidget):
         if not hasattr(sender, "mapToGlobal"):
             return
 
-        menu = QMenu(self)
+        menu = RightAlignedMenu(self)
         language = getattr(self.window, "ui_language", "de")
+        apply_ui_direction(menu, language)
 
         menu.setToolTipsVisible(True)
         if sender is self.output_area:
@@ -3663,7 +3678,9 @@ class ShellDeckTerminalWidget(QWidget):
     def command_task_table_values(self, task):
         cwd = self.compact_display_path(task.get("working_directory", ""))
         if task.get("pre_commands"):
-            cwd = f"{cwd} | mit Vorbefehl" if cwd else "mit Vorbefehl"
+            language = getattr(getattr(self, "window", None), "ui_language", "de")
+            marker = translate("task_detail.with_pre", language)
+            cwd = f"{cwd} | {marker}" if cwd else marker
         return [
             self.command_task_status_icon(task.get("status")),
             self.command_task_command_label(task),
@@ -3693,26 +3710,41 @@ class ShellDeckTerminalWidget(QWidget):
                     return row
         return -1
 
-    def command_task_tooltip_text(self, task):
-        tooltip = [
-            f"Status: {task.get('status', 'unbekannt')}",
-            f"Originalbefehl: {task.get('original_command', '')}",
-            f"Gesendet: {task.get('sent_command', '')}",
-            f"Start: {self.command_task_time_label(task.get('started_at'))}",
-            f"Arbeitsordner: {task.get('working_directory', '')}",
-            f"Shell: {task.get('shell_type', '')}",
-            f"Engine: {task.get('terminal_engine', '')}",
+    def _command_task_detail_lines(self, task):
+        """Localized display only; never rewrite persisted status or command data."""
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
+        status = task.get("status", "unbekannt")
+        status_labels = {
+            "läuft": translate("hist.running", language),
+            "erfolgreich": translate("hist.success", language),
+            "fehler": translate("hist.error", language),
+            "abgebrochen": translate("hist.cancelled", language),
+            "unbekannt": translate("hist.unknown", language),
+        }
+        lines = [
+            f"{translate('hist.status', language)}: {status_labels.get(str(status).casefold(), status)}",
+            f"{translate('task_detail.original', language)}: {task.get('original_command', '')}",
+            f"{translate('task_detail.sent', language)}: {task.get('sent_command', '')}",
+            f"{translate('task_detail.start', language)}: {self.command_task_time_label(task.get('started_at'))}",
+            f"{translate('profile_dialog.folder', language)} {task.get('working_directory', '')}",
+            f"{translate('hist.shell', language)}: {task.get('shell_type', '')}",
+            f"{translate('profile_dialog.engine', language)} {task.get('terminal_engine', '')}",
         ]
         if task.get("pre_commands"):
-            tooltip.append(f"Vorbefehl: {task.get('pre_commands')}")
+            lines.append(f"{translate('qc.pre_label', language)} {task.get('pre_commands')}")
         if task.get("ended_at"):
-            tooltip.append(f"Ende: {self.command_task_time_label(task.get('ended_at'))}")
+            lines.append(f"{translate('task_detail.end', language)}: {self.command_task_time_label(task.get('ended_at'))}")
+        return lines
+
+    def command_task_tooltip_text(self, task):
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
+        tooltip = self._command_task_detail_lines(task)
         if task.get("exit_code") is not None:
-            tooltip.append(f"Exit-Code: {task.get('exit_code')}")
+            tooltip.append(f"{translate('hist.exit', language)}: {task.get('exit_code')}")
         if task.get("stderr"):
-            tooltip.append("\nFehler-Ausschnitt:\n" + str(task.get("stderr")))
+            tooltip.append("\n" + translate("task_detail.stderr", language) + ":\n" + str(task.get("stderr")))
         elif task.get("stdout"):
-            tooltip.append("\nAusgabe-Ausschnitt:\n" + str(task.get("stdout")))
+            tooltip.append("\n" + translate("task_detail.stdout", language) + ":\n" + str(task.get("stdout")))
         return "\n".join(tooltip)
 
     def update_command_task_item(self, task):
@@ -3962,29 +3994,18 @@ class ShellDeckTerminalWidget(QWidget):
     def command_task_details_text(self, task):
         if not task:
             return ""
-        lines = [
-            f"Status: {task.get('status', 'unbekannt')}",
-            f"Originalbefehl: {task.get('original_command', '')}",
-            f"Gesendet: {task.get('sent_command', '')}",
-            f"Start: {self.command_task_time_label(task.get('started_at'))}",
-            f"Arbeitsordner: {task.get('working_directory', '')}",
-            f"Shell: {task.get('shell_type', '')}",
-            f"Engine: {task.get('terminal_engine', '')}",
-        ]
-        if task.get("pre_commands"):
-            lines.append(f"Vorbefehl: {task.get('pre_commands')}")
-        if task.get("ended_at"):
-            lines.append(f"Ende: {self.command_task_time_label(task.get('ended_at'))}")
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
+        lines = self._command_task_detail_lines(task)
         if task.get("duration") is not None:
-            lines.append(f"Dauer: {self.command_task_duration_label(task)}")
+            lines.append(f"{translate('hist.duration', language)}: {self.command_task_duration_label(task)}")
         if task.get("exit_code") is not None:
-            lines.append(f"Exit-Code: {task.get('exit_code')}")
+            lines.append(f"{translate('hist.exit', language)}: {task.get('exit_code')}")
         stdout = str(task.get("stdout") or "").strip()
         stderr = str(task.get("stderr") or "").strip()
         if stdout:
-            lines.extend(["", "Ausgabe-Ausschnitt:", stdout])
+            lines.extend(["", translate("task_detail.stdout", language) + ":", stdout])
         if stderr:
-            lines.extend(["", "Fehler-Ausschnitt:", stderr])
+            lines.extend(["", translate("task_detail.stderr", language) + ":", stderr])
         return "\n".join(lines)
 
     def all_command_tasks_text(self):
@@ -4132,8 +4153,9 @@ class ShellDeckTerminalWidget(QWidget):
             task_table.setCurrentCell(item.row(), item.column())
         task = self.command_task_from_item(item) or self.command_task_from_table_row(task_table.currentRow())
 
-        menu = QMenu(self)
+        menu = RightAlignedMenu(self)
         language = getattr(self.window, "ui_language", "de")
+        apply_ui_direction(menu, language)
         menu.setToolTipsVisible(True)
 
         rerun_action = QAction(translate("history.rerun", language), menu)
@@ -4683,7 +4705,8 @@ class ShellDeckTerminalWidget(QWidget):
         # robuste Rückfall, falls das Backend fehlt oder nicht startet.
         if self.window.should_use_pty_backend(self.shell_type, engine=requested_engine):
             process = PtyTerminalProcess(self)
-            self.output_area.append("[ConPTY aktiv]\n" if sys.platform == "win32" else "[POSIX-PTY aktiv]\n")
+            self.output_area.append("[" + translate("process_ui.pty_active", getattr(getattr(self, "window", None), "ui_language", "de")).format(
+                backend="ConPTY" if sys.platform == "win32" else "POSIX-PTY") + "]\n")
             return process
         process = QProcess(self)
         process._shelldeck_engine = "qprocess"
@@ -5353,7 +5376,7 @@ class ShellDeckTerminalWidget(QWidget):
             if self.send_control_character(b"\x03") and self.client_mode_active:
                 self.set_client_mode(False)
         else:
-            self.output_area.append("Kein laufender Prozess zum Unterbrechen.")
+            self.output_area.append(translate("process_ui.nothing_to_interrupt", getattr(getattr(self, "window", None), "ui_language", "de")))
 
     def exit_client_mode(self):
         if not self.client_mode_active:
@@ -5457,7 +5480,7 @@ class ShellDeckTerminalWidget(QWidget):
                 # einer Shell einmal nicht erkennt, kommt man sonst nicht mehr
                 # in den normalen Befehlsmodus zurueck.
                 self._awaiting_command_completion = False
-                self.reset_interaction_prompt_mode("Antwortmodus verlassen; Eingaben laufen wieder als Befehl")
+                self.reset_interaction_prompt_mode(translate("process_ui.reply_exit", getattr(getattr(self, "window", None), "ui_language", "de")))
                 return True
         return super().eventFilter(source, event)
 
@@ -5646,7 +5669,7 @@ class ShellDeckTerminalWidget(QWidget):
                 return False
         if not self.is_safe_restore_command(text):
             self.output_area.append(
-                f"\n[Gespeicherter Befehl wird beim Start nicht automatisch ausgeführt: {text}]\n"
+                "\n[" + translate("process_ui.restore_blocked", getattr(getattr(self, "window", None), "ui_language", "de")).format(command=text) + "]\n"
             )
             return False
         self.restore_command = text
@@ -5655,10 +5678,10 @@ class ShellDeckTerminalWidget(QWidget):
         if self.process.state() != QProcess.ProcessState.Running:
             self.process.waitForStarted(2500)
         if self.process.state() != QProcess.ProcessState.Running:
-            self.output_area.append(f"\n[Wiederherstellungsbefehl konnte nicht ausgeführt werden: Shell ist nicht aktiv] {text}\n")
+            self.output_area.append("\n[" + translate("process_ui.restore_inactive", getattr(getattr(self, "window", None), "ui_language", "de")) + f"] {text}\n")
             return False
         self.update_working_context_from_shell_command(text)
-        self.output_area.append(f"\n[Restore] Führe aus: {text}\n")
+        self.output_area.append("\n[Restore] " + translate("process_ui.restore_execute", getattr(getattr(self, "window", None), "ui_language", "de")).format(command=text) + "\n")
         self.process.write(self.encode_process_input(text) + b"\n")
         self.process.waitForBytesWritten(1000)
         QTimer.singleShot(250, self.update_input_prompt_label)
@@ -6076,8 +6099,17 @@ class ShellDeckTerminalWidget(QWidget):
             return translate("client_ui.send_named", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=clean)
         return translate("client_ui.send", getattr(getattr(self, "window", None), "ui_language", "de"))
 
+    def refresh_ui_direction(self, language):
+        if self._direction_scope is not None:
+            self._direction_scope.set_language(language)
+        else:
+            apply_ui_direction(self, language)
+
     def refresh_terminal_language(self):
         language = getattr(getattr(self, "window", None), "ui_language", "de")
+        refresh_direction = getattr(self, "refresh_ui_direction", None)
+        if callable(refresh_direction):
+            refresh_direction(language)
         self.command_task_header.setToolTip(translate("terminal_ui.recent_tip", language))
         self.command_task_list.setToolTip(translate("terminal_ui.table_tip", language))
         self.command_task_list.setHorizontalHeaderLabels([
@@ -6085,6 +6117,10 @@ class ShellDeckTerminalWidget(QWidget):
             translate("hist.time", language), translate("hist.duration", language),
             translate("hist.folder", language)])
         self.update_command_task_header_label()
+        # Refresh existing display rows, including those restored from history.
+        # Do not recreate the table, alter task status, or touch shell input.
+        for task in getattr(self, "command_tasks", ()):
+            self.update_command_task_item(task)
         self.input_line.setToolTip(translate("terminal_ui.input_tip", language))
         self.execute_button.setToolTip(translate("terminal_ui.execute_tip", language))
         if getattr(self, "password_prompt_active", False):
@@ -6590,9 +6626,9 @@ class ShellDeckTerminalWidget(QWidget):
             return
         if self.output_ends_with_continuation_prompt(output):
             self.activate_interaction_prompt_mode(
-                "mehrzeilige Eingabe fortsetzen oder leere Zeile zum Abschließen senden",
+                translate("process_ui.continuation", getattr(getattr(self, "window", None), "ui_language", "de")),
                 clear_input=False,
-                status_message="Shell wartet auf die Fortsetzung einer mehrzeiligen Eingabe",
+                status_message=translate("process_ui.continuation_wait", getattr(getattr(self, "window", None), "ui_language", "de")),
             )
 
     def compact_interactive_prompt_text(self, text, *, max_len=180):
@@ -6678,7 +6714,7 @@ class ShellDeckTerminalWidget(QWidget):
         if not lines:
             return ""
         if self.output_ends_with_continuation_prompt(tail):
-            return "mehrzeilige Eingabe fortsetzen oder leere Zeile zum Abschließen senden"
+            return translate("process_ui.continuation", getattr(getattr(self, "window", None), "ui_language", "de"))
         last_line = lines[-1]
         if self.output_line_looks_like_progress(last_line):
             return ""
@@ -6723,7 +6759,7 @@ class ShellDeckTerminalWidget(QWidget):
                 return self.compact_interactive_prompt_text(prompt)
         lowered = text.lower()
         if re.search(r"\b(pause|read-host|choice|set\s+/p|read\b|ssh|sudo|su|passwd)\b", lowered):
-            return "laufender Befehl wartet auf Eingabe"
+            return translate("process_ui.command_wait", getattr(getattr(self, "window", None), "ui_language", "de"))
         return ""
 
     def command_may_request_interactive_input(self, command):
@@ -6830,14 +6866,14 @@ class ShellDeckTerminalWidget(QWidget):
             return
         if self.command_appears_to_be_running():
             self.activate_interaction_prompt_mode(
-                self.extract_interactive_prompt_from_command(getattr(self, "_last_sent_shell_command", "")) or "laufender Prozess nimmt Eingaben an",
+                self.extract_interactive_prompt_from_command(getattr(self, "_last_sent_shell_command", "")) or translate("process_ui.process_accepts", getattr(getattr(self, "window", None), "ui_language", "de")),
                 clear_input=False,
-                status_message="Laufender Prozess ist noch aktiv; Eingaben werden direkt dorthin gesendet",
+                status_message=translate("terminal_ui.process_active", getattr(getattr(self, "window", None), "ui_language", "de")),
             )
 
     def send_interactive_input(self, answer):
         if self.process is None or self.process.state() != QProcess.ProcessState.Running:
-            self.output_area.append("\nShell ist nicht aktiv; Eingabe wurde nicht gesendet.\n")
+            self.output_area.append("\n" + translate("process_ui.input_not_sent", getattr(getattr(self, "window", None), "ui_language", "de")) + "\n")
             self.reset_interaction_prompt_mode()
             return
         payload = str(answer or "")
@@ -6975,8 +7011,7 @@ class ShellDeckTerminalWidget(QWidget):
         if (getattr(self, "_qprocess_bash_batch", False)
                 and getattr(self, "_batch_shell_lost_state", False)):
             self.queue_terminal_output(
-                "\n[ShellDeck] Die Batch-Sitzung ist beendet. "
-                "Zum Fortfahren die Shell ausdrücklich neu starten.\n")
+                "\n[ShellDeck] " + translate("launch_ui.batch_lost", getattr(getattr(self, "window", None), "ui_language", "de")) + "\n")
             return
         text = str(command or "").replace("\r\n", "\n").replace("\r", "\n")
         if not text:
@@ -8072,15 +8107,13 @@ class ShellDeckTerminalWidget(QWidget):
             # Do not pretend its state survived; restart is explicitly requested.
             self._batch_shell_lost_state = True
             self.queue_terminal_output(
-                "\n[ShellDeck] Die Batch-Bash wurde beendet. "
-                "Ungespeicherte Shell-Variablen und Funktionen sind verloren. "
-                "Bitte den Tab/die Shell ausdrücklich neu starten.\n")
+                "\n[ShellDeck] " + translate("launch_ui.batch_lost", getattr(getattr(self, "window", None), "ui_language", "de")) + "\n")
         self._finalize_shell_process_finished(code)
 
     def _finalize_shell_process_finished(self, exit_code):
         self.set_client_mode(False)
         self.finish_active_command_task(status=("erfolgreich" if int(exit_code) == 0 else "Fehler"), exit_code=exit_code)
-        self.queue_terminal_output(f"\nProcess finished with exit code {exit_code}")
+        self.queue_terminal_output("\n" + translate("launch_ui.process_exit", getattr(getattr(self, "window", None), "ui_language", "de")).format(code=exit_code))
 
     def handle_stdout(self, _from_pump=False):
         emitter = self.sender()
@@ -8195,7 +8228,7 @@ class ShellDeckTerminalWidget(QWidget):
         if emitter is not None and emitter is not getattr(self, "process", None):
             return  # Signal from a replaced engine; never read the new process.
         self.set_client_mode(False)
-        self.queue_terminal_output(f"\nShell konnte nicht gestartet werden: {self.process.errorString()}")
+        self.queue_terminal_output("\n" + translate("launch_ui.shell_start_failed", getattr(getattr(self, "window", None), "ui_language", "de")).format(error=self.process.errorString()))
 
     def set_terminal_font(self, font):
         self.output_area.setFont(font)
@@ -8373,11 +8406,11 @@ class ShellDeckTerminalWidget(QWidget):
         try:
             directory = Path(text).expanduser()
             if not directory.is_dir():
-                self.append_system_message(f"[Arbeitsordner nicht gefunden: {text}]")
+                self.append_system_message(translate("embed_ui.folder_missing", getattr(getattr(self, "window", None), "ui_language", "de")).format(path=text))
                 return
             resolved = str(directory.resolve())
         except OSError:
-            self.append_system_message(f"[Arbeitsordner ungueltig: {text}]")
+            self.append_system_message(translate("embed_ui.folder_invalid", getattr(getattr(self, "window", None), "ui_language", "de")).format(path=text))
             return
         self.current_working_directory = resolved
         process = getattr(self, "process", None)
@@ -8403,7 +8436,7 @@ class ShellDeckTerminalWidget(QWidget):
             return
         process = getattr(self, "process", None)
         if process is None or process.state() != QProcess.ProcessState.Running:
-            self.append_system_message("[Shell ist nicht aktiv; Text wurde nicht gesendet.]")
+            self.append_system_message(translate("embed_ui.inactive", getattr(getattr(self, "window", None), "ui_language", "de")))
             return
         process.write(self.encode_process_input(payload))
         process.waitForBytesWritten(1000)

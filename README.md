@@ -24,7 +24,7 @@ Der Regressionstest ist in `src/test_shelldeck_startup_session.py` enthalten.
 Das behebt den fehlenden Relaunch-Pfad; ein davon unabhängiger Segmentation-Fault
 im kompilierten Programm muss separat untersucht werden.
 
-## Oberflächensprache (2.16.61 – Übersetzungsvorschau)
+## Oberflächensprache (2.16.64 – Übersetzungsvorschau)
 
 **Einstellungen → Sprache (Vorschau)** wechselt die Menüleiste, die festen
 Datei-Menüeinträge, die Menüs Pfade, Profile, Workspaces und Einstellungen
@@ -42,11 +42,12 @@ Sprache; die Hilfe-Oberfläche und die Kapitel Befehlspalette, virtuelle Umgebun
 
 VT-Diagnose und Startaufzeichnung nutzen ebenfalls die gewählte Sprache für Datenschutzwarnungen, Bestätigungen und Speicherhinweise. Die Aufzeichnung bleibt ausdrücklich freigabepflichtig und auf 4 MiB begrenzt.
 
+Die Sprachwahl zeigt kurze Hinweise in der jeweiligen Zielsprache. Die vollständige Sprachhilfe bleibt über F1 verfügbar. Terminal-Kontextmenüs erhalten die Oberflächenrichtung unabhängig vom LTR-Terminalraster. Arabische und persische Menütexte erhalten in vollständig sichtbaren normalen Terminal-Kontextmenüzeilen eine eigene Rechtsausrichtung; bei Platzmangel und scrollbaren Sonderfällen bleibt die native Zeichnung aktiv. Die Links im F1-Handbuch sind unterstrichen und passen ihre Farbe an den Hintergrund an.
+
 Die Statusmeldungen zu Engine-, Ansichts- und Tab-Wechseln, Vorbefehlen und Shell-Fehlern sowie der Bash-Neustartdialog und das Über-Fenster sind lokalisiert. Externe Fehlerdetails, Befehle und Pfade bleiben unverändert.
 
 Die Übersetzung ist in dieser Version **noch nicht vollständig**. Weitere Bedienhinweise, weitere Dialoge,
-eingebettetes Terminal-Widget, abschließendes Oberflächenaudit und RTL-
-Layout werden in den folgenden Teilserien bearbeitet. Die Kataloge sind normale
+eingebettetes Terminal-Widget, abschließendes Oberflächenaudit und praktische RTL-Abnahme bleiben offen. Arabisch und Persisch verwenden eine fensterbezogene RTL-Oberfläche; das Terminalraster sowie die zentralen technischen Eingaben sind LTR geschützt. Hilfe und Programmhilfe erhalten eine passende Textrichtung. Native Systemdialoge können der Systemsprache folgen. Die Kataloge sind normale
 Python-Module und benötigen keine separaten Ressourcen beim Kompilieren.
 Siehe `docs/i18n_plan.md` für Abnahmekriterien und Erweiterungsregeln.
 
@@ -145,16 +146,23 @@ Auswahl automatisch. Andere verwenden ein fest hinterlegtes Terminal.
 Für Distributionspakete registrieren die Maintainer-Skripte unter
 `packaging/linux/debian/` ShellDeck bei der Installation und entfernen bei der
 Deinstallation ausschließlich den ShellDeck-Eintrag. Das bisherige
-Standardterminal bleibt unberührt.
+Standardterminal bleibt unberührt. Desktop-Kommentar, Suchbegriffe, die Aktion
+für ein neues Fenster und der Starterfehler sind in 22 Sprachen hinterlegt;
+die Auswahl richtet sich nach der Systemsprache, nicht der ShellDeck-Einstellung.
 
 ### Windows
 
 Der Explorer-Eintrag **„In ShellDeck öffnen“** ist für Ordner, Ordnerhintergrund
 und optional Laufwerke verfügbar (benutzerbezogen, `HKCU\Software\Classes`). Er
 kann installiert und entfernt werden; unter Windows 11 erscheint er ggf. erst
-unter „Weitere Optionen anzeigen“. Das Inno-Setup-Include
+unter „Weitere Optionen anzeigen“. Bei ausdrücklicher Installation in ShellDeck
+wird die Beschriftung in der ausgewählten Oberflächensprache registriert.
+Vorhandene oder vom Installer angelegte Einträge können auf diese Weise
+aktualisiert werden; ein Sprachwechsel allein ändert die Registry nicht. Das Inno-Setup-Include
 `packaging/windows/shelldeck_explorer_integration.iss` bietet die Integration im
-Installer als optionale Aufgabe an.
+Installer als optionale Aufgabe an. Seine ShellDeck-eigenen Texte verwenden
+die gewählte Setup-Sprache (22 Übersetzungen); die eigentlichen Assistenten-
+Sprachen werden weiterhin im externen Hauptskript konfiguriert.
 
 Die Windows-Integration macht ShellDeck **nicht** zum nativen
 Windows-Standard-Terminalhost. Die Windows-Konsolendelegierung (ConPTY) ist ein

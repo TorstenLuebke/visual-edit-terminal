@@ -27,7 +27,7 @@ ROWS = {
         'help.open': 'Hilfe und Handbuch (eigenes Fenster)',
         'help.about': 'Über',
         'help.language_title': 'Sprache der Oberfläche',
-        'help.language_body': 'Wähle unter Einstellungen → Sprache (Vorschau) eine Sprache. Die Menüleiste, die festen Einträge im Datei-Menü und die Einträge Hilfe und Über werden sofort umgestellt. Die Wahl bleibt beim Neustart erhalten. Weitere Dialoge und Hilfekapitel werden schrittweise übersetzt; noch nicht übersetzte Texte bleiben auf Deutsch. Terminalbefehle und gespeicherte Namen bleiben unverändert.',
+        'help.language_body': 'Wähle unter Einstellungen → Sprache (Vorschau) eine Sprache. Die Menüleiste, die festen Menüeinträge, Hilfe und Über werden sofort umgestellt. Die Wahl bleibt beim Neustart erhalten. Das Handbuch und die 13 integrierten Programmhilfen liegen in allen 22 Sprachen vor. Fehlende oder veraltete Hilfeübersetzungen werden durch den gekennzeichneten deutschen Originaltext ersetzt. Die Oberflächenübersetzung befindet sich noch in der Abnahme; einzelne Texte können auf Deutsch oder in der Systemsprache erscheinen. Terminalbefehle und gespeicherte Namen bleiben unverändert.',
         'language.save_error': 'Die Spracheinstellung konnte nicht gespeichert werden.',
     }),
     'en': ('English', {
@@ -50,7 +50,7 @@ ROWS = {
         'help.open': 'Help and manual (separate window)',
         'help.about': 'About',
         'help.language_title': 'Interface language',
-        'help.language_body': 'Choose a language under Settings → Language (preview). The menu bar, fixed File menu entries, Help and About change immediately. Your choice is retained after restart. Other dialogs and help chapters are being translated gradually; untranslated text remains in German. Terminal commands and saved names are unchanged.',
+        'help.language_body': 'Choose a language under Settings → Language (preview). The menu bar, fixed menu entries, Help and About change immediately. Your choice is retained after restart. The manual and all 13 built-in program guides are available in all 22 languages. Missing or outdated help translations fall back to the marked German original. Interface localization is still being verified; individual texts may appear in German or the system language. Terminal commands and saved names are unchanged.',
         'language.save_error': 'The language preference could not be saved.',
     }),
     'ar': ('العربية', {
@@ -73,7 +73,7 @@ ROWS = {
         'help.open': 'المساعدة والدليل (نافذة مستقلة)',
         'help.about': 'حول البرنامج',
         'help.language_title': 'لغة الواجهة',
-        'help.language_body': 'اختر لغة من الإعدادات ← اللغة (معاينة). يتغير شريط القوائم وعناصر قائمة الملف الثابتة وعنصرا المساعدة وحول البرنامج فورًا. يُحفظ اختيارك بعد إعادة التشغيل. تُترجم بقية الحوارات وفصول المساعدة تدريجيًا؛ وتبقى النصوص غير المترجمة بالألمانية. لا تتغير أوامر الطرفية والأسماء المحفوظة.',
+        'help.language_body': 'اختر لغة من الإعدادات ← اللغة (معاينة). يتغير شريط القوائم وعناصر القوائم الثابتة وعنصرا المساعدة وحول البرنامج فورًا. يُحفظ اختيارك بعد إعادة التشغيل. يتوفر الدليل وأدلة البرامج المدمجة الـ13 بجميع اللغات الـ22. عند غياب ترجمة للمساعدة أو تقادمها، يظهر النص الألماني الأصلي مع علامة توضيحية. لا يزال تعريب الواجهة قيد التحقق؛ قد تظهر بعض النصوص بالألمانية أو بلغة النظام. لا تتغير أوامر الطرفية والأسماء المحفوظة.',
         'language.save_error': 'تعذر حفظ إعداد اللغة.',
     }),
     'br': ('Português (Brasil)', {
@@ -96,7 +96,7 @@ ROWS = {
         'help.open': 'Ajuda e manual (janela separada)',
         'help.about': 'Sobre',
         'help.language_title': 'Idioma da interface',
-        'help.language_body': 'Escolha um idioma em Configurações → Idioma (prévia). A barra de menus, as opções fixas do menu Arquivo e as opções Ajuda e Sobre mudam imediatamente. A escolha é mantida após reiniciar. Outros diálogos e capítulos de ajuda são traduzidos gradualmente; textos ainda não traduzidos permanecem em alemão. Comandos do terminal e nomes salvos não mudam.',
+        'help.language_body': 'Escolha um idioma em Configurações → Idioma (prévia). A barra de menus, as opções fixas, Ajuda e Sobre mudam imediatamente. A escolha é mantida após reiniciar. O manual e as 13 ajudas de programas integradas estão disponíveis nos 22 idiomas. Traduções de ajuda ausentes ou desatualizadas dão lugar ao original alemão identificado. A tradução da interface ainda está em verificação; alguns textos podem aparecer em alemão ou no idioma do sistema. Comandos do terminal e nomes salvos não mudam.',
         'language.save_error': 'Não foi possível salvar a preferência de idioma.',
     }),
     'cs': ('Čeština', {
@@ -119,7 +119,7 @@ ROWS = {
         'help.open': 'Nápověda a příručka (samostatné okno)',
         'help.about': 'O aplikaci',
         'help.language_title': 'Jazyk rozhraní',
-        'help.language_body': 'Vyberte jazyk v nabídce Nastavení → Jazyk (náhled). Lišta nabídek, pevné položky nabídky Soubor a položky Nápověda a O aplikaci se změní ihned. Volba zůstane zachována po restartu. Další dialogy a kapitoly nápovědy se překládají postupně; nepřeložené texty zůstávají v němčině. Příkazy terminálu a uložené názvy se nemění.',
+        'help.language_body': 'Vyberte jazyk v nabídce Nastavení → Jazyk (náhled). Lišta nabídek, pevné položky nabídek, Nápověda a O aplikaci se změní ihned. Volba zůstane zachována po restartu. Příručka a všech 13 integrovaných nápověd k programům jsou dostupné ve všech 22 jazycích. Chybějící nebo zastaralé překlady nápovědy nahradí označený německý originál. Překlad rozhraní se stále ověřuje; některé texty mohou být německy nebo v jazyce systému. Příkazy terminálu a uložené názvy se nemění.',
         'language.save_error': 'Nastavení jazyka se nepodařilo uložit.',
     }),
     'el': ('Ελληνικά', {
@@ -142,7 +142,7 @@ ROWS = {
         'help.open': 'Βοήθεια και εγχειρίδιο (ξεχωριστό παράθυρο)',
         'help.about': 'Σχετικά',
         'help.language_title': 'Γλώσσα διεπαφής',
-        'help.language_body': 'Επιλέξτε γλώσσα στις Ρυθμίσεις → Γλώσσα (προεπισκόπηση). Η γραμμή μενού, τα σταθερά στοιχεία του μενού Αρχείο και τα στοιχεία Βοήθεια και Σχετικά αλλάζουν αμέσως. Η επιλογή διατηρείται μετά την επανεκκίνηση. Οι υπόλοιποι διάλογοι και τα κεφάλαια βοήθειας μεταφράζονται σταδιακά· τα αμετάφραστα κείμενα παραμένουν στα γερμανικά. Οι εντολές τερματικού και τα αποθηκευμένα ονόματα δεν αλλάζουν.',
+        'help.language_body': 'Επιλέξτε γλώσσα στις Ρυθμίσεις → Γλώσσα (προεπισκόπηση). Η γραμμή μενού, τα σταθερά στοιχεία μενού, η Βοήθεια και τα Σχετικά αλλάζουν αμέσως. Η επιλογή διατηρείται μετά την επανεκκίνηση. Το εγχειρίδιο και οι 13 ενσωματωμένοι οδηγοί προγραμμάτων διατίθενται και στις 22 γλώσσες. Αν λείπει ή είναι παρωχημένη μια μετάφραση βοήθειας, εμφανίζεται το επισημασμένο γερμανικό πρωτότυπο. Η μετάφραση της διεπαφής ακόμη ελέγχεται· ορισμένα κείμενα μπορεί να εμφανίζονται στα γερμανικά ή στη γλώσσα του συστήματος. Οι εντολές τερματικού και τα αποθηκευμένα ονόματα δεν αλλάζουν.',
         'language.save_error': 'Δεν ήταν δυνατή η αποθήκευση της γλώσσας.',
     }),
     'es': ('Español', {
@@ -165,7 +165,7 @@ ROWS = {
         'help.open': 'Ayuda y manual (ventana independiente)',
         'help.about': 'Acerca de',
         'help.language_title': 'Idioma de la interfaz',
-        'help.language_body': 'Elija un idioma en Configuración → Idioma (vista previa). La barra de menús, las opciones fijas del menú Archivo y las opciones Ayuda y Acerca de cambian de inmediato. La elección se conserva tras reiniciar. Los demás cuadros de diálogo y capítulos de ayuda se traducen progresivamente; los textos sin traducir siguen en alemán. Los comandos del terminal y los nombres guardados no cambian.',
+        'help.language_body': 'Elija un idioma en Configuración → Idioma (vista previa). La barra de menús, las opciones fijas, Ayuda y Acerca de cambian de inmediato. La elección se conserva tras reiniciar. El manual y las 13 ayudas de programas integradas están disponibles en los 22 idiomas. Si falta una traducción de ayuda o está desactualizada, se muestra el original alemán debidamente identificado. La traducción de la interfaz sigue en verificación; algunos textos pueden aparecer en alemán o en el idioma del sistema. Los comandos del terminal y los nombres guardados no cambian.',
         'language.save_error': 'No se pudo guardar la preferencia de idioma.',
     }),
     'fa': ('فارسی', {
@@ -188,7 +188,7 @@ ROWS = {
         'help.open': 'راهنما و دفترچه (پنجره جداگانه)',
         'help.about': 'درباره',
         'help.language_title': 'زبان رابط کاربری',
-        'help.language_body': 'زبان را از تنظیمات ← زبان (پیش\u200cنمایش) انتخاب کنید. نوار منو، گزینه\u200cهای ثابت منوی پرونده و گزینه\u200cهای راهنما و درباره بلافاصله تغییر می\u200cکنند. انتخاب شما پس از راه\u200cاندازی دوباره حفظ می\u200cشود. سایر پنجره\u200cهای گفت\u200cوگو و فصل\u200cهای راهنما به\u200cتدریج ترجمه می\u200cشوند؛ متن\u200cهای ترجمه\u200cنشده به زبان آلمانی می\u200cمانند. فرمان\u200cهای پایانه و نام\u200cهای ذخیره\u200cشده تغییر نمی\u200cکنند.',
+        'help.language_body': 'زبان را از تنظیمات ← زبان (پیش\u200cنمایش) انتخاب کنید. نوار منو، گزینه\u200cهای ثابت منو، راهنما و درباره بلافاصله تغییر می\u200cکنند. انتخاب شما پس از راه\u200cاندازی دوباره حفظ می\u200cشود. دفترچه و هر 13 راهنمای داخلی برنامه\u200cها به هر 22 زبان موجودند. اگر ترجمه\u200cای از راهنما موجود نباشد یا قدیمی باشد، متن اصلی آلمانی با علامت مشخص نمایش داده می\u200cشود. ترجمه رابط هنوز در حال بررسی است؛ بعضی متن\u200cها ممکن است به آلمانی یا زبان سامانه نمایش داده شوند. فرمان\u200cهای پایانه و نام\u200cهای ذخیره\u200cشده تغییر نمی\u200cکنند.',
         'language.save_error': 'ذخیره تنظیم زبان ممکن نبود.',
     }),
     'fr': ('Français', {
@@ -211,7 +211,7 @@ ROWS = {
         'help.open': 'Aide et manuel (fenêtre séparée)',
         'help.about': 'À propos',
         'help.language_title': 'Langue de l’interface',
-        'help.language_body': 'Choisissez une langue dans Paramètres → Langue (aperçu). La barre de menus, les entrées fixes du menu Fichier ainsi que les entrées Aide et À propos changent immédiatement. Votre choix est conservé après le redémarrage. Les autres dialogues et chapitres d’aide sont traduits progressivement ; les textes non traduits restent en allemand. Les commandes du terminal et les noms enregistrés ne changent pas.',
+        'help.language_body': 'Choisissez une langue dans Paramètres → Langue (aperçu). La barre de menus, les entrées fixes, Aide et À propos changent immédiatement. Votre choix est conservé après le redémarrage. Le manuel et les 13 aides intégrées aux programmes sont disponibles dans les 22 langues. Si une traduction de l’aide manque ou est obsolète, le texte allemand original est affiché avec un repère. La traduction de l’interface est encore en cours de validation ; certains textes peuvent apparaître en allemand ou dans la langue du système. Les commandes du terminal et les noms enregistrés ne changent pas.',
         'language.save_error': 'Impossible d’enregistrer la langue choisie.',
     }),
     'hi': ('हिन्दी', {
@@ -234,7 +234,7 @@ ROWS = {
         'help.open': 'सहायता और पुस्तिका (अलग विंडो)',
         'help.about': 'परिचय',
         'help.language_title': 'इंटरफ़ेस की भाषा',
-        'help.language_body': 'सेटिंग्स → भाषा (पूर्वावलोकन) में भाषा चुनें। मेनू बार, फ़ाइल मेनू की स्थायी प्रविष्टियाँ तथा सहायता और परिचय तुरंत बदल जाते हैं। पुनः आरंभ करने पर भी चयन सुरक्षित रहता है। अन्य संवाद और सहायता अध्याय धीरे-धीरे अनूदित किए जा रहे हैं; अनूदित न हुए पाठ जर्मन में रहते हैं। टर्मिनल कमांड और सहेजे गए नाम नहीं बदलते।',
+        'help.language_body': 'सेटिंग्स → भाषा (पूर्वावलोकन) में भाषा चुनें। मेनू बार, स्थायी मेनू प्रविष्टियाँ, सहायता और परिचय तुरंत बदल जाते हैं। पुनः आरंभ करने पर भी चयन सुरक्षित रहता है। पुस्तिका और 13 अंतर्निहित प्रोग्राम सहायता सभी 22 भाषाओं में उपलब्ध हैं। अनुपलब्ध या पुराने सहायता अनुवाद की जगह चिह्नित मूल जर्मन पाठ दिखाया जाता है। इंटरफ़ेस अनुवाद की जाँच अभी जारी है; कुछ पाठ जर्मन या सिस्टम की भाषा में दिख सकते हैं। टर्मिनल कमांड और सहेजे गए नाम नहीं बदलते।',
         'language.save_error': 'भाषा सेटिंग सहेजी नहीं जा सकी।',
     }),
     'it': ('Italiano', {
@@ -257,7 +257,7 @@ ROWS = {
         'help.open': 'Aiuto e manuale (finestra separata)',
         'help.about': 'Informazioni',
         'help.language_title': 'Lingua dell’interfaccia',
-        'help.language_body': 'Scegli una lingua in Impostazioni → Lingua (anteprima). La barra dei menu, le voci fisse del menu File e le voci Aiuto e Informazioni cambiano subito. La scelta viene conservata dopo il riavvio. Le altre finestre di dialogo e i capitoli di aiuto vengono tradotti gradualmente; i testi non tradotti rimangono in tedesco. I comandi del terminale e i nomi salvati non cambiano.',
+        'help.language_body': 'Scegli una lingua in Impostazioni → Lingua (anteprima). La barra dei menu, le voci fisse, Aiuto e Informazioni cambiano subito. La scelta viene conservata dopo il riavvio. Il manuale e le 13 guide integrate dei programmi sono disponibili in tutte le 22 lingue. Se una traduzione della guida manca o è obsoleta, viene mostrato il testo originale tedesco con un’indicazione. La traduzione dell’interfaccia è ancora in verifica; alcuni testi possono apparire in tedesco o nella lingua di sistema. I comandi del terminale e i nomi salvati non cambiano.',
         'language.save_error': 'Impossibile salvare la lingua scelta.',
     }),
     'ja': ('日本語', {
@@ -280,7 +280,7 @@ ROWS = {
         'help.open': 'ヘルプとマニュアル（別ウィンドウ）',
         'help.about': 'バージョン情報',
         'help.language_title': 'インターフェースの言語',
-        'help.language_body': '設定 → 言語（プレビュー）で言語を選択します。メニューバー、ファイルメニューの固定項目、ヘルプとバージョン情報の項目がすぐに切り替わります。再起動後も選択は保持されます。その他のダイアログやヘルプの章は順次翻訳され、未翻訳の文章はドイツ語のままです。端末コマンドと保存済みの名前は変更されません。',
+        'help.language_body': '設定 → 言語（プレビュー）で言語を選択します。メニューバー、固定メニュー項目、ヘルプとバージョン情報がすぐに切り替わります。再起動後も選択は保持されます。マニュアルと13種類の組み込みプログラムヘルプは、全22言語で利用できます。ヘルプの翻訳がない場合や古い場合は、その旨を示してドイツ語の原文を表示します。インターフェースの翻訳は検証中で、一部の文章はドイツ語またはシステム言語で表示されることがあります。端末コマンドと保存済みの名前は変更されません。',
         'language.save_error': '言語設定を保存できませんでした。',
     }),
     'ko': ('한국어', {
@@ -303,7 +303,7 @@ ROWS = {
         'help.open': '도움말 및 설명서 (별도 창)',
         'help.about': '정보',
         'help.language_title': '인터페이스 언어',
-        'help.language_body': '설정 → 언어 (미리 보기)에서 언어를 선택하세요. 메뉴 모음, 파일 메뉴의 고정 항목과 도움말 및 정보 항목이 즉시 변경됩니다. 재시작 후에도 선택이 유지됩니다. 다른 대화 상자와 도움말 장은 순차적으로 번역되며 번역되지 않은 텍스트는 독일어로 표시됩니다. 터미널 명령과 저장된 이름은 변경되지 않습니다.',
+        'help.language_body': '설정 → 언어 (미리 보기)에서 언어를 선택하세요. 메뉴 모음, 고정 메뉴 항목, 도움말 및 정보 항목이 즉시 변경됩니다. 재시작 후에도 선택이 유지됩니다. 설명서와 13개의 내장 프로그램 도움말은 22개 언어 모두에서 제공됩니다. 도움말 번역이 없거나 오래된 경우 표시를 붙여 독일어 원문을 보여 줍니다. 인터페이스 번역은 아직 검증 중이며 일부 텍스트는 독일어 또는 시스템 언어로 표시될 수 있습니다. 터미널 명령과 저장된 이름은 변경되지 않습니다.',
         'language.save_error': '언어 설정을 저장하지 못했습니다.',
     }),
     'nl': ('Nederlands', {
@@ -326,7 +326,7 @@ ROWS = {
         'help.open': 'Help en handleiding (apart venster)',
         'help.about': 'Over',
         'help.language_title': 'Interfacetaal',
-        'help.language_body': 'Kies een taal via Instellingen → Taal (voorbeeld). De menubalk, vaste opties in het menu Bestand en de opties Help en Over veranderen direct. De keuze blijft behouden na opnieuw opstarten. Andere dialoogvensters en helpteksten worden geleidelijk vertaald; onvertaalde teksten blijven Duits. Terminalopdrachten en opgeslagen namen veranderen niet.',
+        'help.language_body': 'Kies een taal via Instellingen → Taal (voorbeeld). De menubalk, vaste menuopties, Help en Over veranderen direct. De keuze blijft behouden na opnieuw opstarten. De handleiding en de 13 geïntegreerde programmahandleidingen zijn beschikbaar in alle 22 talen. Bij ontbrekende of verouderde helpvertalingen wordt de gemarkeerde Duitse brontekst weergegeven. De vertaling van de interface wordt nog gecontroleerd; sommige teksten kunnen in het Duits of de systeemtaal verschijnen. Terminalopdrachten en opgeslagen namen veranderen niet.',
         'language.save_error': 'De taalvoorkeur kon niet worden opgeslagen.',
     }),
     'pl': ('Polski', {
@@ -349,7 +349,7 @@ ROWS = {
         'help.open': 'Pomoc i podręcznik (osobne okno)',
         'help.about': 'O programie',
         'help.language_title': 'Język interfejsu',
-        'help.language_body': 'Wybierz język w menu Ustawienia → Język (podgląd). Pasek menu, stałe pozycje menu Plik oraz pozycje Pomoc i O programie zmienią się natychmiast. Wybór zostanie zachowany po ponownym uruchomieniu. Pozostałe okna dialogowe i rozdziały pomocy są tłumaczone stopniowo; nieprzetłumaczone teksty pozostają po niemiecku. Polecenia terminala i zapisane nazwy nie zmieniają się.',
+        'help.language_body': 'Wybierz język w menu Ustawienia → Język (podgląd). Pasek menu, stałe pozycje menu, Pomoc i O programie zmienią się natychmiast. Wybór zostanie zachowany po ponownym uruchomieniu. Podręcznik i 13 wbudowanych pomocy do programów są dostępne we wszystkich 22 językach. Brakujące lub nieaktualne tłumaczenia pomocy zastępuje oznaczony tekst niemieckiego oryginału. Tłumaczenie interfejsu nadal jest sprawdzane; niektóre teksty mogą być wyświetlane po niemiecku lub w języku systemu. Polecenia terminala i zapisane nazwy nie zmieniają się.',
         'language.save_error': 'Nie udało się zapisać ustawienia języka.',
     }),
     'ru': ('Русский', {
@@ -372,7 +372,7 @@ ROWS = {
         'help.open': 'Справка и руководство (отдельное окно)',
         'help.about': 'О программе',
         'help.language_title': 'Язык интерфейса',
-        'help.language_body': 'Выберите язык в меню Настройки → Язык (предпросмотр). Строка меню, постоянные пункты меню Файл и пункты Справка и О программе изменятся сразу. Выбор сохраняется после перезапуска. Другие диалоги и главы справки переводятся постепенно; непереведённые тексты остаются на немецком языке. Команды терминала и сохранённые имена не изменяются.',
+        'help.language_body': 'Выберите язык в меню Настройки → Язык (предпросмотр). Строка меню, постоянные пункты меню, Справка и О программе изменятся сразу. Выбор сохраняется после перезапуска. Руководство и все 13 встроенных справок по программам доступны на всех 22 языках. При отсутствии или устаревании перевода справки показывается немецкий оригинал с соответствующей пометкой. Перевод интерфейса ещё проверяется; отдельные тексты могут отображаться на немецком или системном языке. Команды терминала и сохранённые имена не изменяются.',
         'language.save_error': 'Не удалось сохранить настройку языка.',
     }),
     'sv': ('Svenska', {
@@ -395,7 +395,7 @@ ROWS = {
         'help.open': 'Hjälp och handbok (separat fönster)',
         'help.about': 'Om',
         'help.language_title': 'Gränssnittets språk',
-        'help.language_body': 'Välj ett språk under Inställningar → Språk (förhandsvisning). Menyraden, de fasta alternativen i Arkiv-menyn samt Hjälp och Om ändras direkt. Valet sparas efter omstart. Övriga dialogrutor och hjälpkapitel översätts stegvis; oöversatta texter förblir på tyska. Terminalkommandon och sparade namn ändras inte.',
+        'help.language_body': 'Välj ett språk under Inställningar → Språk (förhandsvisning). Menyraden, fasta menyalternativ, Hjälp och Om ändras direkt. Valet sparas efter omstart. Handboken och de 13 inbyggda programguiderna finns på alla 22 språk. Om en hjälpöversättning saknas eller är inaktuell visas det markerade tyska originalet. Gränssnittets översättning granskas fortfarande; enskilda texter kan visas på tyska eller systemspråket. Terminalkommandon och sparade namn ändras inte.',
         'language.save_error': 'Det gick inte att spara språkinställningen.',
     }),
     'th': ('ไทย', {
@@ -418,7 +418,7 @@ ROWS = {
         'help.open': 'วิธีใช้และคู่มือ (หน้าต่างแยก)',
         'help.about': 'เกี่ยวกับ',
         'help.language_title': 'ภาษาของอินเทอร์เฟซ',
-        'help.language_body': 'เลือกภาษาที่ การตั้งค่า → ภาษา (ตัวอย่าง) แถบเมนู รายการคงที่ในเมนูไฟล์ และรายการวิธีใช้และเกี่ยวกับจะเปลี่ยนทันที ตัวเลือกจะยังคงอยู่หลังเริ่มโปรแกรมใหม่ กล่องโต้ตอบและบทคู่มืออื่น ๆ จะได้รับการแปลทีละส่วน ข้อความที่ยังไม่ได้แปลจะแสดงเป็นภาษาเยอรมัน คำสั่งเทอร์มินัลและชื่อที่บันทึกไว้จะไม่เปลี่ยนแปลง',
+        'help.language_body': 'เลือกภาษาที่ การตั้งค่า → ภาษา (ตัวอย่าง) แถบเมนู รายการเมนูคงที่ วิธีใช้ และเกี่ยวกับจะเปลี่ยนทันที ตัวเลือกจะยังคงอยู่หลังเริ่มโปรแกรมใหม่ คู่มือและวิธีใช้โปรแกรมในตัวทั้ง 13 รายการมีครบทั้ง 22 ภาษา หากคำแปลวิธีใช้ขาดหายหรือล้าสมัย จะแสดงต้นฉบับภาษาเยอรมันพร้อมเครื่องหมายกำกับ การแปลส่วนติดต่อยังอยู่ระหว่างการตรวจสอบ บางข้อความอาจแสดงเป็นภาษาเยอรมันหรือภาษาระบบ คำสั่งเทอร์มินัลและชื่อที่บันทึกไว้จะไม่เปลี่ยนแปลง',
         'language.save_error': 'ไม่สามารถบันทึกการตั้งค่าภาษาได้',
     }),
     'tr': ('Türkçe', {
@@ -441,7 +441,7 @@ ROWS = {
         'help.open': 'Yardım ve kılavuz (ayrı pencere)',
         'help.about': 'Hakkında',
         'help.language_title': 'Arayüz dili',
-        'help.language_body': 'Ayarlar → Dil (önizleme) bölümünden bir dil seçin. Menü çubuğu, Dosya menüsünün sabit öğeleri ile Yardım ve Hakkında öğeleri hemen değişir. Seçiminiz yeniden başlatmadan sonra korunur. Diğer iletişim kutuları ve yardım bölümleri aşamalı olarak çevrilir; çevrilmemiş metinler Almanca kalır. Terminal komutları ve kayıtlı adlar değişmez.',
+        'help.language_body': 'Ayarlar → Dil (önizleme) bölümünden bir dil seçin. Menü çubuğu, sabit menü öğeleri, Yardım ve Hakkında hemen değişir. Seçiminiz yeniden başlatmadan sonra korunur. Kılavuz ve 13 yerleşik program yardımı 22 dilin tümünde mevcuttur. Eksik veya eski yardım çevirileri yerine işaretlenmiş Almanca özgün metin gösterilir. Arayüz çevirisi henüz doğrulama aşamasındadır; bazı metinler Almanca veya sistem dilinde görünebilir. Terminal komutları ve kayıtlı adlar değişmez.',
         'language.save_error': 'Dil tercihi kaydedilemedi.',
     }),
     'uk': ('Українська', {
@@ -464,7 +464,7 @@ ROWS = {
         'help.open': 'Довідка й посібник (окреме вікно)',
         'help.about': 'Про програму',
         'help.language_title': 'Мова інтерфейсу',
-        'help.language_body': 'Виберіть мову в меню Налаштування → Мова (попередній перегляд). Рядок меню, постійні пункти меню Файл і пункти Довідка та Про програму зміняться одразу. Вибір збережеться після перезапуску. Решта діалогових вікон і розділів довідки перекладаються поступово; неперекладені тексти залишаються німецькою. Команди термінала та збережені назви не змінюються.',
+        'help.language_body': 'Виберіть мову в меню Налаштування → Мова (попередній перегляд). Рядок меню, постійні пункти меню, Довідка та Про програму зміняться одразу. Вибір збережеться після перезапуску. Посібник і 13 вбудованих довідок про програми доступні всіма 22 мовами. Якщо переклад довідки відсутній або застарілий, відображається позначений німецький оригінал. Переклад інтерфейсу ще перевіряється; окремі тексти можуть відображатися німецькою або мовою системи. Команди термінала та збережені назви не змінюються.',
         'language.save_error': 'Не вдалося зберегти налаштування мови.',
     }),
     'vi': ('Tiếng Việt', {
@@ -487,7 +487,7 @@ ROWS = {
         'help.open': 'Trợ giúp và hướng dẫn (cửa sổ riêng)',
         'help.about': 'Giới thiệu',
         'help.language_title': 'Ngôn ngữ giao diện',
-        'help.language_body': 'Chọn ngôn ngữ trong Cài đặt → Ngôn ngữ (xem trước). Thanh menu, các mục cố định của menu Tệp và các mục Trợ giúp, Giới thiệu sẽ thay đổi ngay. Lựa chọn được giữ lại sau khi khởi động lại. Các hộp thoại và chương trợ giúp khác được dịch dần; văn bản chưa dịch vẫn bằng tiếng Đức. Lệnh terminal và tên đã lưu không thay đổi.',
+        'help.language_body': 'Chọn ngôn ngữ trong Cài đặt → Ngôn ngữ (xem trước). Thanh menu, các mục menu cố định, Trợ giúp và Giới thiệu sẽ thay đổi ngay. Lựa chọn được giữ lại sau khi khởi động lại. Sổ tay và 13 mục trợ giúp chương trình tích hợp có đủ 22 ngôn ngữ. Nếu bản dịch trợ giúp bị thiếu hoặc đã cũ, văn bản gốc tiếng Đức có đánh dấu sẽ được hiển thị. Bản dịch giao diện vẫn đang được kiểm tra; một số văn bản có thể hiển thị bằng tiếng Đức hoặc ngôn ngữ hệ thống. Lệnh terminal và tên đã lưu không thay đổi.',
         'language.save_error': 'Không thể lưu tùy chọn ngôn ngữ.',
     }),
     'zh': ('简体中文', {
@@ -510,7 +510,7 @@ ROWS = {
         'help.open': '帮助和手册（独立窗口）',
         'help.about': '关于',
         'help.language_title': '界面语言',
-        'help.language_body': '在设置 → 语言（预览）中选择语言。菜单栏、文件菜单中的固定项目以及帮助和关于项目将立即切换。重新启动后仍会保留所选语言。其他对话框和帮助章节正在逐步翻译；未翻译的文本仍以德语显示。终端命令和已保存的名称不会更改。',
+        'help.language_body': '在设置 → 语言（预览）中选择语言。菜单栏、固定菜单项、帮助和关于将立即切换。重新启动后仍会保留所选语言。手册和13项内置程序帮助均提供全部22种语言。帮助译文缺失或过时时，将显示带有标记的德语原文。界面翻译仍在验证中；个别文本可能以德语或系统语言显示。终端命令和已保存的名称不会更改。',
         'language.save_error': '无法保存语言设置。',
     }),
 }
@@ -756,5 +756,123 @@ for code, (_, values) in ROWS.items():
     additions = dict(zip(STATUS_KEYS, row))
     values["help.language_body"] += "\n\n" + additions.pop("help.status_update")
     values.update(additions)
+
+from shelldeck_i18n_rtl_notes import RTL_NOTES, LANGUAGE_CHOICE_TIPS, POPUP_HELP_NOTES
+
+if set(RTL_NOTES) != set(ROWS) or not all(text.strip() for text in RTL_NOTES.values()):
+    raise ValueError("Invalid RTL help coverage")
+for code, (_, values) in ROWS.items():
+    values["help.language_body"] += "\n\n" + RTL_NOTES[code]
+
+if set(LANGUAGE_CHOICE_TIPS) != set(ROWS) or set(POPUP_HELP_NOTES) != set(ROWS):
+    raise ValueError("Invalid language selector coverage")
+for code, (_, values) in ROWS.items():
+    values["tip.language_choice"] = LANGUAGE_CHOICE_TIPS[code]
+    values["help.language_body"] += "\n\n" + POPUP_HELP_NOTES[code]
+
+from shelldeck_i18n_rtl_notes import HELP_LINK_NOTES
+
+if set(HELP_LINK_NOTES) != set(ROWS) or not all(text.strip() for text in HELP_LINK_NOTES.values()):
+    raise ValueError("Invalid help link note coverage")
+for code, (_, values) in ROWS.items():
+    values["help.language_body"] += "\n\n" + HELP_LINK_NOTES[code]
+
+from shelldeck_i18n_explorer import EXPLORER_ROWS
+
+if set(EXPLORER_ROWS) != set(ROWS) or any(len(row) != 3 or not all(text.strip() for text in row)
+                                         for row in EXPLORER_ROWS.values()):
+    raise ValueError("Invalid Explorer label coverage")
+for code, (_, values) in ROWS.items():
+    label, stale, help_text = EXPLORER_ROWS[code]
+    values["integration.win_label"] = label
+    values["integration.win_label_stale"] = stale
+    values["help.language_body"] += "\n\n" + help_text
+
+from shelldeck_i18n_process import PROCESS_KEYS, PROCESS_ROWS
+
+if set(PROCESS_ROWS) != set(ROWS) or len(PROCESS_KEYS) != len(set(PROCESS_KEYS)):
+    raise ValueError("Invalid process language coverage")
+for code, (_, values) in ROWS.items():
+    row = PROCESS_ROWS[code]
+    if len(row) != len(PROCESS_KEYS) + 1 or values.keys() & set(PROCESS_KEYS):
+        raise ValueError(f"Invalid process translations: {code}")
+    values.update(dict(zip(PROCESS_KEYS, row[:-1])))
+    values["help.language_body"] += "\n\n" + row[-1]
+
+from shelldeck_i18n_launch import LAUNCH_KEYS, LAUNCH_ROWS
+
+if set(LAUNCH_ROWS) != set(ROWS) or len(LAUNCH_KEYS) != len(set(LAUNCH_KEYS)):
+    raise ValueError("Invalid launch language coverage")
+for code, (_, values) in ROWS.items():
+    row = LAUNCH_ROWS[code]
+    if len(row) != len(LAUNCH_KEYS) + 1 or values.keys() & set(LAUNCH_KEYS):
+        raise ValueError(f"Invalid launch translations: {code}")
+    values.update(dict(zip(LAUNCH_KEYS, row[:-1])))
+    values["help.language_body"] += "\n\n" + row[-1]
+
+from shelldeck_i18n_startup import STARTUP_ROWS
+
+if set(STARTUP_ROWS) != set(ROWS) or any(len(row) != 3 or not all(text.strip() for text in row)
+                                         for row in STARTUP_ROWS.values()):
+    raise ValueError("Invalid startup language coverage")
+for code, (_, values) in ROWS.items():
+    if values.keys() & {"startup.session_failed", "startup.self_skipped"}:
+        raise ValueError("Duplicate startup key")
+    message, skipped, help_text = STARTUP_ROWS[code]
+    values["startup.session_failed"] = message
+    values["startup.self_skipped"] = skipped
+    values["help.language_body"] += "\n\n" + help_text
+
+from shelldeck_i18n_packaging import PACKAGING_ROWS
+
+if set(PACKAGING_ROWS) != set(ROWS) or any(len(row) != 9 or not all(text.strip() for text in row)
+                                          for row in PACKAGING_ROWS.values()):
+    raise ValueError("Invalid packaging language coverage")
+for code, (_, values) in ROWS.items():
+    values["help.language_body"] += "\n\n" + PACKAGING_ROWS[code][-1]
+
+from shelldeck_i18n_task_details import TASK_DETAIL_KEYS, TASK_DETAIL_ROWS
+
+if set(TASK_DETAIL_ROWS) != set(ROWS) or len(TASK_DETAIL_KEYS) != len(set(TASK_DETAIL_KEYS)):
+    raise ValueError("Invalid task details language coverage")
+for code, (_, values) in ROWS.items():
+    row = TASK_DETAIL_ROWS[code]
+    if len(row) != len(TASK_DETAIL_KEYS) + 1 or values.keys() & set(TASK_DETAIL_KEYS):
+        raise ValueError(f"Invalid task details translations: {code}")
+    values.update(dict(zip(TASK_DETAIL_KEYS, row[:-1])))
+    values["help.language_body"] += "\n\n" + row[-1]
+
+from shelldeck_i18n_grid_notices import GRID_NOTICE_KEYS, GRID_NOTICE_ROWS
+
+if set(GRID_NOTICE_ROWS) != set(ROWS) or len(GRID_NOTICE_KEYS) != len(set(GRID_NOTICE_KEYS)):
+    raise ValueError("Invalid grid notice language coverage")
+for code, (_, values) in ROWS.items():
+    row = GRID_NOTICE_ROWS[code]
+    if len(row) != len(GRID_NOTICE_KEYS) + 1 or values.keys() & set(GRID_NOTICE_KEYS):
+        raise ValueError(f"Invalid grid notice translations: {code}")
+    values.update(dict(zip(GRID_NOTICE_KEYS, row[:-1])))
+    values["help.language_body"] += "\n\n" + row[-1]
+
+from shelldeck_i18n_embedding import EMBED_KEYS, EMBED_ROWS
+
+if set(EMBED_ROWS) != set(ROWS) or len(EMBED_KEYS) != len(set(EMBED_KEYS)):
+    raise ValueError("Invalid embedded terminal language coverage")
+for code, (_, values) in ROWS.items():
+    row = EMBED_ROWS[code]
+    if len(row) != len(EMBED_KEYS) + 1 or values.keys() & set(EMBED_KEYS):
+        raise ValueError(f"Invalid embedded terminal translations: {code}")
+    values.update(dict(zip(EMBED_KEYS, row[:-1])))
+    values["help.language_body"] += "\n\n" + row[-1]
+
+from shelldeck_i18n_program_fallback import PROGRAM_FALLBACK_ROWS
+
+if set(PROGRAM_FALLBACK_ROWS) != set(ROWS):
+    raise ValueError("Invalid program fallback language coverage")
+for code, (_, values) in ROWS.items():
+    if "program_ui.custom_heading" in values:
+        raise ValueError("Duplicate custom help heading")
+    heading, note = PROGRAM_FALLBACK_ROWS[code]
+    values["program_ui.custom_heading"] = heading
+    values["help.language_body"] += "\n\n" + note
 
 KEYS = tuple(ROWS["de"][1])

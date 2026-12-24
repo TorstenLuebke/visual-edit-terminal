@@ -104,7 +104,8 @@ class InitialSizeHandoff273(unittest.TestCase):
 
         process = SimpleNamespace(
             _clear_posix_input=lambda: events.append(("clear_input",)),
-            availability_message=lambda: "",
+            availability_message=lambda language: "",
+            _message_language=lambda: "de",
             _command_line=lambda program, args: "/bin/bash -i",
             _working_directory="/tmp",
             _initial_window_size=(46, 155),

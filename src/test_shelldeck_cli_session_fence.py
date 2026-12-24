@@ -7,6 +7,8 @@ import sys
 from types import SimpleNamespace
 import unittest
 
+from shelldeck_i18n import translate
+
 MAIN = Path(__file__).with_name("main.py")
 TREE = ast.parse(MAIN.read_text(encoding="utf-8"))
 WINDOW = next(node for node in TREE.body if isinstance(node, ast.ClassDef)
@@ -55,6 +57,7 @@ def extract(timer):
         "subprocess": subprocess,
         "shlex": shlex,
         "sys": sys,
+        "translate": translate,
     }
     exec(compile(ast.fix_missing_locations(ast.Module(body=[func], type_ignores=[])),
                  str(MAIN), "exec"), env)

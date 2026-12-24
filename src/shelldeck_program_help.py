@@ -273,7 +273,7 @@ PROGRAM_HELP = {
 }
 
 
-def help_sections_for(guide):
+def help_sections_for(guide, *, language="de"):
     """Programmspezifische Hilfe; fuer benutzerdefinierte Guides sichere Text-Fallbacks."""
     if guide is None:
         return ()
@@ -284,7 +284,8 @@ def help_sections_for(guide):
         return tuple(_s(title, *rows) for title, rows in guide.help_sections)
     # Freie JSON-Texte bleiben Plaintext; der Renderer escaped sie vor HTML.
     lines = tuple(line.strip() for line in guide.help_text.splitlines() if line.strip())
-    return (_s("Bedienhinweise", *(("", line) for line in lines)),) if lines else ()
+    from shelldeck_i18n import translate
+    return (_s(translate("program_ui.custom_heading", language), *(("", line) for line in lines)),) if lines else ()
 
 
 def program_source_digest(sections):
@@ -298,17 +299,18 @@ def program_help_content(guide, language="de"):
     """Return (sections, uses_german_fallback) for the read-only dialog.
 
     Never partially replace a program's help. Unknown/custom guides retain their
-    original user-provided data without claiming it is German or translated.
+    original user-provided data; only a generated section heading is localized.
     """
     from shelldeck_i18n import normalize_language
     from shelldeck_program_help_translations import PROGRAM_TRANSLATIONS
 
-    base = help_sections_for(guide)
     code = normalize_language(language)
+    base = help_sections_for(guide, language=code)
     if guide is None or code == "de" or guide.name not in PROGRAM_HELP:
         return base, False
     entry = PROGRAM_TRANSLATIONS.get(guide.name)
-    if not entry or entry[0] != program_source_digest(base):
+    if (not isinstance(entry, tuple) or len(entry) != 2
+            or entry[0] != program_source_digest(base) or not isinstance(entry[1], dict)):
         return base, True
     localized = entry[1].get(code)
     if not isinstance(localized, tuple) or len(localized) != len(base):

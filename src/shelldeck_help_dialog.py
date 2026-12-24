@@ -5,20 +5,85 @@ Java-, Netzwerk- oder JavaScript-Abhaengigkeit; niemals Shell-Operationen.
 """
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QColor, QPalette, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import (
     QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit,
     QPushButton,
     QSplitter, QTextBrowser, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
 )
 
-from shelldeck_i18n import normalize_language, translate
+from shelldeck_i18n import normalize_language, translate, text_direction
+from shelldeck_rtl import apply_ui_direction
 from shelldeck_help_locale import help_label, localized_topics
 from shelldeck_i18n_dialogs import localized_information
 from shelldeck_help_center import (
     HelpTopic, category_order, category_label, display_title, home_html, results_html, search_topics,
-    topic_html, topics_from_plain_help,
+    topic_html, topics_from_plain_help, help_link_color,
 )
+
+
+class HelpTextBrowser(QTextBrowser):
+    """Recolor only links, preserving the help document and its navigation."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.viewport().installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if event.type() in (QEvent.Type.PaletteChange, QEvent.Type.StyleChange) and watched is self.viewport():
+            self._refresh_link_colors()
+        return super().eventFilter(watched, event)
+
+    def setHtml(self, html):
+        super().setHtml(html)
+        self._refresh_link_colors()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() in (QEvent.Type.PaletteChange, QEvent.Type.StyleChange):
+            self._refresh_link_colors()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._refresh_link_colors()
+
+    def _refresh_link_colors(self):
+        document = self.document()
+        viewport = self.viewport()
+        if document is None or viewport is None:
+            return
+        bg = viewport.palette().color(QPalette.ColorRole.Base)
+        color = QColor(*help_link_color((bg.red(), bg.green(), bg.blue())))
+        ranges = []
+        block = document.begin()
+        while block.isValid():
+            fragment_it = block.begin()
+            while not fragment_it.atEnd():
+                fragment = fragment_it.fragment()
+                fmt = fragment.charFormat()
+                if (fragment.isValid() and fmt.isAnchor() and fmt.anchorHref()
+                        and (fmt.foreground().color() != color or not fmt.fontUnderline())):
+                    ranges.append((fragment.position(), fragment.length()))
+                fragment_it += 1
+            block = block.next()
+        if not ranges:
+            return
+        # Gather ranges first because formatting changes may split fragments.
+        fmt = QTextCharFormat()
+        fmt.setForeground(color)
+        fmt.setFontUnderline(True)
+        cursor = QTextCursor(document)
+        scroll = self.verticalScrollBar().value()
+        cursor.beginEditBlock()
+        try:
+            for pos, length in ranges:
+                cursor.setPosition(pos)
+                cursor.setPosition(pos + length, QTextCursor.MoveMode.KeepAnchor)
+                cursor.mergeCharFormat(fmt)
+        finally:
+            cursor.endEditBlock()
+        self.verticalScrollBar().setValue(scroll)
 
 
 class ShellDeckHelpDialog(QDialog):
@@ -66,7 +131,7 @@ class ShellDeckHelpDialog(QDialog):
         self.index = QTreeWidget(splitter)
         self.index.setHeaderHidden(True)
         self.index.setMinimumWidth(180)
-        self.page = QTextBrowser(splitter)
+        self.page = HelpTextBrowser(splitter)
         self.page.setOpenExternalLinks(False)
         self.page.setOpenLinks(False)
         self.page.setReadOnly(True)
@@ -98,10 +163,12 @@ class ShellDeckHelpDialog(QDialog):
 
     def _refresh_chrome(self) -> None:
         language = self._language
+        apply_ui_direction(self, language)
+        rtl = text_direction(language) == "rtl"
         self.setWindowTitle("ShellDeck – " + help_label("title", language))
         for button, key, prefix, suffix in (
-            (self.back_button, "back", "← ", ""),
-            (self.next_button, "forward", "", " →"),
+            (self.back_button, "back", "" if rtl else "← ", " →" if rtl else ""),
+            (self.next_button, "forward", "← " if rtl else "", "" if rtl else " →"),
             (self.home_button, "home", "⌂ ", ""),
             (self.arrange_button, "arrange", "▥ ", ""),
         ):

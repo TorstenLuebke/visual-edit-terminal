@@ -71,7 +71,7 @@ def test_shell_help_full_content_and_technical_examples(base, code):
     # substitute translated paths or rewrite execution flags.
     examples = originals[CLI].body.splitlines()[-1].split('Beispiele: ', 1)[1]
     assert localized[CLI].body.splitlines()[-1].endswith(examples)
-    assert 'In ShellDeck öffnen' in localized[INTEGRATION].body.splitlines()[3]
+    assert translate('integration.win_label', code) in localized[INTEGRATION].body.splitlines()[3]
     assert translate('menu.settings', code).replace('&', '') in localized[INTEGRATION].title
     assert translate('settings.integration', code) in localized[INTEGRATION].title
     # Shell commands remain text in HTML, including the quotes of the example.

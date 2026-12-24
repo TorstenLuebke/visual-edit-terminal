@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 )
 
 from shelldeck_i18n import translate
+from shelldeck_rtl import keep_technical_ltr, apply_ui_direction, RightAlignedMenu
 from shelldeck_i18n_dialogs import localized_question, localized_warning, localized_information
 from shelldeck_scrollback import normalize_vt_scrollback_lines
 from shelldeck_resize_audit_288 import ResizeAudit
@@ -118,6 +119,7 @@ class TerminalGridView(QWidget):
                  font: Optional[QFont] = None, enable_history: bool = True,
                  history: int = 2000, startup_capture_eligible: bool = True):
         super().__init__(parent)
+        keep_technical_ltr(self)
         self._model = vt.VtScreen(rows=rows, cols=cols,
                                   enable_history=enable_history, history=history) \
             if vt.is_available() else None
@@ -195,6 +197,7 @@ class TerminalGridView(QWidget):
     def _build_trace_badge(self):
         language = self._diagnostic_language()
         self._trace_badge = QFrame(self)
+        apply_ui_direction(self._trace_badge, language)
         self._trace_badge.setObjectName("ShellDeckVtTraceBadge")
         self._trace_badge.setStyleSheet(
             "QFrame#ShellDeckVtTraceBadge { background: #491c21; "
@@ -229,10 +232,16 @@ class TerminalGridView(QWidget):
         self._trace_badge.setVisible(started)
         self.refresh_diagnostic_language()
 
+    def _refresh_overlay_direction(self, language):
+        apply_ui_direction(self._trace_badge, language)
+
     def refresh_diagnostic_language(self):
         """Refresh only the overlay; never start, stop or clear a recording."""
         language = self._diagnostic_language()
         trace = self._vt_raw_trace
+        refresh_direction = getattr(self, "_refresh_overlay_direction", None)
+        if callable(refresh_direction):
+            refresh_direction(language)
         search_dialog = getattr(self, "_search_dialog", None)
         if search_dialog is not None:
             search_dialog.setWindowTitle(translate("status.snapshot_search", language))
@@ -241,6 +250,8 @@ class TerminalGridView(QWidget):
         self._trace_button.setToolTip(translate("diag.badge_tip", language))
         if self._vt_trace_start_snapshot is not None:
             self._position_trace_badge()
+        if self._model is None:
+            self.update()  # Repaint only the localized fallback notice.
 
     def _start_explicit_startup_trace(self):
         """Start *before* the first child PTY is spawned, never by default."""
@@ -251,7 +262,8 @@ class TerminalGridView(QWidget):
         except (OSError, ValueError) as exc:
             # A broken opt-in must not prevent terminal startup.
             import sys
-            print(f"ShellDeck Startdiagnose deaktiviert: {exc}", file=sys.stderr)
+            print(translate("diag.startup_disabled", self._diagnostic_language()).format(error=exc),
+                  file=sys.stderr)
             return
         if directory is None or self._model is None:
             return
@@ -925,9 +937,11 @@ class TerminalGridView(QWidget):
 
     def _create_context_menu(self) -> QMenu:
         """Kontextmenue nur fuer die VT-Ansicht; Shell-Tasten bleiben intakt."""
-        menu = QMenu(self)
+        menu = RightAlignedMenu(self)
         host = self.parentWidget()
         language = getattr(getattr(host, "window", None), "ui_language", "de")
+        # The grid stays LTR; its UI menu must not inherit that direction.
+        apply_ui_direction(menu, language)
         copy_action = menu.addAction(translate("vt.copy", language))
         copy_action.setEnabled(self.has_selection())
         copy_action.triggered.connect(self.copy_selection)
@@ -1262,6 +1276,7 @@ class TerminalGridView(QWidget):
             dialog.resize(840, 540)
             layout = QVBoxLayout(dialog)
             view = QPlainTextEdit(dialog)
+            keep_technical_ltr(view)
             view.setReadOnly(True)
             layout.addWidget(view)
             self._search_dialog = dialog
@@ -1339,7 +1354,7 @@ class TerminalGridView(QWidget):
             painter.setPen(self.default_fg)
             painter.setFont(self._font)
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
-                             "pyte nicht installiert – klassische Ansicht aktiv")
+                             translate("diag.pyte_fallback", self._diagnostic_language()))
             return
 
         cw, ch = self._cell_w, self._cell_h

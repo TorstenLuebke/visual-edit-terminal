@@ -144,7 +144,10 @@ def test_custom_and_unknown_guide_remain_unchanged():
     guide = SimpleNamespace(name='myviewer', help_text='<script>raw user text</script>')
     base = help_sections_for(guide)
     for code in LANGUAGES:
-        assert program_help_content(guide, code) == (base, False)
+        localized, fallback = program_help_content(guide, code)
+        assert not fallback
+        assert localized == (replace(base[0], title=translate('program_ui.custom_heading', code)),)
+        assert localized[0].entries == base[0].entries
         assert program_help_content(None, code) == ((), False)
     assert program_help_content(GUIDES['more'], 'not-a-language') == (help_sections_for(GUIDES['more']), False)
 

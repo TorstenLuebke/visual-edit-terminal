@@ -15,6 +15,7 @@ from types import SimpleNamespace
 import unittest
 
 from shelldeck_pty_input_queue_289 import PtyInputQueue
+from shelldeck_i18n import translate
 from shelldeck_key_encoding import encode_paste
 
 
@@ -185,12 +186,13 @@ class TestPtyProcessRouting(unittest.TestCase):
         class QProcess:
             class ProcessError:
                 WriteError = "WriteError"
-        ns = {"PosixPtyChild": PosixPtyChild, "QProcess": QProcess}
+        ns = {"PosixPtyChild": PosixPtyChild, "QProcess": QProcess, "translate": translate}
         for name in ("_clear_posix_input", "_drain_posix_input", "write"):
             ns[name] = extract_method(name, ns)
         fake = SimpleNamespace(_running=True, _pty=PosixPtyChild(),
                                _input_timer=FakeTimer(), _input_queue=PtyInputQueue(),
                                errorOccurred=FakeSignal(), _error_string="",
+                               _message_language=lambda: "de",
                                _input_bracketed_paste_pending=False)
         for name in ("_clear_posix_input", "_drain_posix_input", "write"):
             setattr(fake, name, ns[name].__get__(fake))

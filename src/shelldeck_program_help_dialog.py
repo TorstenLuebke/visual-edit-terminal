@@ -14,7 +14,8 @@ from PySide6.QtWidgets import (
 )
 
 from shelldeck_program_help import filter_help_sections, program_help_content
-from shelldeck_i18n import translate
+from shelldeck_i18n import translate, text_direction
+from shelldeck_rtl import apply_ui_direction
 
 
 class ProgramHelpDialog(QDialog):
@@ -27,7 +28,9 @@ class ProgramHelpDialog(QDialog):
     def __init__(self, guide, parent=None):
         super().__init__(parent)
         self.ui_language = getattr(getattr(parent, "window", None), "ui_language", "de")
+        apply_ui_direction(self, self.ui_language)
         self._sections, german_fallback = program_help_content(guide, self.ui_language)
+        self._content_direction = "ltr" if german_fallback else text_direction(self.ui_language)
         self._filtered = self._sections
         self.setWindowTitle(f"{guide.label} – {translate('program_ui.title', self.ui_language)}")
         self.resize(940, 620)
@@ -93,7 +96,7 @@ class ProgramHelpDialog(QDialog):
         total = sum(len(section.entries) for section in self._filtered)
         self.counter.setText(translate("program_ui.counter", self.ui_language).format(topics=len(self._filtered), entries=total))
         if not self._filtered:
-            self.details.setHtml("<p>" + escape(translate("program_ui.no_results", self.ui_language)) + "</p>")
+            self.details.setHtml(f"<p dir='{text_direction(self.ui_language)}'>" + escape(translate("program_ui.no_results", self.ui_language)) + "</p>")
             return
         titles = [section.title for section in self._filtered]
         index = titles.index(previous_title) if previous_title in titles else 0
@@ -108,12 +111,14 @@ class ProgramHelpDialog(QDialog):
         for entry in section.entries:
             shortcut = escape(entry.keys)
             body = escape(entry.description)
-            if shortcut:
+            if shortcut and self._content_direction == "rtl":
+                parts.append(f"<p dir='ltr'><b>{shortcut}</b></p><p>{body}")
+            elif shortcut:
                 parts.append(f"<p><b>{shortcut}</b><br/>{body}")
             else:
                 parts.append(f"<p>{body}")
             if entry.detail:
                 parts.append(f"<br/><small>{escape(entry.detail)}</small>")
             parts.append("</p>")
-        self.details.setHtml("".join(parts))
+        self.details.setHtml(f"<div dir='{self._content_direction}'>" + "".join(parts) + "</div>")
         self.details.moveCursor(QTextCursor.MoveOperation.Start)

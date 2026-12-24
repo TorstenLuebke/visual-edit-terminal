@@ -50,7 +50,8 @@ def test_diagnostic_catalog_and_overlay(code):
     trace.append(b'raw output')
     grid = SimpleNamespace(_diagnostic_language=lambda: code, _vt_raw_trace=trace,
                            _vt_trace_start_snapshot='model', _trace_label=Mock(),
-                           _trace_button=Mock(), _position_trace_badge=Mock())
+                           _trace_button=Mock(), _position_trace_badge=Mock(),
+                           _model=Mock(), update=Mock())
     refresh = _grid_method('refresh_diagnostic_language')
     refresh(grid)
     grid._trace_label.setText.assert_called_with('● REC')
@@ -60,6 +61,11 @@ def test_diagnostic_catalog_and_overlay(code):
     refresh(grid)
     grid._trace_label.setText.assert_called_with(translate('diag.ended', code))
     grid._trace_button.setText.assert_called_with(translate('qc.save', code))
+    assert not trace.active and grid._vt_trace_start_snapshot == 'model'
+    grid.update.assert_not_called()
+    grid._model = None
+    refresh(grid)
+    grid.update.assert_called_once_with()
     assert not trace.active and grid._vt_trace_start_snapshot == 'model'
 
 

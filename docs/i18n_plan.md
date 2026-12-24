@@ -450,3 +450,256 @@ im Manifest; Anwenderabnahme und unabhängige sprachliche Prüfung offen.
 Die vollständige Internationalisierung bleibt bis zum Oberflächenaudit,
 RTL und der plattformübergreifenden Abnahme ausdrücklich offen. Nach
 lokaler Hilfeabnahme: Commit und Übergabe an einen neuen Chat.
+
+
+## 2.16.62 – RTL-Grundintegration (geliefert, lokale Abnahme offen)
+
+Arabisch/Persisch: Fensterbezogene Layout-Richtung, eigene Menüs und Dialoge,
+Hilfedarstellung, getrennte LTR-Terminalflächen und technische Eingabefelder.
+Keine globale QApplication-Layoutänderung. Sprachhilfethema in 22 Sprachen
+ergänzt; 32 ursprüngliche Kapitel und 13 Programmhilfen unverändert.
+Offen: tatsächlicher Qt-/PTY-Lauf, gemischte Schrift, weitere technische Felder,
+Einbettung, native Dialoge, Paketstart, Oberflächenaudit und Sprachqualität.
+
+## 2.16.63 – RTL-Nachbesserung und kompakte Sprachwahl
+
+Anwenderabnahme 2.16.62: 322 bestanden, 0 Fehler/Skip, 11,93 s.
+Menüleiste und Tabs sichtbar gespiegelt, Terminal bleibt LTR, Rückwechsel
+Deutsch funktioniert sichtbar. Die Sprachwahl zeigte übergroße Hilfetexte.
+2.16.63 trennt kurze Hinweise (22 Sprachen) vom vollständigen F1-Hilfethema
+und setzt die Richtung der VT- und klassischen Terminal-Kontextmenüs
+explizit vor Anzeige. Lokale Sichtprüfung einschließlich Qt-Stil und
+Hilfezentrum sowie vollständiges Oberflächenaudit bleiben offen.
+
+
+## 2.16.64 – sichtbare RTL-Textausrichtung und Hilfekontrast
+
+Anwenderabnahme 2.16.63: 258 bestanden, 0 Fehler/Skip, 15,55 s.
+Kompakte Sprachwahl-Tooltips und RTL-Hilfe in Arabisch und Persisch sichtbar
+bestätigt; Kontextmenütexte weiterhin linksbündig und Hilfelinks zu dunkel.
+2.16.64 behandelt die Labelzeichnung gewöhnlicher, vollständig sichtbarer
+Terminal-Kontextmenüzeilen getrennt von der nativen QMenu-Interaktion.
+Sonder-/Scrollzeilen und Platzmangel behalten die native Darstellung. Keine
+Änderung von QAction-Texten, Verbindungen oder dem Terminalraster.
+F1-Links erhalten Unterstreichung und eine kontrastabhängige Farbe. Die
+Kontrastberechnung ist Qt-frei; der neue Qt-Test misst die Position der
+gezeichneten Zeichen im Menübild und überprüft die Linkformate im Dokument.
+Hilfehinweis in 22 Sprachen ergänzt. Keine Kürzung der Hilfeinhalte.
+Lokale Qt-Darstellungsabnahme und Oberflächenaudit bleiben offen.
+
+
+## 2.16.65 – Lebensdauer der Qt-Zeichenwerte
+
+Anwenderprüfung 2.16.64: 267 bestanden, 2 fehlgeschlagen, keine Testfehler
+oder übersprungenen Tests, 14,51 s. Installation bestätigt, Abnahme offen.
+Beide RTL-Bildtests scheiterten am freigegebenen QFont der nativen Stiloption.
+Die zweite Zeichenphase erhält nun eigene QFont-, QColor- und QRect-Kopien;
+QPainter.restore() wird auch bei Fehlern ausgeführt. Die bisherigen Bildtests
+bleiben bestehen; wiederholtes Zeichnen und wechselnde Auswahl werden zusätzlich
+geprüft. Kontrasttests bestanden beim Anwender; Hilfe unverändert.
+Qt-Nachprüfung, Sichtabnahme und Oberflächenaudit bleiben offen.
+
+
+## 2.16.66 – erstes systematisches Oberflächenaudit und Explorer-Beschriftung
+
+Anwenderabnahme 2.16.65: 271 bestanden, 0 Fehler/Skip, 15,86 s; beide
+RTL-Kontextmenüs sichtbar rechtsbündig. Erster statischer Auditdurchgang
+über 99 produktive Python-Dateien. Fundstellen, Grenzen und offene Bereiche
+siehe `docs/i18n_surface_audit.md`. Explizite Explorer-Installation in der
+gewählten Sprache (22 Fassungen) und lesende Statusprüfung; kein automatischer
+Registry-Eingriff beim Sprachwechsel. Handbuch und Sprachhilfekapitel vollständig
+aktualisiert. Inno-Setup und native Windows-Abnahme bleiben offen.
+
+
+## 2.16.67 – Prozesshinweise und indirekte Oberflächentexte
+
+Anwenderabnahme 2.16.66: 435 bestanden, 0 Fehler/Skip, 17,07 s,
+Patchinstallation und Integrität bestätigt. Prozess-, Antwortmodus-, PTY-
+und Wiederherstellungshinweise in allen 22 Sprachen einschließlich
+Sprachhilfekapitel; technische Werte und Shell-Steuerung unverändert. Audit
+um indirekte Statusargumente und Terminalausgaben erweitert. Weitere
+Befunde, Einschränkungen und Prüfbedarf siehe `docs/i18n_surface_audit.md`.
+
+
+## 2.16.68 – Startargumente und Backend-Diagnosen
+
+Anwenderabnahme 2.16.67: 633 bestanden, 0 Fehler/Skip, 29,65 s.
+Startargumente, PTY-Verfügbarkeit, Reader-/Eingabefehler, Shell-Start und
+Prozessende einschließlich Batch-Bash-Zustandsverlust in 22 Sprachen.
+Argumente, Exitcodes, native Fehlerdetails und Prozesssteuerung unverändert.
+Sprachhilfe erweitert, Audit erfasst gepufferte Terminalmeldungen.
+Native Plattformabnahmen, weitere dynamische Textquellen und Vor-Qt-Diagnose
+bleiben offen; Vorschauhinweis bleibt erhalten.
+
+
+## 2.16.69 – Korrektur der statischen Schlüsselverwendungsprüfung
+
+Anwenderprüfung 2.16.68: Installation bestätigt, 808 bestanden, ein
+fehlgeschlagener Test, 10 Untertests bestanden, keine Testfehler/Skip,
+48,80 s. Die statische Prüfung berücksichtigt jetzt shelldeck_cli.py;
+beide CLI-Schlüssel müssen weiterhin über reale Übersetzungsaufrufe
+nachgewiesen werden. Alle bisherigen Assertions bleiben unverändert.
+Keine neuen Benutzertexte oder Änderungen der Programmfunktion; Hilfe
+und Kataloge unverändert. Fehler reproduziert, 170 gezielte Tests
+bestanden, Negativkontrolle mit entferntem CLI-Aufruf wirksam.
+Vollständige lokale Abnahme von 2.16.69 bleibt offen.
+
+
+## 2.16.70 – Vor-Qt-Startdiagnosen und Standardmeldungsdialoge
+
+Anwenderabnahme 2.16.69: Installation und SHA-256-Integrität bestanden,
+809 bestanden, keine Fehler/Skip, 31 Manifest-Testdateien, 53,30 s.
+Startfehler in separater Terminalsitzung und Hinweis zum übersprungenen
+Selbststart in 22 Sprachen; Schutzlogik, native Fehlerdetails und Befehle
+unverändert. Sechs Standardmeldungsdialoge auf die vorhandenen lokalisierten
+Warn-/Informationshelfer umgestellt, auch bei einem fremden Host explizite
+Dialogrichtung. Sprachhilfekapitel vollständig erhalten und ergänzt.
+Native Dateiauswahl verwendet weiterhin ggf. die Systemsprache.
+Gezielte Tests: 394 bestanden, 5 Qt-abhängige übersprungen. Native
+Plattformabnahme und vollständiger Manifestlauf noch offen.
+
+
+## 2.16.71 – Paketierungsbausteine und Restlokalisierung
+
+Anwenderabnahme 2.16.70: Installation und SHA-256-Integrität bestanden,
+997 bestanden, keine Fehler/Skip, 36 Manifest-Testdateien, 61,87 s.
+Linux-Desktop-Metadaten und Starterfehler in 22 Sprachen; der Starter nutzt
+Systemlocale und bewahrt Startreihenfolge, Argumente und Exitcodes. Windows-
+Include lokalisiert die optionalen Explorer-Aufgaben und Registry-Beschriftungen
+nach aktiver Setup-Sprache; keine neuen Registry-Pfade oder Aufgaben. Die
+Assistenten-Sprachen sind Sache des externen Hauptskripts. Inno Setup 6.3+;
+keine native Kompilierung oder echte Paketinstallation durchgeführt.
+Zusätzlich verwendet der Sperrpfad einer beendeten Batch-Bash-Sitzung den
+bereits lokalisierten Datenverlusthinweis. Keine Änderung der Schutzlogik.
+Sprachhilfe in allen 22 Sprachen ergänzt. Gezielte Tests: 417 bestanden,
+2 Qt-Tests übersprungen. Vollständige lokale Manifest-Abnahme offen.
+
+
+## 2.16.72 – Vertiefte Übersetzungsprüfung
+
+Anwenderabnahme 2.16.71: Installation und SHA-256-Integrität bestanden,
+1.098 bestanden, keine Fehler/Skip, 37 Manifest-Testdateien, 61,69 s.
+Sprachhilfe-Einleitung in allen 22 Sprachen aktualisiert: Handbuch und 13
+Programmhilfen sind vollständig vorhanden; Vorschau und mögliche Rückfälle
+auf Deutsch oder Systemsprache werden weiterhin erklärt. Alle nachfolgenden
+Hilfeabschnitte bleiben erhalten. Fehlerhafte Handbuch-Katalogstrukturen
+führen zum gekennzeichneten deutschen Original statt einer Ausnahme.
+Neue Prüfungen über 22 Sprachen: vollständige Formatverträge (inklusive
+Formatangaben und Konversionen), technische Inline-Beispiele und exakte
+Menübezeichnungen. Vertieftes dynamisches Inventar, siehe Oberflächenaudit.
+506 gezielte Tests bestanden, 2 Qt-Tests übersprungen; native Abnahmen,
+unabhängige Sprachprüfung und vollständige lokale Manifest-Abnahme offen.
+
+
+## 2.16.73 – Befehlsdetails und dynamische Oberflächentexte
+
+Anwenderabnahme 2.16.72: Installation und SHA-256-Integrität bestanden,
+1.387 bestanden, keine Fehler/Skip, 48 Manifest-Testdateien, 65,64 s.
+Die bisher indirekt erzeugten deutschen Befehlsdetails, Statuswerte und
+Vorbefehlsmarker sind lokalisiert. Sieben neue Schlüssel in 22 Sprachen;
+vorhandene Verlaufsschlüssel und Profilbeschriftungen werden wiederverwendet.
+Die Detaildarstellung und Tooltips teilen die Feldformatierung, behalten
+aber ihre bisherige Auswahl an Ausgabe-/Fehlerdetails. Sprachwechsel
+aktualisiert bestehende Zeilen ohne Neuaufbau der Tabelle oder Shell-Eingriff.
+Gespeicherte Daten und technische Inhalte unverändert. Sprachhilfe in allen
+22 Sprachen ergänzt. 109 gezielte Tests bestanden; weiterer Lauf erreichte
+das Zeitlimit; native GUI-Abnahme und vollständiges Manifest offen.
+
+
+## 2.16.74 – Direkt gezeichnete Hinweise und Startaufzeichnung
+
+Anwenderabnahme 2.16.73: Installation und SHA-256-Integrität bestanden,
+1.460 bestanden, keine Fehler/Skip, 50 Manifest-Testdateien, 66,76 s.
+VT-Fallback bei fehlendem pyte und Fehler der optionalen Startaufzeichnung
+in 22 Sprachen lokalisiert. Keine Änderung der Aufzeichnungslogik, der
+originalen Fehlerdetails oder des Zeichenrasters; bei Sprachwechsel nur
+Fallback neu zeichnen. Sprachhilfe ergänzt. Audit um häufige drawText-
+Aufrufe und print mit explizitem sys.stderr erweitert. 407 gezielte Tests
+bestanden, 6 Qt-Tests übersprungen. Vollständiges Manifest und native
+Abnahme bleiben offen.
+
+
+## 2.16.75 – Einbettbare Terminal-API und Inventar direkter Texte
+
+Anwenderabnahme 2.16.74: Installation und SHA-256-Integrität bestanden,
+1.530 bestanden, keine Fehler/Skip, 53 Manifest-Testdateien, 75,96 s.
+Drei zuvor deutsche Meldungen in set_working_directory und send_text
+verwenden jetzt die aktuelle Sprache des Terminalhosts. Pfade,
+Prozessstatus, Sperrpfade und die bereits vorhandenen Befehls-/Bytepfade
+bleiben erhalten. Die Sprachhilfe ist in 22 Sprachen ergänzt.
+Audit erweitert um append_system_message, append_output und append_error.
+Direkte Literale: 71 Initialtexte mit nachgewiesenen Katalogbindungen,
+sechs Initialtexte der sprachabhängig aktualisierten Werkzeugleiste und
+zwölf ausdrücklich überprüfte technische Bezeichnungen, Symbole und
+Dateinamen. Der neue Test verhindert unbemerkte zusätzliche Literaltexte
+im erfassten Inventar; die Prüfung dynamischer Ausdrücke bleibt offen.
+272 gezielte Tests bestanden, zwei Qt-Tests übersprungen.
+Vollständige Manifest-Abnahme und native Plattformabnahmen bleiben offen.
+
+
+## 2.16.76 – Dynamisches Inventar und robuste Programmhilfe
+
+Anwenderabnahme 2.16.75: Installation und SHA-256-Integrität bestanden,
+1.576 bestanden, keine Fehler/Skip, 54 Manifest-Testdateien, 91,83 s.
+Die generierte Überschrift eigener unstrukturierter Programmhilfen ist in
+22 Sprachen vorhanden; benutzerdefinierte Kapitel und Inhalte bleiben gleich.
+Beschädigte äußere Programmhilfe-Übersetzungsdatensätze führen vollständig
+zum gekennzeichneten Original. Sprachhilfe in allen Sprachen ergänzt.
+Die 480 erfassten dynamischen Ausdrücke werden in einem überprüfbaren Inventar
+mit getrennten Evidenz- und Offen-Status geführt (siehe i18n_surface_audit.md).
+381 gezielte Tests bestanden, zwei Qt-Tests übersprungen. Vollständige lokale
+Manifest-Abnahme, dynamische Herkunftsprüfungen und native Abnahmen offen.
+
+
+## 2.16.77 – Herkunftsnachweise dynamischer Oberflächentexte
+
+Anwenderabnahme 2.16.76: Installation und SHA-256-Integrität bestanden,
+1.738 bestanden, keine Fehler/Skip, 57 Manifest-Testdateien, 78,19 s.
+55 der 86 explizit offenen Textargumente bewertet (30 nachvollzogene
+Textlieferanten, 25 technische/Nutzerdaten); 31 bleiben offen. 124
+Quellreferenzen auf 63 Funktionsbereiche prüfen strukturelle Änderungen
+auch bei unverändertem Anzeigeausdruck. 140 Aktionsreferenzen und
+108 Katalogreferenzen bleiben separat zu beurteilen. Keine Änderungen
+an GUI-Texten, Katalog, Hilfe oder Shell-Laufzeitlogik.
+349 gezielte Tests bestanden, sechs Qt-Tests übersprungen.
+Vollständige Manifest-Abnahme und native Abnahmen offen.
+
+
+## 2.16.78 – Aktionsherkunft und weitere dynamische Texte
+
+Anwenderabnahme 2.16.77: Installation und SHA-256-Integrität bestanden,
+1.768 bestanden, keine Fehler/Skip, 59 Manifest-Testdateien, 79,02 s.
+140 Aktionsreferenzen und sieben weitere offene Textquellen bewertet,
+24 allgemeine Quellen sowie 108 Katalogreferenzen noch offen.
+Quellenbelege und Konstruktor-/Kataloginformationen im Auditbericht.
+207 gezielte Tests bestanden, zwei Qt-Tests übersprungen. Erweiterter
+Lauf erreichte das Zeitlimit; vollständiges Manifest und native Abnahmen
+offen. Keine Laufzeitänderung; Vorschauhinweis bleibt erhalten.
+
+
+## 2.16.79 – Abschluss der erfassten Herkunftsprüfungen
+
+Anwenderabnahme 2.16.78: Installation und SHA-256-Integrität bestanden,
+1.818 bestanden, keine Fehler/Skip, 61 Manifest-Testdateien, 88,71 s.
+Alle 108 Katalogreferenzen und 24 Weiterleitungsstellen bewertet; keine
+neuen Übersetzungslücken im untersuchten Inventar. 204 interne Aufrufstellen
+und bekannte Weiterleitungshilfen mit separater Veränderungsprüfung.
+390 gezielte Tests bestanden, zwei Qt-Tests übersprungen. Die nächste
+gebündelte Serie konzentriert sich auf technische Schlussprüfung, sprachliche
+Konsistenz und Abnahmedokumentation. Keine vorzeitige Entfernung des
+Vorschauhinweises, keine Behauptung nativer oder unabhängiger Sprachabnahmen.
+
+
+## 2.16.80 – Technische Schlussprüfung und Abnahmeplan
+
+Anwenderabnahme 2.16.79: 1.867 bestanden, keine Fehler/Skip, 62 Manifest-
+Testdateien, 87,05 s; Installation und Integrität bestanden. Direkte 507
+Übersetzungsargumente mit 515 Aufrufen einschließlich dreier dynamischer
+Schlüsselquellen in 22 Sprachen geprüft. Schlussmanifest mit 77 Testdateien
+(einschließlich vorhandener Qt-Prozessendeprüfung). 695 bestandene Tests in
+drei getrennten Läufen, 17 übersprungen; vollständiger Manifestlauf und
+Qt-Smoke-Test in der Entwicklungsprüfumgebung mangels Qt/pyte offen.
+Abnahmekriterien, bisherige Nachweise und praktische Prüfungen stehen in
+[i18n_acceptance.md](i18n_acceptance.md). Kein weiterer Quellcode-Audit ohne
+konkreten Befund geplant; Vorschau und Entwicklungsziel 1 bleiben bis zur
+tatsächlichen Abnahme aktiv. Keine Änderungen an Anwendungstexten oder Hilfe.

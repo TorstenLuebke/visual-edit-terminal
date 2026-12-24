@@ -35,5 +35,54 @@ do
     fi
 done
 
-echo "ShellDeck wurde nicht gefunden. Bitte Installationspfad im Wrapper anpassen." >&2
+# System locale only: the application may not exist yet. No user preferences are read.
+locale_name=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
+locale_name=${locale_name%%.*}
+locale_name=${locale_name%%@*}
+case "$locale_name" in
+    en|en_*)
+        printf '%s\n' 'ShellDeck was not found. Adjust the installation path in the launcher.' >&2 ;;
+    ar|ar_*)
+        printf '%s\n' 'لم يُعثر على ShellDeck. عدّل مسار التثبيت في المشغّل.' >&2 ;;
+    pt_BR)
+        printf '%s\n' 'ShellDeck não foi encontrado. Ajuste o caminho de instalação no inicializador.' >&2 ;;
+    cs|cs_*)
+        printf '%s\n' 'ShellDeck nebyl nalezen. Upravte instalační cestu ve spouštěči.' >&2 ;;
+    el|el_*)
+        printf '%s\n' 'Δεν βρέθηκε το ShellDeck. Προσαρμόστε τη διαδρομή εγκατάστασης στον εκκινητή.' >&2 ;;
+    es|es_*)
+        printf '%s\n' 'No se encontró ShellDeck. Ajusta la ruta de instalación en el iniciador.' >&2 ;;
+    fa|fa_*)
+        printf '%s\n' 'ShellDeck پیدا نشد. مسیر نصب را در راه‌انداز اصلاح کنید.' >&2 ;;
+    fr|fr_*)
+        printf '%s\n' 'ShellDeck est introuvable. Adaptez le chemin d’installation dans le lanceur.' >&2 ;;
+    hi|hi_*)
+        printf '%s\n' 'ShellDeck नहीं मिला। लॉन्चर में स्थापना पथ समायोजित करें।' >&2 ;;
+    it|it_*)
+        printf '%s\n' 'ShellDeck non è stato trovato. Adatta il percorso di installazione nel programma di avvio.' >&2 ;;
+    ja|ja_*)
+        printf '%s\n' 'ShellDeck が見つかりません。ランチャーのインストールパスを調整してください。' >&2 ;;
+    ko|ko_*)
+        printf '%s\n' 'ShellDeck을 찾을 수 없습니다. 실행기의 설치 경로를 조정하세요.' >&2 ;;
+    nl|nl_*)
+        printf '%s\n' 'ShellDeck is niet gevonden. Pas het installatiepad in de starter aan.' >&2 ;;
+    pl|pl_*)
+        printf '%s\n' 'Nie znaleziono ShellDeck. Dostosuj ścieżkę instalacji w programie uruchamiającym.' >&2 ;;
+    ru|ru_*)
+        printf '%s\n' 'ShellDeck не найден. Настройте путь установки в программе запуска.' >&2 ;;
+    sv|sv_*)
+        printf '%s\n' 'ShellDeck hittades inte. Anpassa installationssökvägen i startprogrammet.' >&2 ;;
+    th|th_*)
+        printf '%s\n' 'ไม่พบ ShellDeck โปรดปรับเส้นทางการติดตั้งในตัวเรียกใช้งาน' >&2 ;;
+    tr|tr_*)
+        printf '%s\n' 'ShellDeck bulunamadı. Başlatıcıdaki kurulum yolunu ayarlayın.' >&2 ;;
+    uk|uk_*)
+        printf '%s\n' 'ShellDeck не знайдено. Налаштуйте шлях встановлення в програмі запуску.' >&2 ;;
+    vi|vi_*)
+        printf '%s\n' 'Không tìm thấy ShellDeck. Hãy điều chỉnh đường dẫn cài đặt trong trình khởi chạy.' >&2 ;;
+    zh_CN|zh_SG)
+        printf '%s\n' '未找到 ShellDeck。请调整启动器中的安装路径。' >&2 ;;
+    *)
+        printf '%s\n' 'ShellDeck wurde nicht gefunden. Bitte Installationspfad im Wrapper anpassen.' >&2 ;;
+esac
 exit 1

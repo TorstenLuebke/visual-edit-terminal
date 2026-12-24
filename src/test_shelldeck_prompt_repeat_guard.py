@@ -3,6 +3,7 @@ import ast
 from pathlib import Path
 from types import MethodType, SimpleNamespace
 import unittest
+from shelldeck_i18n import translate
 
 _SOURCE = Path(__file__).with_name("shelldeck_terminal_widget.py")
 _TREE = ast.parse(_SOURCE.read_text(encoding="utf-8"))
@@ -12,7 +13,7 @@ _CLASS = next(x for x in _TREE.body if isinstance(x, ast.ClassDef)
 
 def _method(name):
     func = next(x for x in _CLASS.body if isinstance(x, ast.FunctionDef) and x.name == name)
-    scope = {}
+    scope = {"translate": translate}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[func], type_ignores=[])), str(_SOURCE), "exec"), scope)
     return scope[name]
 

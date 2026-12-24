@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from shelldeck_i18n import CATALOGS, LANGUAGES, translate, update_labels
+from shelldeck_i18n import CATALOGS, LANGUAGES, translate, update_labels, text_direction
 from shelldeck_i18n_terminal import TERMINAL_KEYS, TERMINAL_ROWS
 from test_shelldeck_i18n_21628 import MAIN, _method
 
@@ -209,13 +209,16 @@ def test_vt_menu_all_labels_states_and_callback_routes(code):
     grid.parentWidget = lambda: host
     clipboard = SimpleNamespace(text=lambda: COMMAND)
     build = _terminal_method('shelldeck_terminal_grid.py', 'TerminalGridView', '_create_context_menu',
-                             dict(translate=translate, QMenu=Menu, QApplication=SimpleNamespace(clipboard=lambda: clipboard)))
+                             dict(translate=translate, QMenu=Menu, RightAlignedMenu=Menu,
+                                  apply_ui_direction=lambda menu, language: setattr(menu, "direction", text_direction(language)),
+                                  QApplication=SimpleNamespace(clipboard=lambda: clipboard)))
     assert build(grid).actions[0].text == translate('vt.copy', 'de')
     host.window.ui_language = code
     for active, snapshot, key in [(False, None, 'vt.trace_start'), (True, 'model', 'vt.trace_stop'),
                                   (False, 'model', 'vt.trace_save')]:
         grid._vt_raw_trace.active, grid._vt_trace_start_snapshot = active, snapshot
         menu = build(grid)
+        assert menu.direction == text_direction(code)
         actions = [a for a in menu.actions if a is not None]
         keys = GRID_KEYS + HOST_KEYS + ('vt.diagnostic', key, 'vt.restart')
         assert [a.text for a in actions] == labels(keys, code)
@@ -298,6 +301,7 @@ def test_real_qt_vt_context_menu_language_and_cleanup():
     pytest.importorskip('PySide6')
     pytest.importorskip('pyte')
     from PySide6.QtWidgets import QApplication, QWidget
+    from PySide6.QtCore import Qt
     from shelldeck_terminal_grid import TerminalGridView
     from shelldeck_test_qt import get_test_application, dispose_widget, collect_test_objects
     from shiboken6 import isValid
@@ -312,6 +316,9 @@ def test_real_qt_vt_context_menu_language_and_cleanup():
             grid.clear_selection()
             menu = grid._create_context_menu()
             try:
+                expected = Qt.LayoutDirection.RightToLeft if code in ("ar", "fa") else Qt.LayoutDirection.LeftToRight
+                assert menu.layoutDirection() == expected
+                assert grid.layoutDirection() == Qt.LayoutDirection.LeftToRight
                 actions = [a for a in menu.actions() if not a.isSeparator()]
                 keys = GRID_KEYS + HOST_KEYS + ('vt.diagnostic', 'vt.trace_start', 'vt.restart')
                 assert [a.text() for a in actions] == labels(keys, code)

@@ -10,6 +10,7 @@ from types import MethodType, SimpleNamespace
 import unittest
 
 from shelldeck_output_buffer import TerminalOutputBuffer
+from shelldeck_i18n import translate
 
 SOURCE = Path(__file__).with_name("shelldeck_terminal_widget.py")
 TREE = ast.parse(SOURCE.read_text(encoding="utf-8"))
@@ -26,6 +27,7 @@ def extract(names):
         "TERMINAL_QPROCESS_BACKPRESSURE_HIGH_CHARS": 1048576,
         "TERMINAL_QPROCESS_BACKPRESSURE_LOW_CHARS": 262144,
         "codecs": codecs,
+        "translate": translate,
     }
     exec(compile(ast.fix_missing_locations(ast.Module(body=nodes, type_ignores=[])), str(SOURCE), "exec"), scope)
     return {name: scope[name] for name in names}

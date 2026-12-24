@@ -125,7 +125,9 @@ def test_backend_cancel_and_mocked_process_completion():
     widgets['QDialogButtonBox'].StandardButton = SimpleNamespace(Close=1)
     choice = Mock(return_value=('Git.Git', False))
     host = SimpleNamespace(ui_language='es', show_status=Mock())
+    technical_ltr = Mock()
     env = dict(**widgets, translate=translate, localized_choice_input=choice,
+               keep_technical_ltr=technical_ltr,
                missing_backend_packages=lambda: PACKAGES, QProcess=qprocess,
                Qt=SimpleNamespace(WindowModality=SimpleNamespace(NonModal=0), WidgetAttribute=SimpleNamespace(WA_DeleteOnClose=1)),
                QTextCursor=SimpleNamespace(MoveOperation=SimpleNamespace(End=0)))
@@ -138,6 +140,7 @@ def test_backend_cancel_and_mocked_process_completion():
     choice.return_value = ('Git.Git', True)
     method(host)
     process.start.assert_called_once_with('winget', ['install', '--id', 'Git.Git'])
+    technical_ltr.assert_called_once_with(widgets['QPlainTextEdit'].return_value)
     callback = process.finished.connect.call_args.args[0]
     callback(1, 0)
     host.show_status.assert_called_with(translate('backend.exit_failed', 'es').format(package='Git Bash', code=1))

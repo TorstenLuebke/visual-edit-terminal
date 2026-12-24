@@ -27,9 +27,19 @@ def normalize_language(value: object) -> str:
     return code if code in LANGUAGES else DEFAULT_LANGUAGE
 
 
+def text_direction(language: str) -> str:
+    """Direction of localized UI prose, not of shell or stored data."""
+    return 'rtl' if normalize_language(language) in ('ar', 'fa') else 'ltr'
+
+
 def translate(key: str, language: str = DEFAULT_LANGUAGE) -> str:
     """Unknown keys fail visibly; incomplete catalogs fall back to German."""
     return CATALOGS[normalize_language(language)].get(key, CATALOGS[DEFAULT_LANGUAGE].get(key, key))
+
+
+def language_store_path() -> Path:
+    """The same preference file for the standalone window and pre-Qt startup."""
+    return Path(os.environ.get("APPDATA") or Path.home()) / "ShellDeckTerminal" / "language.json"
 
 
 def load_language(path: Path) -> str:
