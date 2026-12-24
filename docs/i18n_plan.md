@@ -703,3 +703,28 @@ Abnahmekriterien, bisherige Nachweise und praktische Prüfungen stehen in
 [i18n_acceptance.md](i18n_acceptance.md). Kein weiterer Quellcode-Audit ohne
 konkreten Befund geplant; Vorschau und Entwicklungsziel 1 bleiben bis zur
 tatsächlichen Abnahme aktiv. Keine Änderungen an Anwendungstexten oder Hilfe.
+
+
+## 2.16.81 – Bestätigte Abnahme und erster Terminalzoom
+
+Anwenderabnahme 2.16.80: 2.186 bestanden, 0 Fehler/Skip, 77 Manifest-Dateien,
+126,88 s; Installation und SHA-256-Integrität bestätigt. Offene native und
+sprachliche Abnahmen bleiben erhalten. Anwenderfreigabe zur Weiterentwicklung
+von Ziel 2. Das Einstellungen-Menü-Kapitel erhält einen zusätzlichen Absatz
+in allen 22 Sprachen, die 795 UI-Katalogschlüssel je Sprache bleiben unverändert.
+Der Quellfingerabdruck des Kapitels wurde aktualisiert. Die Textaufrufe und
+Weiterleitungsstellen bleiben unverändert; die Ergänzung der Widget-Initialisierung
+und des Eventfilters betrifft zwei Herkunftsfingerabdrücke, die nach Prüfung
+aktualisiert wurden. Kein erneuter Bestandsaudit ohne konkreten Befund.
+
+
+## 2.16.82 – Terminalzoom und Unicode
+
+Sieben neue UI-Schlüssel in allen 22 Sprachen, die vorhandenen Kataloge bleiben
+erhalten. Einstellungen-Kapitel und Sprachhilfe um Optionen, Wiederherstellung,
+Größenanzeige und Grenzen der Unicode-Cursorpositionierung ergänzt.
+Vier zusätzliche Ausdrucksfundstellen (Aktion, QLabel-Weitergabe, VT-Ausgabe,
+QToolTip) dokumentiert. Sieben direkte übersetzte Aufrufe hinzugekommen.
+Bestehende technische Schlussabnahme der Internationalisierung bleibt gültig
+für 2.16.80; neuer Umfang muss praktisch geprüft werden. Keine native oder
+muttersprachliche Abnahme behauptet.

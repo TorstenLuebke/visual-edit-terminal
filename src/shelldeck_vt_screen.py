@@ -696,19 +696,26 @@ class VtScreen:
         """
         y = int(y)
         row = self.screen.buffer[y]
+        return self.stored_row_cells(row)
+
+    def stored_row_cells(self, row) -> List[Dict]:
+        """Use identical cell attributes for visible and retained history rows."""
         cells: List[Dict] = []
+        default = getattr(row, "default", None)
         for x in range(self._cols):
-            ch = row[x]
+            ch = row.get(x, default)
+            data = getattr(ch, "data", " ")
             cells.append({
-                "char": (ch.data or " "),
-                "fg": ch.fg or DEFAULT_FG,
-                "bg": ch.bg or DEFAULT_BG,
-                "bold": bool(ch.bold),
-                "italics": bool(ch.italics),
-                "underscore": bool(ch.underscore),
-                "strikethrough": bool(ch.strikethrough),
-                "reverse": bool(ch.reverse),
-                "blink": bool(ch.blink),
+                "char": data or " ",
+                "continuation": data == "",
+                "fg": getattr(ch, "fg", None) or DEFAULT_FG,
+                "bg": getattr(ch, "bg", None) or DEFAULT_BG,
+                "bold": bool(getattr(ch, "bold", False)),
+                "italics": bool(getattr(ch, "italics", False)),
+                "underscore": bool(getattr(ch, "underscore", False)),
+                "strikethrough": bool(getattr(ch, "strikethrough", False)),
+                "reverse": bool(getattr(ch, "reverse", False)),
+                "blink": bool(getattr(ch, "blink", False)),
             })
         return cells
 

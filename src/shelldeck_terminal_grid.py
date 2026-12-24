@@ -39,6 +39,7 @@ from shelldeck_prompt import PROMPT_ROLE_RGB, ENVIRONMENT_ROLE_RGB
 
 import shelldeck_key_encoding as keyenc
 from shelldeck_mouse_protocol import encode_sgr_mouse
+from shelldeck_unicode_cells import paint_spans, selection_span_bounds
 import shelldeck_vt_screen as vt
 from shelldeck_vt_feed_control import FeedCounters, terminal_feed_chunks
 
@@ -855,6 +856,13 @@ class TerminalGridView(QWidget):
             return
         row, col = self._cell_at(event.position().toPoint())
         cells = self._model.row_cells(row)
+        span = paint_spans(cells).get(col)
+        if span is not None:
+            first, width, _ = span
+            self._start_selection(row, first, first + width - 1, explicit=True)
+            self._double_click = (monotonic(), self._selection_row_id(row), col)
+            event.accept()
+            return
         def category(index):
             value = cells[index]["char"]
             if value.isspace():
@@ -1199,7 +1207,17 @@ class TerminalGridView(QWidget):
         if a is None or b is None:
             return None
         ends = ((a, self._sel_anchor[1]), (b, self._sel_head[1]))
-        return tuple(sorted(ends))
+        (r0, c0), (r1, c1) = sorted(ends)
+        # Painting and clipboard use the same boundaries, including when
+        # one of the selected rows has moved into retained scrollback.
+        first_cells = self._model.stored_row_cells(rows[r0])
+        if r0 == r1:
+            c0, c1 = selection_span_bounds(first_cells, c0, c1)
+        else:
+            c0, _ = selection_span_bounds(first_cells, c0, c0)
+            last_cells = self._model.stored_row_cells(rows[r1])
+            _, c1 = selection_span_bounds(last_cells, c1, c1)
+        return ((r0, c0), (r1, c1))
 
     def _normalized_selection(self):
         if not self.has_selection() or self._model is None:
@@ -1395,6 +1413,7 @@ class TerminalGridView(QWidget):
                             selection=None):
         """Paint one terminal row, clipping oversized glyphs to their cell."""
         selected_bounds = selection
+        spans = paint_spans(cells)
         for x in range(cols):
             cell = cells[x]
             selected = self._cell_inside_selection(x, y, selected_bounds)
@@ -1402,7 +1421,7 @@ class TerminalGridView(QWidget):
             # Leerzellen mit Standardhintergrund wurden bereits durch den
             # zeilenweisen fillRect geloescht. Kein QColor/QFont/Painter-Aufruf.
             # Sonderhintergruende, inverse Farben und Auswahl bleiben erhalten.
-            if (cell["char"] in ("", " ") and not selected
+            if (cell["char"] in ("", " ") and x not in spans and not selected
                     and not is_cursor_cell and not cell["reverse"]
                     and cell["bg"] == "default"):
                 continue
@@ -1420,7 +1439,8 @@ class TerminalGridView(QWidget):
             if bg != self.default_bg or is_cursor_cell:
                 painter.fillRect(rect, bg)
 
-            char = cell["char"]
+            span = spans.get(x)
+            char = span[2] if span else cell["char"]
             if char and char != " ":
                 glyph_font = self._font_for_cell(cell)
                 if glyph_font is not last_font:
@@ -1435,13 +1455,25 @@ class TerminalGridView(QWidget):
                 # Keep the common ASCII path fast (htop can redraw thousands
                 # of cells per frame). Non-ASCII, combined and italic glyphs
                 # may extend beyond a cell and need an explicit boundary.
-                needs_clip = (len(char) != 1 or ord(char) > 127 or
+                needs_clip = (span is not None or len(char) != 1 or ord(char) > 127 or
                               cell["italics"])
                 if needs_clip:
                     painter.save()
                     painter.setClipRect(QRectF(x_px, y_px, cw, ch),
                                         Qt.ClipOperation.IntersectClip)
-                painter.drawText(int(x_px), int(y_px + self._ascent), char)
+                if span:
+                    # Draw the same shaped run in each occupied cell, clipped
+                    # to that cell so backgrounds, selection and cursor remain
+                    # independent. Fit fallback fonts to the available span.
+                    start, width, _ = span
+                    advance = QFontMetricsF(glyph_font).horizontalAdvance(char)
+                    available = width * cw
+                    scale = min(1.0, available / advance) if advance > 0 else 1.0
+                    painter.translate(start * cw, y_px + self._ascent)
+                    painter.scale(scale, 1.0)
+                    painter.drawText(0, 0, char)
+                else:
+                    painter.drawText(int(x_px), int(y_px + self._ascent), char)
                 if needs_clip:
                     painter.restore()
 

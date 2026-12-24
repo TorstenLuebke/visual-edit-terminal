@@ -2,13 +2,12 @@
 
 ## Abgrenzung des Standes
 
-Quellbasis: geprüfter Worktree-Export `visual-edit-terminal_GIT_ZIP_20261224-074525.zip`
-(HEAD `565ac759adb4564bfc684f76793499e791028a3c`, 386 Dateien) mit allen lokal
-bestätigt installierten Patchserien 2.16.62–2.16.79. Weitere lokale Änderungen
-sind nicht bekannt; der aktuelle lokale Git-HEAD wurde nicht geprüft.
-2.16.79: Anwenderabnahme am 24.12.2026, 62 Manifest-Dateien, 1.867 bestanden,
-0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 87,05 s; Installation und
-Integrität bestanden. 2.16.80 ist zunächst nur geliefert.
+Quellbasis: `visual-edit-terminal_GIT_ZIP_20261224-173247.zip`, Worktree,
+HEAD `8c82badb990043d33c205983ac2d9eb8a089f0ca`, 420 geprüfte Dateihashes.
+Version 2.16.80 installiert. Anwenderabnahme am 24.12.2026: 77 Manifest-Dateien,
+2.186 bestanden, 0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 126,88 s;
+Installation und SHA-256-Integrität bestanden. Ein separater Qt-Smoke-Test
+ist nicht ausdrücklich bestätigt.
 
 ## Technischer Abschluss des erfassten Bestands
 
@@ -58,10 +57,10 @@ Entwicklungsprüfung (Python 3.13.5, ohne PySide6 und pyte):
 
 | Kriterium | Bisheriger Nachweis | Rest |
 |---|---|---|
-| Linux-Quellstand, i18n-Regression | 2.16.79: 1.867 bestanden | Manifest 2.16.80 ausführen |
-| Arabisch/Persisch, Hauptfenster und Kontextmenü | Sichtprüfung 2.16.65 | zusätzliche Dialog-/Mischtextprüfung |
+| Linux-Quellstand, i18n-Regression | 2.16.80: 2.186 bestanden | technische Schlussregression bestätigt |
+| Arabisch/Persisch, Hauptfenster und Kontextmenü | Sprachwechsel Deutsch/Arabisch/Persisch; Spiegelung korrekt | zusätzliche Dialog-/Mischtextprüfung; Terminalglyphen teilweise unverbunden |
 | Hilfezentrum | RTL-Übersicht sichtbar; Kontrastalgorithmus getestet | Hilfelinks im hellen/dunklen Design praktisch prüfen |
-| Sprachwechsel und Nutzerdaten | automatisierte Tests | praktischer Wechsel mit laufender Shell und gespeicherten Profilen |
+| Sprachwechsel und Nutzerdaten | Tabs, Schnellbefehle, sichtbare Ausgabe beim Wechsel erhalten; Unicode-Prozessübertragung OK | vollständige Linux-Abnahme, Profile und Neustart |
 | Einbettung in VisualEdit | Widget- und Host-Tests | echte Einbettung mit Sprachwechsel, Hostrichtung unverändert |
 | Linux-Auslieferung | Starter isoliert getestet | Paket bauen, installieren, Update und Ausführungsrechte prüfen |
 | Windows 11 | simulierte Registry, Setup-Textbaustein | native Anwendung/ConPTY, Installer, Registry, Update |
@@ -98,13 +97,13 @@ sichern), Ergebnis mit Version, OS, Python/Qt, Backend und Pakettyp dokumentiere
 Ergebnisse mit konkreten Befunden festhalten (bestanden / fehlgeschlagen /
 nicht durchgeführt). Eine nicht verfügbare Plattform nicht als bestanden markieren.
 Der Vorschauhinweis bleibt bis zur Erfüllung der verbindlichen Kriterien erhalten.
-Entwicklungsziel 2 erst nach vollständiger Abnahme von Ziel 1 beginnen.
+Der Anwender hat Ziel 2 ausdrücklich zur parallelen Weiterentwicklung freigegeben.
+Offene Abnahmen von Ziel 1 bleiben verbindlich und der Vorschauhinweis bleibt.
 
 ## Weiteres Vorgehen
 
 Kein weiterer kleinteiliger Quellcode-Audit ohne konkreten Befund vorgesehen.
-Nach der lokalen Schlussregression die offenen Abnahmen gebündelt durchführen.
-Eine weitere Patchserie 2.16.81 nur für nachgewiesene Korrekturen bzw. die
-abschließende Abnahmedokumentation und Freigabe des Vorschauhinweises, wenn
-alle Kriterien erfüllt sind. Externe Installer-Anpassungen sind ohne deren
-Quellen nicht seriös planbar.
+Technische Schlussregression bestätigt. Offene Abnahmen gebündelt nachholen.
+Terminaldarstellung: arabische/persische Schriftformung und japanische
+Glyphenbreite sind unabhängig von der UI-Sprache zu untersuchen (Ziel 2).
+Externe Installer-Anpassungen sind ohne deren Quellen nicht seriös planbar.

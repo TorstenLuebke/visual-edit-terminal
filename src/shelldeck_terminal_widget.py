@@ -56,7 +56,7 @@ from PySide6.QtWidgets import (
     QApplication, QTextEdit, QPlainTextEdit, QVBoxLayout, QHBoxLayout, QWidget,
     QPushButton, QDialog, QLabel, QInputDialog, QDialogButtonBox,
     QMenu, QLineEdit, QListWidget, QListWidgetItem, QTableWidget,
-    QTableWidgetItem, QHeaderView, QAbstractItemView, QMessageBox
+    QTableWidgetItem, QHeaderView, QAbstractItemView, QMessageBox, QToolTip
 )
 from PySide6.QtCore import Qt, QProcess, QProcessEnvironment, QEvent, QThread, Signal, QTimer
 from shelldeck_session_state import evaluate_session_state
@@ -67,6 +67,7 @@ from shelldeck_qprocess_bash_protocol import (
     BashCompletionDecoder, new_completion_token, wrap_bash_command,
 )
 from shelldeck_scrollback import normalize_scrollback_blocks
+from shelldeck_terminal_zoom import wheel_steps, zoom_size, zoom_preferences, saved_zoom_size
 from shelldeck_program_assist import GUIDES, foreground_guide
 from shelldeck_auto_vt import direct_vt_program
 from PySide6.QtGui import (
@@ -1897,6 +1898,8 @@ class ShellDeckTerminalWidget(QWidget):
         self.input_line.setMaximumHeight(110)
         self.input_line.setFont(self.window.terminal_font)
         self.input_line.installEventFilter(self)
+        self.input_line.viewport().installEventFilter(self)
+        self.input_prompt_label.installEventFilter(self)
         self.input_line.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.input_line.customContextMenuRequested.connect(self.show_terminal_context_menu)
         layout.addWidget(self.input_line)
@@ -4313,6 +4316,18 @@ class ShellDeckTerminalWidget(QWidget):
         show_status = getattr(self.window, "show_status", None)
         if callable(show_status):
             show_status(translate(key, getattr(getattr(self, "window", None), "ui_language", "de")))
+            self._shelldeck_bash_status_message = translate(
+                key, getattr(getattr(self, "window", None), "ui_language", "de"))
+
+    def _clear_bash_click_status(self):
+        """Clear only our own still-visible warning after a verified click."""
+        message = getattr(self, "_shelldeck_bash_status_message", None)
+        self._shelldeck_bash_status_message = None
+        status_bar = getattr(self.window, "statusBar", None)
+        if message and callable(status_bar):
+            bar = status_bar()
+            if bar is not None and bar.currentMessage() == message:
+                bar.clearMessage()
 
     def _check_bash_click_ack(self, process, generation, path, attempt=0):
         if (process is not self.process
@@ -4326,6 +4341,8 @@ class ShellDeckTerminalWidget(QWidget):
                 self._shelldeck_bash_click_pending = False
                 if result == "rejected":
                     self._bash_click_status("shell_diag.cursor_mismatch")
+                else:
+                    self._clear_bash_click_status()
                 return
             if attempt < 40:
                 QTimer.singleShot(25, lambda: self._check_bash_click_ack(
@@ -5428,6 +5445,9 @@ class ShellDeckTerminalWidget(QWidget):
         """
         output_area = getattr(self, "output_area", None)
         input_line = getattr(self, "input_line", None)
+
+        if self._handle_terminal_zoom_event(source, event):
+            return True
 
         if (
             output_area is not None
@@ -7883,10 +7903,11 @@ class ShellDeckTerminalWidget(QWidget):
                 self.set_pure_terminal_mode(False, focus=False, save=False)
             if self.terminal_grid is None:
                 self.terminal_grid = TerminalGridView(
-                    parent=self, font=self.window.terminal_font,
+                    parent=self, font=self._effective_terminal_font(),
                     history=getattr(self.window, "vt_scrollback_lines", 2000),
                     startup_capture_eligible=self._startup_capture_eligible,
                 )
+                self.terminal_grid.installEventFilter(self)
                 self.terminal_grid.dataReady.connect(self._write_terminal_grid_input)
                 self.terminal_grid.sizeChanged.connect(self._on_terminal_grid_size)
                 index = self.layout().indexOf(self.output_area)
@@ -8230,14 +8251,160 @@ class ShellDeckTerminalWidget(QWidget):
         self.set_client_mode(False)
         self.queue_terminal_output("\n" + translate("launch_ui.shell_start_failed", getattr(getattr(self, "window", None), "ui_language", "de")).format(error=self.process.errorString()))
 
+    def _effective_terminal_font(self):
+        return QFont(getattr(self, "_terminal_display_font", self.window.terminal_font))
+
+    def _handle_terminal_zoom_event(self, source, event):
+        """Consume only tab-local zoom gestures, before Qt or PTY input."""
+        kind = event.type()
+        if kind not in (QEvent.Type.Wheel, QEvent.Type.KeyPress,
+                        QEvent.Type.ShortcutOverride):
+            return False
+        output = getattr(self, "output_area", None)
+        entry = getattr(self, "input_line", None)
+        grid = getattr(self, "terminal_grid", None)
+        prompt = getattr(self, "input_prompt_label", None)
+        if output is None or entry is None or prompt is None:
+            return False
+        if source not in (output, output.viewport(), entry, entry.viewport(), prompt, grid):
+            return False
+        if source is grid:
+            model = grid._model
+            # The application's mouse/keyboard protocol takes priority. Reedline
+            # is ShellDeck's own prompt, not an arbitrary foreground TUI.
+            if (model is None or grid._local_mouse_selection
+                    or model.in_alternate_screen()
+                    or (grid._mouse_tracking_level() and not grid._shelldeck_line_editor_active())):
+                self._zoom_wheel_remainder = 0
+                self._zoom_pixel_remainder = 0
+                return False
+        mods = event.modifiers()
+        ctrl = Qt.KeyboardModifier.ControlModifier  # Cmd on macOS, per Qt
+        prefs = zoom_preferences(getattr(self.window, "terminal_zoom_preferences", None))
+        if not prefs["enabled"]:
+            self._zoom_wheel_remainder = 0
+            self._zoom_pixel_remainder = 0
+            # QTextEdit implements its own Ctrl+wheel zoom. Block that path
+            # when disabled; ordinary scrolling and VT program input stay intact.
+            if source is not grid and kind == QEvent.Type.Wheel and mods == ctrl:
+                event.accept()
+                return True
+            return False
+        if kind == QEvent.Type.Wheel:
+            if mods != ctrl:
+                self._zoom_wheel_remainder = 0
+                self._zoom_pixel_remainder = 0
+                return False
+            delta = event.angleDelta().y()
+            if not delta and not event.pixelDelta().y():
+                return False
+            # Angle deltas are in eighths of a degree; accumulate high-resolution
+            # devices rather than magnifying on every tiny movement.
+            if delta:
+                self._zoom_pixel_remainder = 0
+                steps, self._zoom_wheel_remainder = wheel_steps(
+                    getattr(self, "_zoom_wheel_remainder", 0), delta)
+            else:
+                self._zoom_wheel_remainder = 0
+                # Pixel-only touchpad events: 40 vertical pixels per step.
+                steps, self._zoom_pixel_remainder = wheel_steps(
+                    getattr(self, "_zoom_pixel_remainder", 0), event.pixelDelta().y() * 3)
+            if steps:
+                self.zoom_terminal_font(steps)
+        else:
+            mods &= ~Qt.KeyboardModifier.KeypadModifier
+            key = event.key()
+            if not (mods == ctrl or (mods == ctrl | Qt.KeyboardModifier.ShiftModifier
+                                     and key == Qt.Key.Key_Plus)):
+                return False
+            if key not in (Qt.Key.Key_Plus, Qt.Key.Key_Equal, Qt.Key.Key_Minus, Qt.Key.Key_0):
+                return False
+            if kind == QEvent.Type.KeyPress:
+                self._zoom_wheel_remainder = 0
+                self.zoom_terminal_font(-1 if key == Qt.Key.Key_Minus else 1,
+                                        reset=key == Qt.Key.Key_0)
+        event.accept()
+        return True
+
+    def zoom_terminal_font(self, steps=0, *, reset=False):
+        """Apply one gesture to the active tab or all host-owned terminal tabs."""
+        prefs = zoom_preferences(getattr(self.window, "terminal_zoom_preferences", None))
+        if not prefs["enabled"]:
+            return
+        tabs = [self]
+        all_tabs = getattr(self.window, "all_terminal_tabs", None)
+        if prefs["all_tabs"] and callable(all_tabs):
+            tabs.extend(tab for _, _, tab in all_tabs() if tab is not self)
+        changed = False
+        for tab in tabs:
+            changed = tab._zoom_one_terminal(steps * prefs["step"], reset=reset) or changed
+        if changed and prefs["indicator"] and self.isVisible():
+            font = self._effective_terminal_font()
+            size = self.terminal_zoom_size()
+            unit = "px" if font.pixelSize() > 0 else "pt"
+            # Units are technical identifiers; the prefix is localized.
+            label = translate("zoom.size", getattr(self.window, "ui_language", "de"))
+            QToolTip.showText(self.mapToGlobal(self.rect().topRight()),
+                              f"{label}: {size:g} {unit}", self, self.rect(), 1500)
+        if changed and prefs["persist"]:
+            save = getattr(self.window, "save_settings", None)
+            if callable(save):
+                save()
+
+    def terminal_zoom_size(self):
+        font = self._effective_terminal_font()
+        return font.pixelSize() if font.pixelSize() > 0 else font.pointSizeF()
+
+    def restore_terminal_zoom(self, size):
+        font = self._effective_terminal_font()
+        pixels = font.pixelSize() > 0
+        size = saved_zoom_size(size, pixels=pixels)
+        if size is None:
+            return
+        if pixels:
+            font.setPixelSize(int(size))
+        else:
+            font.setPointSizeF(size)
+        self._apply_terminal_font(font)
+
+    def _zoom_one_terminal(self, steps=0, *, reset=False):
+        """Change the effective font without touching process or host default."""
+        base = QFont(getattr(self, "_terminal_base_font", self.window.terminal_font))
+        font = self._effective_terminal_font()
+        if reset:
+            font = base
+        elif steps:
+            pixels = font.pixelSize() > 0
+            current = font.pixelSize() if pixels else font.pointSizeF()
+            target = zoom_size(current, steps, pixels=pixels)
+            if pixels:
+                font.setPixelSize(int(target))
+            else:
+                font.setPointSizeF(target)
+        else:
+            return False
+        if font != self._effective_terminal_font():
+            self._apply_terminal_font(font)
+            return True
+        return False
+
     def set_terminal_font(self, font):
-        self.output_area.setFont(font)
-        self.input_line.setFont(font)
+        # Explicit global font selection is a new baseline, not a local zoom.
+        self._terminal_base_font = QFont(font)
+        self._zoom_wheel_remainder = 0
+        self._zoom_pixel_remainder = 0
+        self._apply_terminal_font(font)
+
+    def _apply_terminal_font(self, font):
+        self._terminal_display_font = QFont(font)
+        self.output_area.setFont(QFont(font))
+        self.output_area.document().setDefaultFont(QFont(font))
+        self.input_line.setFont(QFont(font))
         if hasattr(self, "input_prompt_label"):
-            self.input_prompt_label.setFont(font)
+            self.input_prompt_label.setFont(QFont(font))
         grid = getattr(self, "terminal_grid", None)
         if grid is not None:
-            grid.setFont(font)
+            grid.setFont(QFont(font))
         self.update_command_task_table_height()
 
     def _apply_theme_to_grid(self):
@@ -8256,7 +8423,7 @@ class ShellDeckTerminalWidget(QWidget):
             grid.default_fg = QColor(stdout_color)
             grid.selection_bg = QColor(selection)
             grid.set_prompt_role_colors(colors)
-            grid.setFont(self.window.terminal_font)
+            grid.setFont(self._effective_terminal_font())
             grid.update()
         except Exception:
             pass

@@ -73,6 +73,27 @@ class GridBashPrecommands(unittest.TestCase):
         body = self.wait_for(output)
         return body + self.wait_for_prompt()
 
+    def verify_readline_point(self, line, origin, target, *, expected='moved'):
+        """Verify the actual buffer and point, not Readline's redisplay bytes.
+
+        An inserted character may be drawn with CSI ICH (e.g. ESC[1@X)
+        instead of retransmitting the unchanged suffix. A fresh acknowledgement
+        from the Bash hook proves both the complete text and current position.
+        """
+        from shelldeck_bash_click import CLICK_KEY, encode_click_request
+        request = self.prefix.with_name('grid_bash_click')
+        ack = request.with_name(request.name + '_ack')
+        ack.write_bytes(b'')
+        request.write_bytes(encode_click_request(line, origin, target))
+        os.write(self.master, CLICK_KEY)
+        deadline = time.monotonic() + 2
+        result = ack.read_text()
+        while not result and time.monotonic() < deadline:
+            time.sleep(.01)
+            result = ack.read_text()
+        self.assertEqual(result, expected)
+        self.assertEqual(request.stat().st_size, 0)
+
     def test_click_moves_real_readline_point_without_executing(self):
         from shelldeck_bash_click import CLICK_KEY, encode_click_request, posix_readline_idle
         if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
@@ -94,6 +115,73 @@ class GridBashPrecommands(unittest.TestCase):
         os.write(self.master, b'X\r')
         self.wait_for(b'ABCXDEF\r\n')
 
+    def test_click_unicode_readline_exact_position_and_length(self):
+        from shelldeck_bash_click import CLICK_KEY, encode_click_request, posix_readline_idle
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        line = "printf '%s\\n' 日本語ÄBC"
+        os.write(self.master, line.encode('utf-8'))
+        self.wait_for(line.encode('utf-8'))
+        request = self.prefix.with_name('grid_bash_click')
+        ack = request.with_name(request.name + '_ack')
+        target = line.index('B')
+        # Incorrect character count must fail even with identical line and point.
+        valid = encode_click_request(line, len(line), target)
+        invalid = valid.replace(f'\n{len(line)}\n'.encode(), b'\n999\n', 1)
+        for payload, expected in ((invalid, 'rejected'), (valid, 'moved')):
+            ack.write_bytes(b'')
+            request.write_bytes(payload)
+            os.write(self.master, CLICK_KEY)
+            deadline = time.monotonic() + 2
+            while not ack.read_text() and time.monotonic() < deadline:
+                time.sleep(.01)
+            self.assertEqual(ack.read_text(), expected)
+        self.assertTrue(posix_readline_idle(self.pid, self.master))
+        os.write(self.master, b'X\r')
+        self.wait_for('日本語ÄXBC\r\n'.encode('utf-8'))
+
+    def test_mixed_rtl_readline_exact_ltr_target(self):
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        from shelldeck_bash_click import visible_bash_click
+        from test_shelldeck_bash_click_21626 import Model
+        line = "printf '%s\\n' 'سلام دنیا ABCDEF'"
+        os.write(self.master, line.encode('utf-8'))
+        self.wait_for(line.encode('utf-8'))
+        target = line.index('D')
+        model = Model(line, cols=80)
+        self.assertIsNone(visible_bash_click(model, 0, 10 + line.index('س')))
+        candidate = visible_bash_click(model, 0, 10 + target)
+        self.assertEqual(candidate, (line, len(line), target))
+        self.verify_readline_point(line + 'stale', len(line), target, expected='rejected')
+        self.verify_readline_point(*candidate)
+        os.write(self.master, b'X')
+        edited = line[:target] + 'X' + line[target:]
+        self.verify_readline_point(edited, target + 1, target + 1)
+        os.write(self.master, b'\r')
+        self.wait_for('سلام دنیا ABCXDEF\r\n'.encode('utf-8'))
+
+    def test_numeric_rtl_readline_exact_ltr_target(self):
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        from shelldeck_bash_click import visible_bash_click
+        from test_shelldeck_bash_click_21626 import Model
+        line = "printf '%s\\n' 'قیمت ۱۲٫۵ تومان ABCDEF'"
+        os.write(self.master, line.encode('utf-8'))
+        self.wait_for(line.encode('utf-8'))
+        target = line.index('D')
+        model = Model(line, cols=80)
+        self.assertIsNone(visible_bash_click(model, 0, 10 + line.index('۲')))
+        candidate = visible_bash_click(model, 0, 10 + target)
+        self.assertEqual(candidate, (line, len(line), target))
+        self.verify_readline_point(line, len(line)-1, target, expected='rejected')
+        self.verify_readline_point(*candidate)
+        os.write(self.master, b'X')
+        edited = line[:target] + 'X' + line[target:]
+        self.verify_readline_point(edited, target + 1, target + 1)
+        os.write(self.master, b'\r')
+        self.wait_for('قیمت ۱۲٫۵ تومان ABCXDEF\r\n'.encode('utf-8'))
+
     def test_click_rejects_stale_line_and_point(self):
         from shelldeck_bash_click import CLICK_KEY, encode_click_request
         if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
@@ -112,39 +200,60 @@ class GridBashPrecommands(unittest.TestCase):
         os.write(self.master, b'X\r')
         self.wait_for(b'ABCDEFX\r\n')
 
-    def test_click_pasted_multiline_moves_actual_point_without_accept(self):
-        from shelldeck_bash_click import CLICK_KEY, encode_click_request
+    def test_unicode_click_then_ctrl_c_discards_unsubmitted_assignment(self):
+        from shelldeck_key_encoding import encode_key
+        from shelldeck_bash_click import posix_readline_idle
         if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
             self.skipTest("Bash 4.4 or later required")
-        line = "(\n    printf '%s\\n' ABCDEF\n\n)"
+        # No side effects outside this isolated shell, even if the test fails.
+        line = "__sd_abort_probe=日本語ÄBC"
+        os.write(self.master, line.encode('utf-8'))
+        self.wait_for(line.encode('utf-8'))
+        target = line.index('B')
+        self.verify_readline_point(line, len(line), len(line))
+        self.verify_readline_point(line, len(line), target)
+        os.write(self.master, b'X')
+        edited = line[:target] + 'X' + line[target:]
+        # Check the precise edited buffer before interrupting. Do not rely on
+        # the terminal sending X followed by the unchanged suffix.
+        self.verify_readline_point(edited, target + 1, target + 1)
+        self.assertTrue(posix_readline_idle(self.pid, self.master))
+        os.write(self.master, encode_key('', 'C', ctrl=True))
+        self.wait_for(b'^C')
+        self.wait_for_prompt()
+        # A new empty Readline buffer is stronger evidence than a new prompt.
+        self.verify_readline_point('', 0, 0)
+        self.send("printf 'ABORT_STATE:%s\\n' \"${__sd_abort_probe-unset}\"", output=b'ABORT_STATE:unset\r\n')
+
+    def test_click_pasted_multiline_moves_actual_point_without_accept(self):
+        import shlex
+        from shelldeck_bash_click import posix_readline_idle
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        # The precommand marker must not be created by paste, cursor movement
+        # or insertion. Only explicitly pressing Enter may execute the command.
+        marker = self.prefix.with_name('multiline_enter_marker')
+        self.prefix.write_text(': > ' + shlex.quote(str(marker)), encoding='utf-8')
+        line = "(\n    printf 'RESULT:%s\\n' ABCDEF\n\n)"
         os.write(self.master, b"\x1b[200~" + line.encode() + b"\x1b[201~")
         self.wait_for(b"ABCDEF")
         self.wait_for(b")")
-        request = self.prefix.with_name('grid_bash_click')
-        ack = request.with_name(request.name + '_ack')
         target = line.index("D")
-        request.write_bytes(encode_click_request(line, len(line), target))
-        os.write(self.master, CLICK_KEY)
-        deadline = time.monotonic() + 2
-        while not ack.read_text() and time.monotonic() < deadline:
-            time.sleep(.01)
-        self.assertEqual(ack.read_text(), 'moved')
+        self.verify_readline_point(line, len(line), target)
         os.write(self.master, b'X')
-        self.wait_for(b'XDEF')
-        # Readline remains active, the command has not yet been executed.
-        self.assertTrue(__import__('shelldeck_bash_click').posix_readline_idle(self.pid, self.master))
-        # A second request verifies the exact edited buffer and cursor offset.
-        ack.write_bytes(b'')
         edited = line[:target] + 'X' + line[target:]
-        request.write_bytes(encode_click_request(edited, target + 1, len(edited)))
-        os.write(self.master, CLICK_KEY)
-        deadline = time.monotonic() + 2
-        while not ack.read_text() and time.monotonic() < deadline:
-            time.sleep(.01)
-        self.assertEqual(ack.read_text(), 'moved')
+        # A stale buffer and an incorrect point must both be rejected; then
+        # the exact edited buffer must be accepted without executing it.
+        self.verify_readline_point(line, target + 1, target + 1, expected='rejected')
+        self.verify_readline_point(edited, target, target, expected='rejected')
+        self.verify_readline_point(edited, target + 1, len(edited))
+        self.assertTrue(posix_readline_idle(self.pid, self.master))
+        self.assertFalse(marker.exists(), 'command accepted before explicit Enter')
         os.write(self.master, b'\r')
-        self.wait_for(b'ABCXDEF\r\n')
+        # This literal cannot be part of the echoed command itself.
+        self.wait_for(b'RESULT:ABCXDEF\r\n')
         self.wait_for_prompt()
+        self.assertTrue(marker.is_file())
 
     def test_real_vt_grid_pasted_multiline_click(self):
         """Full PTY output -> pyte grid -> candidate -> actual Readline edit."""

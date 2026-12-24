@@ -34,7 +34,7 @@ TEXT_ARGS.update({name: (1, 2) for name in (
     'getSaveFileName', 'getExistingDirectory', 'localized_choice_input',
     'localized_text_input', 'localized_int_input', 'localized_multiline_input',
 )})
-TEXT_ARGS.update({'addTab': (1,), 'insertTab': (2,), 'setTabText': (1,),
+TEXT_ARGS.update({'showText': (1,), 'addTab': (1,), 'insertTab': (2,), 'setTabText': (1,),
                   'setTabToolTip': (1,), 'addItem': (0,), 'insertItem': (1,),
                   'setItemText': (1,), 'setTextFormat': (), 'setLabelText': (0,),
                   'activate_interaction_prompt_mode': (0,),

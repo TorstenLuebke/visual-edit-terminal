@@ -61,9 +61,9 @@ def test_reject_other_app_and_history():
     assert visible_bash_click(model, 0, 12) is None
 
 
-def test_reject_non_ascii_and_unknown_wrap():
+def test_unicode_latin_and_reject_unknown_wrap():
     model = Model('echo äbc')
-    assert visible_bash_click(model, 0, 12) is None
+    assert visible_bash_click(model, 0, 12) == ('echo äbc', 8, 2)
     model = Model('cd /home/user/Programme/GitDesk')
     model.screen.normal._shelldeck_softwrap_rows.clear()
     assert visible_bash_click(model, 0, 12) is None
@@ -106,7 +106,7 @@ def test_mixed_soft_and_hard_line_breaks():
 
 def test_request_preserves_every_hard_break_including_terminal_newline():
     from shelldeck_bash_click import encode_click_request
-    assert encode_click_request('a\n\n b\n', 6, 2) == b'6\n2\na\n\n b\n\0'
+    assert encode_click_request('a\n\n b\n', 6, 2) == b'6\n2\n6\na\n\n b\n\0'
 
 
 def test_macos_idle_check_uses_process_list_and_fails_closed(monkeypatch):
@@ -126,3 +126,9 @@ def test_macos_idle_check_uses_process_list_and_fails_closed(monkeypatch):
     assert not posix_readline_idle(123, 4)
     monkeypatch.setattr(os, 'tcgetpgrp', lambda fd: 456)
     assert not posix_readline_idle(123, 4)
+
+
+def test_click_at_current_point_is_a_valid_candidate_not_unknown():
+    model = Model('echo äbc', point=6)
+    assert visible_bash_click(model, 0, 16) == ('echo äbc', 6, 6)
+    assert visible_bash_click(model, 0, 9) is None

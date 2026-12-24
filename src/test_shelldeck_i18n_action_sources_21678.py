@@ -50,9 +50,9 @@ def bound_action_keys():
 
 def test_all_reviewed_actions_have_actual_constructor_and_catalog_evidence():
     reviewed = [row for row in records() if row['status'] == 'action_reviewed']
-    assert len(reviewed) == 140
+    assert len(reviewed) == 141
     assert Counter(row['scope'] for row in reviewed) == {
-        'TerminalWindow.__init__': 60, 'TerminalWindow.rebuild_move_view_menu': 2,
+        'TerminalWindow.__init__': 61, 'TerminalWindow.rebuild_move_view_menu': 2,
         'TerminalWindow.rebuild_saved_paths_menu': 10, 'TerminalWindow.rebuild_profiles_menu': 6,
         'TerminalWindow.rebuild_workspaces_menu': 5, 'TerminalWindow.show_tab_context_menu': 10,
         'TerminalWindow.rebuild_new_backend_tab_menu': 2, 'CommandHistoryDialog.show_context_menu': 1,

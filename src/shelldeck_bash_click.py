@@ -9,14 +9,11 @@ import re
 from pathlib import Path
 
 from shelldeck_prompt import PROMPT_ROLE_RGB
+from shelldeck_unicode_cells import (ambiguous_rtl_click, readline_cell_map,
+                                     safe_readline_buffer)
 
 CLICK_KEY = b"\x18\x0b"
 _PROMPT = re.compile(r"bash-[0-9]+(?:\.[0-9]+)*[#$] ")
-
-
-def _single_cell(char):
-    # ASCII only: Readline byte offsets and terminal cell offsets agree.
-    return len(char) == 1 and " " <= char <= "~"
 
 
 def visible_bash_click(model, row, col):
@@ -90,47 +87,53 @@ def visible_bash_click(model, row, col):
     for r in range(first, last + 1):
         left = start if r == first else 0
         cells = model.row_cells(r)[left:]
-        if not all(_single_cell(c['char']) for c in cells):
+        mapped = readline_cell_map(cells, allow_rtl=True)
+        if mapped is None:
             return None
-        raw = ''.join(c['char'] for c in cells)
+        raw, boundaries = mapped
         soft = r < last and wrapped(r)
         if soft:
-            length = len(raw)
+            length = len(cells)
         else:
-            length = len(raw.rstrip(' '))
+            length = len(cells)
+            while length and cells[length - 1]['char'] == ' ' and not cells[length - 1].get('continuation'):
+                length -= 1
             if r == y:
                 length = max(length, x - left)
-            # Without known wrap metadata an exactly full intermediate row
-            # is ambiguous. Never invent a newline at the screen boundary.
-            if r < last and length == len(raw):
+            if r < last and length == len(cells):
                 return None
-        if not 0 <= length <= len(raw):
+        if length not in boundaries:
             return None
         if r == y:
-            if not 0 <= x - left <= length:
+            if x - left not in boundaries or not 0 <= x - left <= length:
                 return None
-            origin = offset + x - left
+            origin = offset + boundaries[x - left]
         if r == row:
-            if not 0 <= col - left <= length:
+            if (col - left not in boundaries or not 0 <= col - left <= length
+                    or ambiguous_rtl_click(cells, col - left)):
                 return None
-            target = offset + col - left
-        chunks.append(raw[:length])
-        offset += length
+            target = offset + boundaries[col - left]
+        chunks.append(raw[:boundaries[length]])
+        offset += boundaries[length]
         if r < last and not soft:
             chunks.append('\n')
             offset += 1
-    if origin is None or target is None or target == origin or offset > 65536:
+    if origin is None or target is None or offset > 65536:
         return None
     return ''.join(chunks), origin, target
 
 
 def encode_click_request(line, origin, target):
-    """NUL terminates the exact multiline buffer (including final newlines)."""
-    if (not isinstance(line, str) or not all(c == '\n' or _single_cell(c) for c in line)
+    """Include character count to reject a nonmatching Bash locale.
+
+    NUL terminates the exact multiline buffer, including final newlines.
+    """
+    if (not isinstance(line, str)
             or not 0 <= origin <= len(line) <= 65536
-            or not 0 <= target <= len(line)):
+            or not 0 <= target <= len(line)
+            or not safe_readline_buffer(line)):
         raise ValueError('Invalid Readline cursor request')
-    return f'{origin}\n{target}\n{line}\0'.encode('ascii')
+    return f'{origin}\n{target}\n{len(line)}\n{line}\0'.encode('utf-8')
 
 
 def _has_children(pid):

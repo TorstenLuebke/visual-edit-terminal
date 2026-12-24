@@ -30,6 +30,7 @@ if __name__ == "__main__" and os.name == "posix":
         raise SystemExit(_session_result)
 
 from shelldeck_version import APP_VERSION
+from shelldeck_terminal_zoom import zoom_preferences
 from shelldeck_qt_logging import configure_wayland_textinput_logging
 from shelldeck_quick_commands import (
     load_quick_commands, save_quick_commands, normalized_command, resolved_command,
@@ -61,7 +62,7 @@ from PySide6.QtWidgets import (
     QPlainTextEdit, QProgressBar, QFontDialog, QColorDialog, QInputDialog, QPushButton,
     QDialog, QFormLayout, QHBoxLayout, QGridLayout, QLabel, QComboBox, QSlider,
     QDialogButtonBox, QCheckBox, QScrollArea, QTabWidget, QMenu, QFileDialog, QGroupBox,
-    QLineEdit, QListWidget, QListWidgetItem, QSplitter, QMessageBox
+    QLineEdit, QListWidget, QListWidgetItem, QSplitter, QMessageBox, QSpinBox
 )
 from PySide6.QtCore import Qt, QProcess, QEvent, QThread, Signal, QTimer, QByteArray
 from PySide6.QtGui import (
@@ -185,6 +186,7 @@ class TerminalWindow(QMainWindow):
         self.scrollback_blocks = DEFAULT_SCROLLBACK_BLOCKS
         self.vt_scrollback_lines = DEFAULT_VT_SCROLLBACK_LINES
         self.terminal_font = QFont("Courier New", 10)
+        self.terminal_zoom_preferences = zoom_preferences()
         self.saved_tabs = []
         self.saved_paths = []
         self.tab_profiles = []
@@ -389,6 +391,10 @@ class TerminalWindow(QMainWindow):
         font_action.triggered.connect(self.show_font_dialog)
         defaults_menu.addAction(font_action)
 
+        zoom_action = QAction(translate("zoom.title", self.ui_language), self)
+        zoom_action.triggered.connect(self.show_terminal_zoom_dialog)
+        defaults_menu.addAction(zoom_action)
+
         color_action = QAction("Farbschema", self)
         color_action.triggered.connect(self.show_color_dialog)
         defaults_menu.addAction(color_action)
@@ -550,6 +556,7 @@ class TerminalWindow(QMainWindow):
             ("settings.defaults", defaults_menu.setTitle),
             ("settings.current", current_tab_menu.setTitle),
             ("settings.font", font_action.setText),
+            ("zoom.title", zoom_action.setText),
             ("settings.colors", color_action.setText),
             ("settings.theme", theme_action.setText),
             ("settings.reset_theme", reset_theme_action.setText),
@@ -3468,6 +3475,9 @@ class TerminalWindow(QMainWindow):
                 target_tab_widget=self.target_widget_for_saved_tab(item),
                 startup_capture=(restore_index == capture_index),
             )
+            if (isinstance(tab, TerminalTab) and
+                    zoom_preferences(getattr(self, "terminal_zoom_preferences", None))["persist"]):
+                tab.restore_terminal_zoom(item.get("terminal_zoom_size"))
             if restore_index == capture_index:
                 captured_tab = tab
             if isinstance(tab, TerminalTab):
@@ -3525,6 +3535,8 @@ class TerminalWindow(QMainWindow):
             "terminal_view_mode": self.terminal_view_mode_for_tab(tab),
             "source_profile_name": str(getattr(tab, "source_profile_name", "") or "").strip(),
         }
+        if zoom_preferences(getattr(self, "terminal_zoom_preferences", None))["persist"]:
+            item["terminal_zoom_size"] = tab.terminal_zoom_size()
         if detached_window is not None:
             item["view_pane"] = "detached"
             item["detached_window"] = str(getattr(detached_window, "window_id", "") or "detached-1")
@@ -4182,6 +4194,7 @@ class TerminalWindow(QMainWindow):
 
         from shelldeck_qprocess_bash_batch import batch_mode_from_settings
         self.qprocess_bash_mode = batch_mode_from_settings(settings)
+        self.terminal_zoom_preferences = zoom_preferences(settings.get("terminal_zoom"))
         font_text = str(settings.get("font", "")).strip()
         if font_text:
             font = QFont()
@@ -4286,6 +4299,7 @@ class TerminalWindow(QMainWindow):
         self.save_theme_persistent_settings(theme_settings)
         settings = {
             "font": self.terminal_font.toString(),
+            "terminal_zoom": zoom_preferences(getattr(self, "terminal_zoom_preferences", None)),
             **theme_settings,
             "theme_config": self.theme_config,
             "window_opacity": self.window_opacity,
@@ -4583,6 +4597,47 @@ class TerminalWindow(QMainWindow):
                 self.terminal_font = font
                 for _, _, tab in self.all_terminal_tabs():
                     tab.set_terminal_font(font)
+                self.save_settings()
+        finally:
+            dialog.deleteLater()
+
+    def show_terminal_zoom_dialog(self):
+        language = getattr(self, "ui_language", "de")
+        prefs = zoom_preferences(getattr(self, "terminal_zoom_preferences", None))
+        dialog = QDialog(self)
+        dialog.setWindowTitle(translate("zoom.title", language))
+        layout = QFormLayout(dialog)
+        enabled = QCheckBox(translate("zoom.enabled", language), dialog)
+        all_tabs = QCheckBox(translate("zoom.all_tabs", language), dialog)
+        persist = QCheckBox(translate("zoom.persist", language), dialog)
+        indicator = QCheckBox(translate("zoom.indicator", language), dialog)
+        for control, checked in ((enabled, prefs["enabled"]), (all_tabs, prefs["all_tabs"]),
+                                 (persist, prefs["persist"]), (indicator, prefs["indicator"])):
+            control.setChecked(checked)
+            layout.addRow(control)
+        step = QSpinBox(dialog)
+        step.setRange(1, 5)
+        step.setValue(prefs["step"])
+        step_label = QLabel(translate("zoom.step", language), dialog)
+        step_label.setBuddy(step)
+        layout.addRow(step_label, step)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
+                                   QDialogButtonBox.StandardButton.Cancel, dialog)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addRow(buttons)
+        localize_dialog_buttons(dialog, language)
+        apply_ui_direction(dialog, language)
+        try:
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                self.terminal_zoom_preferences = zoom_preferences({
+                    "enabled": enabled.isChecked(), "step": step.value(),
+                    "all_tabs": all_tabs.isChecked(), "persist": persist.isChecked(),
+                    "indicator": indicator.isChecked(),
+                })
+                for _, _, tab in self.all_terminal_tabs():
+                    tab._zoom_wheel_remainder = 0
+                    tab._zoom_pixel_remainder = 0
                 self.save_settings()
         finally:
             dialog.deleteLater()
@@ -5350,6 +5405,8 @@ Einstellungen-Menü
 - Shell, Terminal und Ansicht für neue Tabs: speichert Shell-Backend, Engine, Terminalmodus und Standardaufteilung. Gespeicherte Profile, Workspaces und Tab-Einstellungen behalten ihre eigenen Werte.
 - Aktuellen Tab einstellen: ändert nur Shell-Backend oder Engine des aktiven Tabs und damit nicht die persönlichen Vorgaben.
 - Fehlende Backend-Pakete installieren: richtet optionale Backend-Abhängigkeiten ein.
+- Terminalschrift: Ctrl+Mausrad (macOS: Cmd), Ctrl+Plus/Minus oder Ctrl+0 zum Zurücksetzen ändern standardmäßig nur den aktuellen Tab vorübergehend. Ohne Modifikator scrollt das Mausrad wie bisher. Im VT-Alternativbildschirm und bei aktiver Anwendungs-Maussteuerung bleiben die Eingaben beim Terminalprogramm. Eine neue globale Schriftwahl setzt den lokalen Zoom zurück.
+- Unter Einstellungen → Standardeinstellungen → Terminalschriftzoom lassen sich Zoom, Schrittweite, alle Tabs, Wiederherstellung beim Neustart und Größenanzeige einstellen. Die globale Schrift bleibt unverändert. Im VT werden breite Zeichen über zwei Zellen gezeichnet; arabische und persische Wörter werden zusammen geformt. Bei unklarer Zuordnung, insbesondere RTL-Eingaben, bleibt der Bash-Mauscursor gesperrt. Gleich formatierte arabische und persische Wörter mit einem einzelnen Leerzeichen werden als Phrase geformt. Die visuelle Textauswahl bleibt eingeschränkt. Strg+C verwirft in Bash die noch nicht ausgeführte Eingabe. Die alte Zeile kann mit ^C sichtbar bleiben; ein neuer Prompt zeigt den Abbruch an. Ein Klick auf die aktuelle Cursorposition wird ebenfalls geprüft. Beim Markieren im VT werden breite Zeichen und zusammenhängend geformte RTL-Phrasen vollständig ausgewählt und in ihrer ursprünglichen logischen Reihenfolge kopiert. Eine buchstabengenaue Auswahl innerhalb solcher Phrasen ist noch nicht verfügbar. In gemischten Bash-Eingaben mit arabischen oder persischen Buchstaben ist ein Mausklick in eindeutig zuordenbaren Bereichen außerhalb der geformten RTL-Phrase möglich. Klicks innerhalb der Phrase bleiben gesperrt. Zahlen zwischen RTL-Wörtern und geeignete arabische Satzzeichen mit folgendem Leerzeichen können in derselben Phrase dargestellt werden. Solche Phrasen werden als Ganzes kopiert; Mausklicks zur Cursorbewegung innerhalb der Phrase bleiben gesperrt. Bei unterstützten RTL-Zahlenphrasen ist die Bash-Cursorbewegung per Mausklick außerhalb der Phrase möglich; innerhalb bleibt sie gesperrt.
 
 KI-Menü und Ollama
 - Das KI-Menü ist standardmäßig ausblendbar und wird über Einstellungen → Standardeinstellungen → KI-Menü / Ollama aktivieren gesteuert.

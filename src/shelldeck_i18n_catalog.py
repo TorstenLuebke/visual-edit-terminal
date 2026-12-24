@@ -875,4 +875,15 @@ for code, (_, values) in ROWS.items():
     values["program_ui.custom_heading"] = heading
     values["help.language_body"] += "\n\n" + note
 
+from shelldeck_i18n_zoom import ZOOM_KEYS, ZOOM_ROWS
+
+if set(ZOOM_ROWS) != set(ROWS):
+    raise ValueError("Invalid zoom language coverage")
+for code, (_, values) in ROWS.items():
+    row = ZOOM_ROWS[code]
+    if len(row) != len(ZOOM_KEYS) + 1 or values.keys() & set(ZOOM_KEYS):
+        raise ValueError(f"Invalid zoom translations: {code}")
+    values.update(dict(zip(ZOOM_KEYS, row[:-1])))
+    values["help.language_body"] += "\n\n" + row[-1]
+
 KEYS = tuple(ROWS["de"][1])

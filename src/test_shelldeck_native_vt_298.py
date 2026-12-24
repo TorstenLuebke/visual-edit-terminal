@@ -92,6 +92,38 @@ class NativeGridTests(unittest.TestCase):
         v.mouseReleaseEvent(event)
         self.assertEqual(v.selected_text(), 'alpha beta')
 
+    def test_unicode_selection_matches_visible_spans_and_logical_copy(self):
+        v = self.view
+        v.feed('A日本Z سلام دنیا X')
+        # The second half of 日 must select the entire wide character.
+        v.mouseDoubleClickEvent(self.event(0, 2))
+        v.mouseReleaseEvent(self.event(0, 2))
+        self.assertEqual(v.selected_text(), '日')
+        self.assertTrue(v._is_selected(1, 0))
+        self.assertTrue(v._is_selected(2, 0))
+        self.assertFalse(v._is_selected(3, 0))
+        v.clear_selection()
+        v._double_click = None
+        # Select a visually reordered phrase as a whole, not unrelated letters.
+        v.mousePressEvent(self.event(0, 14))
+        v.mouseMoveEvent(self.event(0, 9))
+        self.assertEqual(v._normalized_selection(), ((0, 7), (0, 15)))
+        v.mouseReleaseEvent(self.event(0, 9))
+        self.assertEqual(v.selected_text(), 'سلام دنیا')
+        v.copy_selection()
+        self.assertEqual(self.app.clipboard().text(), 'سلام دنیا')
+        self.assertEqual(self.events, [])
+
+    def test_wide_selection_into_scrollback_stays_logical(self):
+        v = self.view
+        v.feed('A日Z')
+        v.mousePressEvent(self.event(0, 2))
+        v.mouseMoveEvent(self.event(0, 3))
+        self.assertEqual(v.selected_text(), '日Z')
+        v.feed('\r\nsecond\r\nthird\r\nfourth\r\nfifth\r\nsixth')
+        self.assertEqual(v.selected_text(), '日Z')
+        self.assertEqual(self.events, [])
+
     def test_cross_history_and_soft_wrap(self):
         v = self.view
         cols = v.model().cols
