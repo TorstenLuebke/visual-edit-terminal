@@ -12,63 +12,81 @@ from PySide6.QtWidgets import (
     QPushButton, QTextEdit, QVBoxLayout, QWidget, QKeySequenceEdit,
 )
 
+from shelldeck_i18n import translate
 from shelldeck_quick_commands import normalized_command, resolved_command
+
+
+def quick_question(parent, title, text, language):
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Question)
+    box.setWindowTitle(title)
+    box.setTextFormat(Qt.TextFormat.PlainText)
+    box.setText(text)
+    box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+    box.button(QMessageBox.StandardButton.Yes).setText(translate("qc.yes", language))
+    box.button(QMessageBox.StandardButton.No).setText(translate("qc.no", language))
+    box.setDefaultButton(QMessageBox.StandardButton.No)
+    box.setEscapeButton(QMessageBox.StandardButton.No)
+    try:
+        return box.exec() == QMessageBox.StandardButton.Yes
+    finally:
+        box.deleteLater()
 
 
 class QuickCommandDialog(QDialog):
     def __init__(self, command: dict, shell_type: str, parent=None, shortcut_validator=None):
         super().__init__(parent)
+        self._language = getattr(parent, "ui_language", "de")
         self._shortcut_validator = shortcut_validator
         self._accepted_shortcut = ""
-        self.setWindowTitle("Schnellbefehl bearbeiten")
+        self.setWindowTitle(translate("qc.edit_title", self._language))
         self.resize(620, 460)
         form = QFormLayout(self)
         self.name = QLineEdit(self)
         self.name.setText(command.get("name", ""))
-        form.addRow("Buttonname:", self.name)
-        self.number_label = QCheckBox("Automatische Nummer statt Namen anzeigen", self)
+        form.addRow(translate("qc.button_name", self._language), self.name)
+        self.number_label = QCheckBox(translate("qc.number_label", self._language), self)
         self.number_label.setChecked(bool(command.get("number_label", False)))
-        form.addRow("Beschriftung:", self.number_label)
+        form.addRow(translate("qc.label", self._language), self.number_label)
         self.command = QTextEdit(self)
         self.command.setAcceptRichText(False)
+        self.command.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self.command.setPlainText(resolved_command(command, shell_type))
         self._original_command = self.command.toPlainText()
-        form.addRow("Shell-Befehl:", self.command)
-        info = QLabel("Mehrzeilige Befehle sind erlaubt. Variablen werden erst in der Ziel-Shell ausgewertet.\n"
-                      "Eine Änderung des Befehls ersetzt die automatische Linux-/Windows-/macOS-Vorlage.", self)
+        form.addRow(translate("qc.shell_command", self._language), self.command)
+        info = QLabel(translate("qc.template_info", self._language), self)
         info.setWordWrap(True)
         form.addRow(info)
-        self.confirm = QCheckBox("Vor jeder Ausführung nachfragen", self)
+        self.confirm = QCheckBox(translate("qc.confirm", self._language), self)
         self.confirm.setChecked(bool(command.get("confirm", False)))
-        form.addRow("Bestätigung:", self.confirm)
-        self.use_precommand = QCheckBox("Aktivierten Vorbefehl anwenden", self)
+        form.addRow(translate("qc.confirm_label", self._language), self.confirm)
+        self.use_precommand = QCheckBox(translate("qc.apply_pre", self._language), self)
         self.use_precommand.setChecked(bool(command.get("use_precommand", False)))
-        form.addRow("Vorbefehl:", self.use_precommand)
-        self.new_tab = QCheckBox("Befehl in neuem Terminal-Tab ausführen", self)
+        form.addRow(translate("qc.pre_label", self._language), self.use_precommand)
+        self.new_tab = QCheckBox(translate("qc.new_tab", self._language), self)
         self.new_tab.setChecked(bool(command.get("new_tab", False)))
-        form.addRow("Ziel:", self.new_tab)
+        form.addRow(translate("qc.target", self._language), self.new_tab)
         shortcut_row = QWidget(self)
         shortcut_layout = QHBoxLayout(shortcut_row)
         shortcut_layout.setContentsMargins(0, 0, 0, 0)
         self.shortcut = QKeySequenceEdit(shortcut_row)
         self.shortcut.setKeySequence(QKeySequence(str(command.get("shortcut", "") or "")))
-        self.shortcut.setToolTip("Tastenkombination direkt drücken; keine Texteingabe erforderlich")
-        self.shortcut.setAccessibleName("Tastenkombination aufzeichnen")
+        self.shortcut.setToolTip(translate("qc.shortcut_tip", self._language))
+        self.shortcut.setAccessibleName(translate("qc.shortcut_access", self._language))
         shortcut_layout.addWidget(self.shortcut, 1)
-        self.clear_shortcut = QPushButton("Löschen", shortcut_row)
-        self.clear_shortcut.setToolTip("Tastenkombination entfernen")
+        self.clear_shortcut = QPushButton(translate("qc.clear_shortcut", self._language), shortcut_row)
+        self.clear_shortcut.setToolTip(translate("qc.clear_tip", self._language))
         self.clear_shortcut.clicked.connect(self.shortcut.clear)
         shortcut_layout.addWidget(self.clear_shortcut)
-        form.addRow("Tastenkombination:", shortcut_row)
-        shortcut_info = QLabel(
-            "Tasten direkt drücken. Doppelte ShellDeck-Kürzel und bekannte systemweite "
-            "Belegungen werden abgewiesen. Fremde Desktop-Kürzel lassen sich nicht "
-            "auf jedem System vollständig ermitteln.", self)
+        form.addRow(translate("qc.shortcut", self._language), shortcut_row)
+        shortcut_info = QLabel(translate("qc.shortcut_info", self._language), self)
         shortcut_info.setWordWrap(True)
         form.addRow(shortcut_info)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel, self
         )
+        buttons.button(QDialogButtonBox.StandardButton.Save).setText(translate("qc.save", self._language))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(translate("qc.cancel", self._language))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         form.addRow(buttons)
@@ -76,14 +94,15 @@ class QuickCommandDialog(QDialog):
     def accept(self):
         sequence = self.shortcut.keySequence()
         if sequence.count() > 1:
-            QMessageBox.warning(self, "Tastenkombination", "Bitte nur eine einzelne Tastenkombination eingeben.")
+            QMessageBox.warning(self, translate("qc.shortcut", self._language).rstrip(":"),
+                                translate("qc.single_shortcut", self._language))
             self.shortcut.setFocus()
             return
         key = sequence.toString(QKeySequence.SequenceFormat.PortableText).strip()
         if key and self._shortcut_validator is not None:
             message = self._shortcut_validator(key)
             if message:
-                QMessageBox.warning(self, "Tastenkombination nicht verfügbar", message)
+                QMessageBox.warning(self, translate("qc.unavailable", self._language), message)
                 self.shortcut.setFocus()
                 return
         self._accepted_shortcut = key
@@ -114,7 +133,8 @@ class QuickCommandsDock(QDockWidget):
     commandsReordered = Signal(list)
 
     def __init__(self, parent=None):
-        super().__init__("Schnellbefehle", parent)
+        super().__init__(parent)
+        self._language = getattr(parent, "ui_language", "de")
         self.setObjectName("ShellDeckQuickCommandsDock")
         self.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
         self.setFeatures(QDockWidget.DockWidgetFeature.NoDockWidgetFeatures)
@@ -141,7 +161,6 @@ class QuickCommandsDock(QDockWidget):
         self.outer.setContentsMargins(0, 0, 0, 0)
         self.outer.setSpacing(0)
         self.handle = QPushButton("❯", self.container)
-        self.handle.setToolTip("Schnellbefehle öffnen (F8)")
         self.handle.setFixedWidth(27)
         self.handle.clicked.connect(self.expand)
         self.outer.addWidget(self.handle)
@@ -151,11 +170,10 @@ class QuickCommandsDock(QDockWidget):
         self.panel_layout.setContentsMargins(3, 2, 3, 3)
         self.panel_layout.setSpacing(2)
         header = QHBoxLayout()
-        self.title = QLabel("Schnellbefehle", self.panel)
+        self.title = QLabel(self.panel)
         header.addWidget(self.title, 1)
         self.pin = QPushButton("📌", self.panel)
         self.pin.setFixedSize(27, 22)
-        self.pin.setToolTip("Anheften / automatisch ausblenden")
         self.pin.clicked.connect(self.toggle_pin)
         header.addWidget(self.pin)
         self.panel_layout.addLayout(header)
@@ -182,12 +200,10 @@ class QuickCommandsDock(QDockWidget):
 
         bottom = QHBoxLayout()
         self.add_button = QPushButton("+", self.panel)
-        self.add_button.setToolTip("Neuen Schnellbefehl hinzufügen")
         self.add_button.clicked.connect(self.add_requested)
         self.add_button.setFixedHeight(23)
         bottom.addWidget(self.add_button)
         self.remove_button = QPushButton("−", self.panel)
-        self.remove_button.setToolTip("Ausgewählten Schnellbefehl entfernen")
         self.remove_button.setFixedHeight(23)
         self.remove_button.clicked.connect(self.remove_requested)
         bottom.addWidget(self.remove_button)
@@ -197,6 +213,29 @@ class QuickCommandsDock(QDockWidget):
             part.installEventFilter(self)
         QApplication.instance().focusChanged.connect(self._focus_changed)
         self.set_pinned(True, emit=False)
+        self.set_ui_language(self._language)
+
+    def set_ui_language(self, language):
+        """Change presentation only; keep selection, list items and dock state."""
+        self._language = language
+        title = translate("view.quick", language)
+        self.setWindowTitle(title)
+        self.title.setText(title)
+        self.handle.setToolTip(translate("qc.open", language))
+        self.add_button.setToolTip(translate("qc.add", language))
+        self.remove_button.setToolTip(translate("qc.remove_selected", language))
+        self._refresh_pin_tooltip()
+        by_id = {entry.get("id"): entry for entry in self._commands}
+        for index in range(self.buttons.count()):
+            button = self.buttons.item(index)
+            item = by_id.get(button.data(Qt.ItemDataRole.UserRole))
+            if item is not None:
+                button.setToolTip(resolved_command(item, self._shell_type)
+                                  or translate("qc.no_command", language))
+
+    def _refresh_pin_tooltip(self):
+        self.pin.setToolTip(translate("qc.pin_auto", self._language) if self._pinned
+                            else translate("qc.pin_fixed", self._language))
 
     def populate(self, commands: list[dict], shell_type: str):
         self._commands = list(commands)
@@ -209,7 +248,7 @@ class QuickCommandsDock(QDockWidget):
             button = QListWidgetItem(label)
             button.setData(Qt.ItemDataRole.UserRole, item.get("id"))
             command = resolved_command(item, self._shell_type)
-            button.setToolTip(command or "(Kein Befehl)")
+            button.setToolTip(command or translate("qc.no_command", self._language))
             button.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             button.setSizeHint(QSize(42, 23 if self._compact else 25))
             self.buttons.addItem(button)
@@ -251,21 +290,25 @@ class QuickCommandsDock(QDockWidget):
             return
         self.buttons.setCurrentItem(item)
         menu = QMenu(self)
-        run = menu.addAction("Ausführen")
-        edit = menu.addAction("Bearbeiten…")
-        duplicate = menu.addAction("Duplizieren")
-        remove = menu.addAction("Entfernen…")
+        language = getattr(self.parent(), "ui_language", "de")
+        run = menu.addAction(translate("quick.run", language))
+        edit = menu.addAction(translate("quick.edit", language))
+        duplicate = menu.addAction(translate("quick.duplicate", language))
+        remove = menu.addAction(translate("quick.remove", language))
         self._hide_timer.stop()
-        action = menu.exec(self.buttons.mapToGlobal(point))
-        if action is run:
-            self.request_selected(item)
-        elif action is edit:
-            self.parent().edit_quick_command(self.selected_id())
-        elif action is duplicate:
-            self.parent().duplicate_quick_command(self.selected_id())
-        elif action is remove:
-            self.remove_requested()
-        self.schedule_collapse()
+        try:
+            action = menu.exec(self.buttons.mapToGlobal(point))
+            if action is run:
+                self.request_selected(item)
+            elif action is edit:
+                self.parent().edit_quick_command(self.selected_id())
+            elif action is duplicate:
+                self.parent().duplicate_quick_command(self.selected_id())
+            elif action is remove:
+                self.remove_requested()
+        finally:
+            menu.deleteLater()
+            self.schedule_collapse()
 
     def add_requested(self):
         self._hide_timer.stop()
@@ -288,8 +331,7 @@ class QuickCommandsDock(QDockWidget):
     def set_pinned(self, pinned: bool, *, emit=True):
         self._pinned = bool(pinned)
         self.pin.setText("📌" if self._pinned else "○")
-        self.pin.setToolTip("Automatisches Ausblenden aktivieren" if self._pinned
-                            else "Leiste dauerhaft anheften")
+        self._refresh_pin_tooltip()
         if self._pinned:
             self.expand()
         else:

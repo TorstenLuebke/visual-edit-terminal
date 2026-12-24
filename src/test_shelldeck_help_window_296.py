@@ -36,7 +36,8 @@ def test_f1_non_modal_and_persistent_window_integration():
     assert "Qt.WindowModality.NonModal" in gui
     assert "Qt.WidgetAttribute.WA_DeleteOnClose, False" in gui
     assert "Qt.WidgetAttribute.WA_QuitOnClose, False" in gui
-    assert 'QPushButton("▥ Nebeneinander")' in gui
+    assert "self.arrange_button.clicked.connect(self.arrange_next_to_terminal)" in gui
+    assert '(self.arrange_button, "arrange", "▥ ", "")' in gui
     assert "dialog.raise_()" in code
     assert "dialog.activateWindow()" in code
     assert "F1" in code
@@ -68,9 +69,11 @@ def test_tiling_only_changes_window_geometry_not_shell_state():
     help_window.parentWidget = lambda: terminal
     help_window.raise_ = Mock()
     info = Mock()
+    help_window._language = "de"
+    from shelldeck_help_locale import help_label
     arrange = _function_in_class(GUI, "ShellDeckHelpDialog", "arrange_next_to_terminal", {
         "QApplication": SimpleNamespace(primaryScreen=lambda: screen),
-        "QMessageBox": SimpleNamespace(information=info),
+        "localized_information": info, "help_label": help_label,
     })
     assert arrange(help_window) is True
     assert len(terminal.geometry_calls) == len(help_window.geometry_calls) == 1
@@ -95,7 +98,8 @@ def test_help_is_reusable_and_preserves_its_search_if_pyside_is_available():
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication, QWidget
     from shelldeck_help_dialog import ShellDeckHelpDialog
-    app = QApplication.instance() or QApplication([])
+    from shelldeck_test_qt import get_test_application, dispose_widget, collect_test_objects
+    app = get_test_application()
     owner = QWidget()
     owner.show()
     manual = ShellDeckHelpDialog("ShellDeck 2.16\n\nOllama\n- Chat\n\nVorbefehl\n- Text", owner)
@@ -109,5 +113,6 @@ def test_help_is_reusable_and_preserves_its_search_if_pyside_is_available():
     manual.show()
     assert manual.search_edit.text() == "ollama"
     assert manual.status.text() == found
-    manual.close()
-    owner.close()
+    dispose_widget(manual)
+    dispose_widget(owner)
+    collect_test_objects()

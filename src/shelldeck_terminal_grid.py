@@ -26,10 +26,12 @@ from typing import Dict, Optional
 from PySide6.QtCore import Qt, QRect, QRectF, QSize, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter
 from PySide6.QtWidgets import (
-    QApplication, QFileDialog, QMessageBox, QMenu, QWidget,
+    QApplication, QFileDialog, QMenu, QWidget,
     QFrame, QHBoxLayout, QLabel, QPushButton,
 )
 
+from shelldeck_i18n import translate
+from shelldeck_i18n_dialogs import localized_question, localized_warning, localized_information
 from shelldeck_scrollback import normalize_vt_scrollback_lines
 from shelldeck_resize_audit_288 import ResizeAudit
 from shelldeck_prompt import PROMPT_ROLE_RGB, ENVIRONMENT_ROLE_RGB
@@ -187,7 +189,11 @@ class TerminalGridView(QWidget):
         self._build_trace_badge()
         self._start_explicit_startup_trace()
 
+    def _diagnostic_language(self):
+        return getattr(getattr(self.parentWidget(), "window", None), "ui_language", "de")
+
     def _build_trace_badge(self):
+        language = self._diagnostic_language()
         self._trace_badge = QFrame(self)
         self._trace_badge.setObjectName("ShellDeckVtTraceBadge")
         self._trace_badge.setStyleSheet(
@@ -202,10 +208,10 @@ class TerminalGridView(QWidget):
         bar.setContentsMargins(7, 3, 5, 3)
         bar.setSpacing(7)
         self._trace_label = QLabel("● REC", self._trace_badge)
-        self._trace_button = QPushButton("■ Stopp", self._trace_badge)
+        self._trace_button = QPushButton(translate("diag.stop", language), self._trace_badge)
         self._trace_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._trace_button.setToolTip(
-            "VT-Rohdatenaufzeichnung beenden und speichern (maximal 4 MiB)."
+            translate("diag.badge_tip", language)
         )
         self._trace_button.clicked.connect(self.toggle_vt_raw_trace)
         bar.addWidget(self._trace_label)
@@ -221,9 +227,19 @@ class TerminalGridView(QWidget):
         trace = self._vt_raw_trace
         started = self._vt_trace_start_snapshot is not None
         self._trace_badge.setVisible(started)
-        if started:
-            self._trace_label.setText("● REC" if trace.active else "● REC beendet")
-            self._trace_button.setText("■ Stopp" if trace.active else "Speichern")
+        self.refresh_diagnostic_language()
+
+    def refresh_diagnostic_language(self):
+        """Refresh only the overlay; never start, stop or clear a recording."""
+        language = self._diagnostic_language()
+        trace = self._vt_raw_trace
+        search_dialog = getattr(self, "_search_dialog", None)
+        if search_dialog is not None:
+            search_dialog.setWindowTitle(translate("status.snapshot_search", language))
+        self._trace_label.setText("● REC" if trace.active else translate("diag.ended", language))
+        self._trace_button.setText(translate("diag.stop", language) if trace.active else translate("qc.save", language))
+        self._trace_button.setToolTip(translate("diag.badge_tip", language))
+        if self._vt_trace_start_snapshot is not None:
             self._position_trace_badge()
 
     def _start_explicit_startup_trace(self):
@@ -792,8 +808,8 @@ class TerminalGridView(QWidget):
             if shell and shell not in {"bash", "shelldeck"}:
                 status = getattr(getattr(host, "window", None), "show_status", None)
                 if callable(status):
-                    status(self.tr("Cursorpositionierung ist für diese Shell noch nicht verfügbar. "
-                                   "ShellDeck Shell oder lokale Bash 4.4+ verwenden."))
+                    status(translate("shell_diag.cursor_unsupported",
+                                     getattr(getattr(host, "window", None), "ui_language", "de")))
         if button and self._application_mouse_active(event):
             self.clear_selection()
             self._send_sgr_mouse("press", event, button)
@@ -910,34 +926,35 @@ class TerminalGridView(QWidget):
     def _create_context_menu(self) -> QMenu:
         """Kontextmenue nur fuer die VT-Ansicht; Shell-Tasten bleiben intakt."""
         menu = QMenu(self)
-        copy_action = menu.addAction("Kopieren (Strg+Umschalt+C / Strg+Einfg)")
+        host = self.parentWidget()
+        language = getattr(getattr(host, "window", None), "ui_language", "de")
+        copy_action = menu.addAction(translate("vt.copy", language))
         copy_action.setEnabled(self.has_selection())
         copy_action.triggered.connect(self.copy_selection)
-        paste_action = menu.addAction("Einfuegen (Strg+Umschalt+V / Umschalt+Einfg)")
+        paste_action = menu.addAction(translate("vt.paste", language))
         paste_action.setEnabled(bool(QApplication.clipboard().text()))
         paste_action.triggered.connect(self.paste_clipboard)
         menu.addSeparator()
-        select_action = menu.addAction("Alles Sichtbare markieren")
+        select_action = menu.addAction(translate("vt.select_visible", language))
         select_action.setEnabled(self._model is not None)
         select_action.triggered.connect(self.select_all_visible)
-        all_action = menu.addAction(self.tr("Gesamten Terminalverlauf markieren"))
+        all_action = menu.addAction(translate("vt.select_history", language))
         all_action.setEnabled(self._model is not None)
         all_action.triggered.connect(self.select_all_history)
-        clear_action = menu.addAction("Markierung aufheben")
+        clear_action = menu.addAction(translate("vt.clear_selection", language))
         clear_action.setEnabled(self.has_selection())
         clear_action.triggered.connect(self.clear_selection)
-        host = self.parentWidget()
         if host is not None and hasattr(host, "populate_vt_context_menu"):
             host.populate_vt_context_menu(menu)
         menu.addSeparator()
-        diagnostic = menu.addAction("VT-Diagnose: Modell und Ansicht speichern …")
+        diagnostic = menu.addAction(translate("vt.diagnostic", language))
         diagnostic.setEnabled(self._model is not None)
         diagnostic.triggered.connect(self.save_vt_diagnostic)
         trace_action = menu.addAction(
-            "VT-Rohdatenaufzeichnung beenden …" if self._vt_raw_trace.active
-            else ("VT-Rohdatenaufzeichnung speichern …"
+            translate("vt.trace_stop", language) if self._vt_raw_trace.active
+            else (translate("vt.trace_save", language)
                   if self._vt_trace_start_snapshot is not None
-                  else "VT-Rohdatenaufzeichnung starten …")
+                  else translate("vt.trace_start", language))
         )
         trace_action.setEnabled(self._model is not None)
         trace_action.triggered.connect(self.toggle_vt_raw_trace)
@@ -945,7 +962,7 @@ class TerminalGridView(QWidget):
                 and hasattr(host, "restart_shelldeck_with_vt_startup_trace")
                 and callable(getattr(getattr(host, "window", None), "close", None))):
             menu.addSeparator()
-            restart = menu.addAction("ShellDeck neu starten + Startaufzeichnung …")
+            restart = menu.addAction(translate("vt.restart", language))
             restart.triggered.connect(host.restart_shelldeck_with_vt_startup_trace)
         return menu
 
@@ -961,18 +978,13 @@ class TerminalGridView(QWidget):
         alternate-screen setup. Stop/export via Shift+right click. Raw data
         may contain secrets and must be inspected before sharing.
         """
+        language = self._diagnostic_language()
         trace = self._vt_raw_trace
         if not trace.active and self._vt_trace_start_snapshot is None:
-            answer = QMessageBox.warning(
-                self, "VT-Rohdaten – Datenschutz",
-                "Es werden die unveraenderten Terminal-Ausgabebytes inklusive "
-                "moeglicher vertraulicher Daten im Arbeitsspeicher aufgezeichnet "
-                "(maximal 4 MiB). Start bitte VOR dem Start von htop ausfuehren. "
-                "Die Aufzeichnung endet am Limit automatisch. Aufzeichnen?",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if answer == QMessageBox.StandardButton.Yes:
+            answer = localized_question(self, translate("diag.privacy_title", language),
+                                        translate("diag.raw_consent", language), language,
+                                        default_no=True, warning=True)
+            if answer:
                 from shelldeck_vt_diagnostic import model_snapshot
                 trace.start()
                 self._vt_trace_start_snapshot = model_snapshot(self._model)
@@ -1000,18 +1012,15 @@ class TerminalGridView(QWidget):
                     session_generation=getattr(self.parentWidget(), "_shell_generation", 0),
                 )
             except (OSError, ValueError) as exc:
-                QMessageBox.warning(self, "Startdiagnose", f"Speichern fehlgeschlagen: {exc}")
+                localized_warning(self, translate("diag.startup_title", language), translate("diag.save_error", language).format(error=exc), language)
                 return
             self._clear_completed_trace()
-            QMessageBox.information(
-                self, "Startdiagnose gespeichert",
-                f"Die Startaufzeichnung wurde gespeichert unter:\n{result.parent}\n\n"
-                "Bitte die Dateien vor dem Weitergeben auf vertrauliche Inhalte prüfen.",
-            )
+            localized_information(self, translate("diag.startup_saved", language),
+                                  translate("diag.startup_saved_body", language).format(path=result.parent), language)
             return
         filename, _ = QFileDialog.getSaveFileName(
-            self, "VT-Rohdaten speichern", "ShellDeck_VT_Rohdaten.bin",
-            "Binaerdaten (*.bin)",
+            self, translate("diag.raw_save", language), "ShellDeck_VT_Rohdaten.bin",
+            translate("diag.binary", language) + " (*.bin)",
         )
         if not filename:
             # Keep the stopped trace in memory for an explicit later export.
@@ -1034,15 +1043,11 @@ class TerminalGridView(QWidget):
                     self._vt_trace_start_snapshot, encoding='utf-8'
                 )
         except Exception as exc:
-            QMessageBox.warning(self, "VT-Rohdaten", f"Speichern fehlgeschlagen: {exc}")
+            localized_warning(self, translate("diag.raw_save", language), translate("diag.save_error", language).format(error=exc), language)
             return
         self._clear_completed_trace()
-        QMessageBox.information(
-            self, "VT-Rohdaten gespeichert",
-            "Rohbytes und Startmodell wurden gespeichert. Bitte vor dem Weitergeben "
-            "auf vertrauliche Informationen pruefen. Ergaenzend die VT-Diagnose "
-            "(Modell und Ansicht) speichern.",
-        )
+        localized_information(self, translate("diag.raw_saved", language),
+                              translate("diag.raw_saved_body", language), language)
 
     def _clear_completed_trace(self):
         trace = self._vt_raw_trace
@@ -1058,20 +1063,15 @@ class TerminalGridView(QWidget):
         """Explicit one-shot capture; never write terminal contents implicitly."""
         if self._model is None:
             return
-        reply = QMessageBox.warning(
-            self, "VT-Diagnose – vertrauliche Inhalte",
-            "Die Diagnose speichert den sichtbaren Terminalinhalt als Text "
-            "und Bildschirmfoto. Darin koennen Pfade, Prozessnamen, "
-            "Eingaben oder Zugangsdaten stehen. Dateien vor dem Teilen "
-            "bitte pruefen. Jetzt speichern?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+        language = self._diagnostic_language()
+        reply = localized_question(self, translate("diag.snapshot_privacy", language),
+                                   translate("diag.snapshot_consent", language), language,
+                                   default_no=True, warning=True)
+        if not reply:
             return
         filename, _ = QFileDialog.getSaveFileName(
-            self, "VT-Diagnose speichern", "ShellDeck_VT_Diagnose.txt",
-            "Textdateien (*.txt)",
+            self, translate("diag.snapshot_save", language), "ShellDeck_VT_Diagnose.txt",
+            translate("terminal_ui.text_files", language) + " (*.txt)",
         )
         if not filename:
             return
@@ -1083,17 +1083,15 @@ class TerminalGridView(QWidget):
             snapshot = model_snapshot(self._model)
             screenshot = self.grab()
             if screenshot.isNull() or not screenshot.save(str(path.with_suffix(".png")), "PNG"):
-                raise OSError("PNG konnte nicht gespeichert werden")
+                raise OSError(translate("diag.png_error", language))
             path.write_text(snapshot + "\n" + self._cursor_diagnostic_text(),
                             encoding="utf-8")
         except Exception as exc:
-            QMessageBox.warning(self, "VT-Diagnose", f"Speichern fehlgeschlagen: {exc}")
+            localized_warning(self, translate("diag.snapshot_save", language), translate("diag.save_error", language).format(error=exc), language)
             return
-        QMessageBox.information(
-            self, "VT-Diagnose gespeichert",
-            f"Gespeichert: {path.name} und {path.with_suffix('.png').name}\n"
-            "Bitte beide Dateien vor dem Weitergeben auf vertrauliche Inhalte pruefen.",
-        )
+        localized_information(self, translate("diag.snapshot_saved", language),
+                              translate("diag.snapshot_saved_body", language).format(
+                                  text=path.name, image=path.with_suffix('.png').name), language)
 
     def contextMenuEvent(self, event) -> None:
         # Rechtsklick ist im Mausmodus eine Eingabe an die Anwendung.
@@ -1261,7 +1259,6 @@ class TerminalGridView(QWidget):
         dialog = getattr(self, "_search_dialog", None)
         if dialog is None:
             dialog = QDialog(self)
-            dialog.setWindowTitle("PTY-Verlauf durchsuchen (Momentaufnahme)")
             dialog.resize(840, 540)
             layout = QVBoxLayout(dialog)
             view = QPlainTextEdit(dialog)
@@ -1270,6 +1267,7 @@ class TerminalGridView(QWidget):
             self._search_dialog = dialog
             self._search_view = view
             self._search_offset = None
+        dialog.setWindowTitle(translate("status.snapshot_search", self._diagnostic_language()))
         view = self._search_view
         if view.toPlainText() != text:
             view.setPlainText(text)

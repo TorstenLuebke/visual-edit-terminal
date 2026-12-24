@@ -13,7 +13,8 @@ from PySide6.QtWidgets import (
     QListWidget, QSplitter, QTextBrowser, QVBoxLayout, QWidget,
 )
 
-from shelldeck_program_help import filter_help_sections, help_sections_for
+from shelldeck_program_help import filter_help_sections, program_help_content
+from shelldeck_i18n import translate
 
 
 class ProgramHelpDialog(QDialog):
@@ -25,41 +26,44 @@ class ProgramHelpDialog(QDialog):
 
     def __init__(self, guide, parent=None):
         super().__init__(parent)
-        self._sections = help_sections_for(guide)
+        self.ui_language = getattr(getattr(parent, "window", None), "ui_language", "de")
+        self._sections, german_fallback = program_help_content(guide, self.ui_language)
         self._filtered = self._sections
-        self.setWindowTitle(f"{guide.label} – Programmhilfe")
+        self.setWindowTitle(f"{guide.label} – {translate('program_ui.title', self.ui_language)}")
         self.resize(940, 620)
         self.setMinimumSize(620, 420)
 
         layout = QVBoxLayout(self)
-        heading = QLabel(f"<h2>{escape(guide.label)} – Programmhilfe</h2>")
+        heading = QLabel(f"<h2>{escape(guide.label)} – {escape(translate('program_ui.title', self.ui_language))}</h2>")
         heading.setTextFormat(Qt.TextFormat.RichText)
         layout.addWidget(heading)
         subtitle = QLabel(
-            "Standardbelegung: Funktionen koennen je nach installierter Version, "
-            "Konfiguration und Betriebssystem abweichen. "
-            "Die Hilfe sendet keine Eingaben an das laufende Programm."
+            translate("program_ui.subtitle", self.ui_language)
         )
         subtitle.setWordWrap(True)
         layout.addWidget(subtitle)
+        if german_fallback:
+            notice = QLabel("[DE] " + translate("program_ui.german_only", self.ui_language), self)
+            notice.setWordWrap(True)
+            layout.addWidget(notice)
 
         self.search_edit = QLineEdit(self)
-        self.search_edit.setPlaceholderText("Themen, Funktionen oder Tastenkombinationen suchen …")
+        self.search_edit.setPlaceholderText(translate("program_ui.search", self.ui_language))
         self.search_edit.setClearButtonEnabled(True)
-        self.search_edit.setAccessibleName("Programmhilfe durchsuchen")
+        self.search_edit.setAccessibleName(translate("program_ui.search", self.ui_language))
         layout.addWidget(self.search_edit)
 
         splitter = QSplitter(Qt.Orientation.Horizontal, self)
         self.topic_list = QListWidget()
         splitter.addWidget(self.topic_list)
-        self.topic_list.setAccessibleName("Hilfethemen")
+        self.topic_list.setAccessibleName(translate("program_ui.topics", self.ui_language))
         self.topic_list.setMinimumWidth(190)
         self.details = QTextBrowser()
         splitter.addWidget(self.details)
         self.details.setOpenExternalLinks(False)
         self.details.setOpenLinks(False)
         self.details.setReadOnly(True)
-        self.details.setAccessibleName("Hilfeinhalt")
+        self.details.setAccessibleName(translate("program_ui.content", self.ui_language))
         splitter.setStretchFactor(0, 1)
         splitter.setStretchFactor(1, 3)
         splitter.setSizes([230, 680])
@@ -68,6 +72,7 @@ class ProgramHelpDialog(QDialog):
         self.counter = QLabel("")
         layout.addWidget(self.counter)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(translate("dialog.close", self.ui_language))
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
         layout.addWidget(buttons)
@@ -86,9 +91,9 @@ class ProgramHelpDialog(QDialog):
         self.topic_list.addItems([section.title for section in self._filtered])
         self.topic_list.blockSignals(False)
         total = sum(len(section.entries) for section in self._filtered)
-        self.counter.setText(f"{len(self._filtered)} Themen · {total} Einträge")
+        self.counter.setText(translate("program_ui.counter", self.ui_language).format(topics=len(self._filtered), entries=total))
         if not self._filtered:
-            self.details.setHtml("<p>Keine Treffer. Bitte einen anderen Suchbegriff versuchen.</p>")
+            self.details.setHtml("<p>" + escape(translate("program_ui.no_results", self.ui_language)) + "</p>")
             return
         titles = [section.title for section in self._filtered]
         index = titles.index(previous_title) if previous_title in titles else 0

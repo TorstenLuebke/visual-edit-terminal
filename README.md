@@ -24,6 +24,32 @@ Der Regressionstest ist in `src/test_shelldeck_startup_session.py` enthalten.
 Das behebt den fehlenden Relaunch-Pfad; ein davon unabhängiger Segmentation-Fault
 im kompilierten Programm muss separat untersucht werden.
 
+## Oberflächensprache (2.16.61 – Übersetzungsvorschau)
+
+**Einstellungen → Sprache (Vorschau)** wechselt die Menüleiste, die festen
+Datei-Menüeinträge, die Menüs Pfade, Profile, Workspaces und Einstellungen
+(einschließlich Untermenüs), die Ansichts- und KI-Menüs einschließlich der
+Tab-Verschiebeziele, die ausführlichen Hauptmenü-Tooltips, das Kontextmenü
+der Terminal-Tabs, die obere Bedienleiste, das VT-Terminal-Kontextmenü,
+die klassischen Terminal- und beide Befehlsverlaufs-Kontextmenüs, die Oberfläche
+des globalen Befehlsverlaufs, das Schnellbefehls-Kontextmenü, die Schnellbefehlsleiste und ihren Bearbeitungsdialog einschließlich Tastenkürzelkonflikten, die ausführlichen klassischen Terminal- und Letzte-Befehle-Kontextmenü-Tooltips, die Ablehnungsgründe für Schnellbefehle und Bash-Cursoranfragen, die Profil- und Workspace-Dialoge samt Meldungen sowie die Hilfe-Menüeinträge sofort, ohne Shell-
+Prozesse, Eingaben oder gespeicherte Namen zu verändern. Die 22 Sprachkennungen
+entsprechen VisualEdit; `br` bezeichnet brasilianisches Portugiesisch. Die
+Einstellung liegt separat als `ShellDeckTerminal/language.json` im bisherigen
+Konfigurationsbasisordner (`APPDATA`, sonst Benutzerordner). Alte Installationen
+starten unverändert auf Deutsch. F1 enthält ein Hilfethema in der gewählten
+Sprache; die Hilfe-Oberfläche und die Kapitel Befehlspalette, virtuelle Umgebungen und gespeicherte Daten sowie Datei-Menü, Pfade-Menü, Workspaces-Menü und Modulare Dateien sowie Übersicht, Grundbedienung, Profile-Menü und Tastenkürzel sowie Ansicht-Menü, Einstellungen-Menü, Backends und Terminal-Engine und Hinweise sowie Kontextmenüs und Ausgabe, Suche und Export sowie Schnellbefehle, Vorbefehl-Leiste, KI-Menü und Ollama – Modelle, Kontext und Systemprompt sowie Ollama – erster Chat, Dateien und Code im Chat und häufige Fehler und Lösungen sowie Interaktiver Client-Modus, Clients – Python, Node.js und Datenbanken und Clients – typische Stolperfallen sowie ShellDeck Shell – Befehle und Diagnose, Kommandozeile und Systemintegration sowie Echtes Terminal (VT), Terminaldiagnose und Aufzeichnungen sind in allen 22 Sprachen verfügbar (32 von 32 ursprünglichen Kapiteln). Die separate Programmhilfe für Less, More, Man, Watch, Vim, Nano, Htop, Top, Btop, Micro, Midnight Commander, Tmux und Screen ist ebenfalls in 22 Sprachen verfügbar (13 von 13 Programmen). Fehlende oder veraltete Programmübersetzungen fallen sichtbar auf den deutschen Originaltext zurück. Die Programmhilfe wird offline geladen und die Übersetzung anhand eines Quell-Digests überprüft. Befehlsbeispiele bleiben unverändert, Tasten werden in nichtdeutschen Fassungen mit internationalen Bezeichnungen wie Space, Ctrl und Arrow keys angezeigt. Benutzerdefinierte Guides bleiben unverändert. Fehlende oder veraltete Kapitel werden mit [DE] gekennzeichnet und zeigen den vollständigen deutschen Originaltext.
+
+VT-Diagnose und Startaufzeichnung nutzen ebenfalls die gewählte Sprache für Datenschutzwarnungen, Bestätigungen und Speicherhinweise. Die Aufzeichnung bleibt ausdrücklich freigabepflichtig und auf 4 MiB begrenzt.
+
+Die Statusmeldungen zu Engine-, Ansichts- und Tab-Wechseln, Vorbefehlen und Shell-Fehlern sowie der Bash-Neustartdialog und das Über-Fenster sind lokalisiert. Externe Fehlerdetails, Befehle und Pfade bleiben unverändert.
+
+Die Übersetzung ist in dieser Version **noch nicht vollständig**. Weitere Bedienhinweise, weitere Dialoge,
+eingebettetes Terminal-Widget, abschließendes Oberflächenaudit und RTL-
+Layout werden in den folgenden Teilserien bearbeitet. Die Kataloge sind normale
+Python-Module und benötigen keine separaten Ressourcen beim Kompilieren.
+Siehe `docs/i18n_plan.md` für Abnahmekriterien und Erweiterungsregeln.
+
 ## Eingabecursor per Mausklick (2.16.27)
 
 **Strg+Linksklick** unter Linux/Windows bzw. **Cmd+Linksklick** unter macOS
@@ -612,3 +638,39 @@ VT-Zellposition und Qt-Rendering getrennt geprüft werden.
 - PTY-Größenmeldungen werden beim Ziehen zusammengefasst; fehlgeschlagene Meldungen werden nicht als erfolgreich gespeichert.
 - Die Korrektur übernimmt die in VisualEdit 1025–1026 praktisch bestätigte gemeinsame Terminaländerung; die eigenständige Qt-/PTY-Abnahme bleibt separat.
 - Beim Größenwechsel wird ein zurückgeblätterter Verlauf wieder an die aktuelle Ausgabe geführt. Details und Prüfungen: [Größenänderungen 2.16.23](docs/terminal_resize_2.16.23.md).
+
+### Sprachverwaltung 2.16.40
+
+Pfad-, Shell- und Engine-Auswahl sowie Tab-Umbenennung und die Beschriftungen
+der Qt-Farb- und Schriftartdialoge sind in allen 22 Sprachkatalogen vorhanden.
+Die Schriftartauswahl verwendet dafür den Qt-Dialog statt eines nativen
+Systemdialogs. Systemabhängige Fontlisten und Dateidialoge bleiben unverändert.
+Es werden keine globalen Qt-Übersetzer installiert.
+
+### Sprachverwaltung 2.16.41
+
+Backend-Installation, Befehlspalette (Ctrl+Shift+P) und Systemintegration
+verwenden die ausgewählte Oberflächensprache. Die Auswahl von Paketen erfolgt
+über feste IDs, nicht übersetzte Texte. Systembefehle, Registry-Namen,
+Paketmanager-Ausgabe und persönliche Namen bleiben unverändert. Ein laufender
+Installationsdialog behält seine Sprache bis zum Schließen. Weitere UI-Texte,
+das vollständige Handbuch und RTL sind noch nicht abgeschlossen.
+
+### Sprachverwaltung 2.16.42
+
+Ollama-Modellwahl, Systemprompt, Chat- und direkte Client-Meldungen,
+API-Fehler, Markdown-Export und Kopierlinks für Codeblöcke sind lokalisiert.
+Die Dialogoberfläche der Programmhilfe verwendet ebenfalls die ausgewählte
+Sprache; ihre ausführlichen Inhalte sind weiterhin deutsch und entsprechend
+gekennzeichnet. Bereits dargestellte Chat-Ausgaben, Modellnamen, API-Prompts,
+Kontextdaten und Befehle bleiben unverändert. Laufende Anfragen behalten die
+beim Start gewählte Sprache für API-Fehler. Dateikontext-Dialoge, weitere
+Terminaltexte, Programmhilfe-Inhalte, das Handbuch und RTL bleiben offen.
+
+### Sprachvorschau 2.16.43
+
+Dateianhänge, Passwortdialoge, Prozessantworten und die Liste der letzten
+Befehle sind in 22 Sprachen verfügbar. Befehle, Dateiinhalte und Passwortschutz
+bleiben unverändert. Weitere Terminal- und Diagnosetexte sowie die vollständige
+Hilfe sind noch nicht vollständig übersetzt.
+Terminalsuche und Bedienelemente des Programmbegleiters sind ebenfalls lokalisiert.

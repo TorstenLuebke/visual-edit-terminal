@@ -17,3 +17,21 @@ def vt_diagnostics_help_section() -> str:
 - Eine Diagnose allein behebt den Fehler nicht. Zum Nachweis einer Korrektur denselben Fall nach der Aenderung erneut ausfuehren und die Ergebnisse vergleichen.
 - Qt/Wayland: Wiederholte Meldungen von qt.qpa.wayland.textinput werden im normalen Linux/Wayland-Betrieb ausgeblendet. Fuer eine gezielte Diagnose ShellDeck mit SHELLDECK_QT_WAYLAND_TEXTINPUT_LOG=1 starten; SHELLDECK_FOCUS_TRACE_PATH aktiviert ebenfalls die Meldungen. Andere Warnungen und Terminalausgaben bleiben sichtbar.
 """
+
+
+def localized_vt_diagnostics_help_section(language: str = "de") -> str:
+    """Use the same pinned revision as F1, also in the direct help dialog."""
+    from shelldeck_help_center import topics_from_plain_help
+    from shelldeck_help_locale import localized_topics, help_label
+    from shelldeck_i18n import normalize_language
+
+    source = vt_diagnostics_help_section()
+    language = normalize_language(language)
+    if language == "de":
+        return source
+    topics = topics_from_plain_help(source)
+    localized, fallback = localized_topics(topics, language)
+    if len(localized) != 1 or fallback:
+        return "[DE] " + help_label("fallback", language) + "\n\n" + source
+    topic = localized[0]
+    return topic.title + "\n" + topic.body + "\n"

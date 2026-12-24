@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from shelldeck_i18n import translate
 from shelldeck_scrollback import (
     DEFAULT_SCROLLBACK_BLOCKS, MIN_SCROLLBACK_BLOCKS,
     MAX_SCROLLBACK_BLOCKS, normalize_scrollback_blocks,
@@ -33,9 +34,10 @@ class ScrollbackSettingsTests(unittest.TestCase):
         class FakeDialog:
             response = (5000, True)
             @staticmethod
-            def getInt(*_args):
+            def getInt(*_args, **_kwargs):
                 return FakeDialog.response
-        context["QInputDialog"] = FakeDialog
+        context["localized_int_input"] = FakeDialog.getInt
+        context["translate"] = translate
         exec(code, context)
         a, b = [], []
         fake_tab_a = SimpleNamespace(set_scrollback_blocks=lambda value: a.append(value))

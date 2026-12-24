@@ -6,6 +6,8 @@ import subprocess
 import urllib.error
 from typing import Any, Dict, List, Optional, Tuple
 
+from shelldeck_i18n import translate
+
 
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
 
@@ -39,23 +41,19 @@ def build_generate_payload(
     return payload
 
 
-def extract_generate_response(raw: str) -> Tuple[str, Optional[List[int]]]:
+def extract_generate_response(raw: str, ui_language: str = "de") -> Tuple[str, Optional[List[int]]]:
     result = json.loads(str(raw or "{}"))
     if "error" in result:
-        raise RuntimeError(str(result.get("error") or "Unbekannter Ollama-Fehler"))
+        raise RuntimeError(str(result.get("error") or translate("ai_ui.unknown", ui_language)))
     answer = str(result.get("response", "") or "")
     context = result.get("context")
     return answer, context if isinstance(context, list) else None
 
 
-def ollama_api_error_message(exc: BaseException) -> str:
+def ollama_api_error_message(exc: BaseException, ui_language: str = "de") -> str:
     if isinstance(exc, urllib.error.URLError):
-        return (
-            "Ollama ist nicht erreichbar. Prüfe, ob Ollama läuft "
-            "(normalerweise http://127.0.0.1:11434). Details: "
-            f"{exc}"
-        )
-    return f"Ollama-API-Fehler: {exc}"
+        return translate("ai_ui.unreachable", ui_language).format(error=exc)
+    return translate("ai_ui.api_error", ui_language).format(error=exc)
 
 
 def list_ollama_models(timeout: int = 8) -> List[str]:
@@ -82,11 +80,11 @@ def list_ollama_models(timeout: int = 8) -> List[str]:
     return models
 
 
-def markdown_chat_export(*, app_name: str, model: str, system_prompt: str, transcript: str) -> str:
+def markdown_chat_export(*, app_name: str, model: str, system_prompt: str, transcript: str, ui_language: str = "de") -> str:
     lines = [f"# {app_name} Ollama-Chat", ""]
     if model:
-        lines.extend([f"**Modell:** `{model}`", ""])
+        lines.extend([f"**{translate('ai_ui.model', ui_language)}:** `{model}`", ""])
     if system_prompt:
-        lines.extend(["## Systemprompt", "", system_prompt.strip(), ""])
-    lines.extend(["## Verlauf", "", str(transcript or "").strip(), ""])
+        lines.extend(["## " + translate("ai_ui.system", ui_language), "", system_prompt.strip(), ""])
+    lines.extend(["## " + translate("ai_ui.history", ui_language), "", str(transcript or "").strip(), ""])
     return "\n".join(lines).replace("\r\n", "\n").replace("\r", "\n")

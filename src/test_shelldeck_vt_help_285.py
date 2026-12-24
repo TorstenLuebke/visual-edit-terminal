@@ -12,6 +12,7 @@ from unittest.mock import Mock
 import pytest
 
 from shelldeck_vt_diagnostics_help_283 import vt_diagnostics_help_section
+from shelldeck_i18n import translate
 
 SOURCE = Path(__file__).with_name("main.py")
 
@@ -35,7 +36,7 @@ def _load_method(name):
     code = compile(ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[])),
                    str(SOURCE), "exec")
     namespace = {"APP_NAME": "ShellDeck Terminal", "APP_VERSION": "test",
-                 "vt_diagnostics_help_section": vt_diagnostics_help_section}
+                 "vt_diagnostics_help_section": vt_diagnostics_help_section, "translate": translate}
     exec(code, namespace)
     return namespace[name]
 
@@ -70,7 +71,7 @@ def test_dedicated_help_action_calls_own_read_only_dialog():
 
 
 def test_existing_f1_action_opens_offline_help_center(monkeypatch):
-    fake = SimpleNamespace(help_text=Mock(return_value="old help"), _help_window=None)
+    fake = SimpleNamespace(help_text=Mock(return_value="old help"), _help_window=None, ui_language="en")
     shown = SimpleNamespace(show=Mock(), raise_=Mock(), activateWindow=Mock())
     created = []
     class FakeHelpDialog:
@@ -78,6 +79,7 @@ def test_existing_f1_action_opens_offline_help_center(monkeypatch):
             assert source == "old help"
             assert parent is fake
             created.append(self)
+            self.set_ui_language = Mock()
         def isMinimized(self):
             return False
         def show(self):
@@ -93,6 +95,7 @@ def test_existing_f1_action_opens_offline_help_center(monkeypatch):
     function(fake)
     function(fake)
     assert len(created) == 1
+    created[0].set_ui_language.assert_called_once_with("en")
     assert shown.show.call_count == 2
     assert shown.raise_.call_count == 2
     assert shown.activateWindow.call_count == 2

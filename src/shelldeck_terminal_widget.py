@@ -35,6 +35,7 @@ import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
+from shelldeck_i18n import translate
 from shelldeck_resize_audit_288 import ResizeAudit
 from shelldeck_pty_input_queue_289 import PtyInputQueue
 from shelldeck_ollama import build_generate_payload, extract_generate_response, ollama_api_error_message, normalize_system_prompt
@@ -493,10 +494,10 @@ class DefaultTerminalHost:
     def terminal_engine_label(self, engine=None):
         value = str(engine or getattr(self, "terminal_engine", "auto") or "auto").lower().strip()
         if value == "auto":
-            return "Automatisch – empfohlen"
+            return translate("toolbar.engine_auto", getattr(self, "ui_language", "de"))
         if value == "pty":
             return "ConPTY" if sys.platform == "win32" else "POSIX-PTY"
-        return "QProcess – kompatibel"
+        return translate("toolbar.engine_qprocess", getattr(self, "ui_language", "de"))
 
     def terminal_engine_label_for_process(self, process=None):
         engine = str(getattr(process, "_shelldeck_engine", "") or "").lower().strip()
@@ -658,6 +659,7 @@ class OllamaApiWorker(QThread):
         self.prompt = str(prompt or "")
         self.context = context if isinstance(context, list) else []
         self.system_prompt = normalize_system_prompt(system_prompt)
+        self.ui_language = getattr(getattr(parent, "window", None), "ui_language", "de")
 
     def run(self):
         payload = build_generate_payload(
@@ -679,12 +681,12 @@ class OllamaApiWorker(QThread):
                 raw = response.read().decode("utf-8", errors="replace")
             if self.isInterruptionRequested():
                 return
-            answer, context = extract_generate_response(raw)
+            answer, context = extract_generate_response(raw, self.ui_language)
             if not self.isInterruptionRequested():
                 self.response_ready.emit(answer, context)
 
         except Exception as exc:
-            self.error_ready.emit(ollama_api_error_message(exc))
+            self.error_ready.emit(ollama_api_error_message(exc, self.ui_language))
 
 
 class PtyReaderThread(QThread):
@@ -1735,13 +1737,13 @@ class ShellDeckTerminalWidget(QWidget):
         assist_layout.setContentsMargins(4, 2, 4, 2)
         assist_layout.setSpacing(6)
         self._assist_name = QLabel("")
-        self._assist_exit = QPushButton("Beenden")
-        self._assist_exit.setToolTip("Versucht, nur das erkannte Vordergrundprogramm sicher zu beenden.")
+        self._assist_exit = QPushButton(translate("terminal_extra.exit", getattr(getattr(self, "window", None), "ui_language", "de")))
+        self._assist_exit.setToolTip(translate("terminal_extra.exit_tip", getattr(getattr(self, "window", None), "ui_language", "de")))
         self._assist_exit.clicked.connect(self._exit_detected_program)
-        self._assist_help = QPushButton("Hilfe")
-        self._assist_help.setToolTip("Durchsuchbare Hilfe mit Themen und Beispielen fuer das erkannte Programm anzeigen.")
+        self._assist_help = QPushButton(translate("terminal_extra.help", getattr(getattr(self, "window", None), "ui_language", "de")))
+        self._assist_help.setToolTip(translate("terminal_extra.help_tip", getattr(getattr(self, "window", None), "ui_language", "de")))
         self._assist_help.clicked.connect(self._show_detected_program_help)
-        self._assist_more = QPushButton("Weitere Aktionen")
+        self._assist_more = QPushButton(translate("terminal_extra.more", getattr(getattr(self, "window", None), "ui_language", "de")))
         self._assist_more.clicked.connect(self._show_detected_program_actions)
         assist_layout.addWidget(self._assist_name)
         assist_layout.addStretch(1)
@@ -1776,18 +1778,18 @@ class ShellDeckTerminalWidget(QWidget):
         self.command_task_header.setCheckable(True)
         self.command_task_header.setChecked(self.command_task_panel_expanded)
         self.command_task_header.setToolTip(
-            "Blendet die Tabelle der zuletzt ausgeführten Befehle ein oder aus. "
-            "Die Tabelle kann auch über Ansicht → Letzte Befehle anzeigen komplett verborgen werden."
+            translate("terminal_ui.recent_tip", getattr(getattr(self, "window", None), "ui_language", "de"))
         )
         self.command_task_header.clicked.connect(self.set_command_task_panel_expanded)
         layout.addWidget(self.command_task_header)
 
         self.command_task_list = QTableWidget(0, 5)
         self.command_task_list.setToolTip(
-            "Letzte Befehle als Tabelle. Doppelklick auf eine Zeile führt den Befehl erneut aus. "
-            "Rechtsklick öffnet Kopieren-, Löschen-, Eingabe- und sichere Rückgängig-Aktionen."
+            translate("terminal_ui.table_tip", getattr(getattr(self, "window", None), "ui_language", "de"))
         )
-        self.command_task_list.setHorizontalHeaderLabels(["Status", "Befehl", "Zeit", "Dauer", "Ordner"])
+        self.command_task_list.setHorizontalHeaderLabels([
+            translate("hist.status", getattr(getattr(self, "window", None), "ui_language", "de")), translate("hist.command", getattr(getattr(self, "window", None), "ui_language", "de")), translate("hist.time", getattr(getattr(self, "window", None), "ui_language", "de")), translate("hist.duration", getattr(getattr(self, "window", None), "ui_language", "de")), translate("hist.folder", getattr(getattr(self, "window", None), "ui_language", "de"))
+        ])
         self.update_command_task_table_height()
         self.command_task_list.setAlternatingRowColors(True)
         self.command_task_list.setShowGrid(False)
@@ -1867,7 +1869,7 @@ class ShellDeckTerminalWidget(QWidget):
         self._inline_input_cursor = None
 
         self.input_prompt_label = QLineEdit()
-        self.input_prompt_label.setToolTip("Aktueller Eingabe-Prompt mit Shell, Benutzer, Rechner und erkanntem Arbeitsordner.")
+        self.input_prompt_label.setToolTip(translate("terminal_ui.prompt_tip", getattr(getattr(self, "window", None), "ui_language", "de")))
         self.input_prompt_label.setReadOnly(True)
         self.input_prompt_label.setFont(self.window.terminal_font)
         self.input_prompt_label.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
@@ -1876,8 +1878,7 @@ class ShellDeckTerminalWidget(QWidget):
 
         self.input_line = QPlainTextEdit()
         self.input_line.setToolTip(
-            "Befehl eingeben und mit Enter oder dem Button ausführen. "
-            "Ctrl+Enter fügt eine neue Zeile ein."
+            translate("terminal_ui.input_tip", getattr(getattr(self, "window", None), "ui_language", "de"))
         )
         self.input_line.setMaximumHeight(110)
         self.input_line.setFont(self.window.terminal_font)
@@ -1887,8 +1888,8 @@ class ShellDeckTerminalWidget(QWidget):
         layout.addWidget(self.input_line)
         self.update_input_prompt_label()
 
-        self.execute_button = QPushButton("Befehl ausführen")
-        self.execute_button.setToolTip("Führt die aktuelle Eingabe im aktiven Terminal-Tab aus.")
+        self.execute_button = QPushButton(translate("client_ui.execute", getattr(getattr(self, "window", None), "ui_language", "de")))
+        self.execute_button.setToolTip(translate("terminal_ui.execute_tip", getattr(getattr(self, "window", None), "ui_language", "de")))
         self.execute_button.clicked.connect(self.execute_command)
         layout.addWidget(self.execute_button)
 
@@ -2505,19 +2506,19 @@ class ShellDeckTerminalWidget(QWidget):
         if prompt is not None:
             full_path = str(getattr(self, "current_working_directory", "") or "")
             if getattr(self, "password_prompt_active", False):
-                prompt_text = "Passwort erwartet"
-                tooltip = "Die nächste Eingabe wird als Passwort roh an den laufenden Prozess gesendet."
+                prompt_text = translate("terminal_ui.pass_expected", getattr(getattr(self, "window", None), "ui_language", "de"))
+                tooltip = translate("terminal_ui.pass_raw", getattr(getattr(self, "window", None), "ui_language", "de"))
             elif getattr(self, "interaction_prompt_active", False):
                 question = str(getattr(self, "_interaction_prompt_text", "") or "").strip()
                 if question:
-                    prompt_text = f"Antwort/Eingabe erwartet: {question}"
+                    prompt_text = translate("terminal_ui.answer_expected", getattr(getattr(self, "window", None), "ui_language", "de")).format(question=question)
                     tooltip = question
                 else:
-                    prompt_text = "Antwort/Eingabe an laufenden Prozess"
-                    tooltip = "Die nächste Eingabe wird roh an den laufenden Prozess gesendet."
+                    prompt_text = translate("terminal_ui.answer_process", getattr(getattr(self, "window", None), "ui_language", "de"))
+                    tooltip = translate("terminal_ui.raw_next", getattr(getattr(self, "window", None), "ui_language", "de"))
             elif self.command_appears_to_be_running():
-                prompt_text = "Laufender Prozess aktiv – Eingabe wird an den Prozess gesendet"
-                tooltip = "Solange kein normaler Shell-Prompt zurück ist, kann die nächste Eingabe als Antwort/Interaktion gesendet werden."
+                prompt_text = translate("terminal_ui.process_active", getattr(getattr(self, "window", None), "ui_language", "de"))
+                tooltip = translate("terminal_ui.process_tip", getattr(getattr(self, "window", None), "ui_language", "de"))
             else:
                 prompt_text = self.input_prompt_text()
                 tooltip = full_path
@@ -3130,7 +3131,7 @@ class ShellDeckTerminalWidget(QWidget):
     def send_control_character(self, byte_value):
         process = getattr(self, "process", None)
         if process is None or process.state() != QProcess.ProcessState.Running:
-            self.window.show_status("Kein laufender Terminalprozess vorhanden")
+            self.window.show_status(translate("status.no_process", getattr(getattr(self, "window", None), "ui_language", "de")))
             return False
         if self.process_uses_pty_engine():
             result = process.write(byte_value)
@@ -3149,10 +3150,10 @@ class ShellDeckTerminalWidget(QWidget):
                 except (OSError, ProcessLookupError):
                     pass
             if interrupted:
-                self.window.show_status("SIGINT an laufenden QProcess-Kindprozess gesendet")
+                self.window.show_status(translate("status.sigint_sent", getattr(getattr(self, "window", None), "ui_language", "de")))
                 return True
         self.window.show_status(
-            "Tastensignal in QProcess nicht verfügbar; für echte Terminalsignale PTY/ConPTY verwenden"
+            translate("status.qprocess_signal", getattr(getattr(self, "window", None), "ui_language", "de"))
         )
         return False
 
@@ -3168,7 +3169,7 @@ class ShellDeckTerminalWidget(QWidget):
             self.process.write(b"\n")
             self.process.waitForBytesWritten(1000)
             try:
-                self.window.show_status("Return/Enter an laufenden Prozess gesendet")
+                self.window.show_status(translate("status.enter_sent", getattr(getattr(self, "window", None), "ui_language", "de")))
             except Exception:
                 pass
 
@@ -3192,19 +3193,12 @@ class ShellDeckTerminalWidget(QWidget):
         """
         if not callable(getattr(self.window, "close", None)):
             return False  # Standalone host is not a ShellDeck application.
-        answer = QMessageBox.warning(
-            self, "ShellDeck mit Startaufzeichnung neu starten?",
-            "ShellDeck wird vollständig neu gestartet. Laufende Programme, "
-            "nicht gespeicherte Shell-Zustände und Terminal-Sitzungen werden beendet.\n\n"
-            "Im ersten neuen echten Terminal werden die PTY-Ausgaben ab dem "
-            "Start aufgezeichnet (maximal 4 MiB). Die Aufzeichnung kann mit "
-            "'■ Stopp' neben '● REC' beendet und gespeichert werden. "
-            "Die Daten können vertrauliche Inhalte enthalten.\n\n"
-            "Jetzt neu starten?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
+        from shelldeck_i18n_dialogs import localized_question, localized_warning
+        language = getattr(self.window, "ui_language", "de")
+        answer = localized_question(self, translate("diag.restart_title", language),
+                                    translate("diag.restart_consent", language), language,
+                                    default_no=True, warning=True)
+        if not answer:
             return False
         from shelldeck_vt_startup_capture_274 import (
             create_private_trace_directory, launch_diagnostic_restart,
@@ -3217,14 +3211,14 @@ class ShellDeckTerminalWidget(QWidget):
                 if tab is self
             )
         except (AttributeError, StopIteration, TypeError):
-            QMessageBox.warning(self, "Startdiagnose",
-                                "Aktueller Tab konnte nicht zugeordnet werden.")
+            localized_warning(self, translate("diag.startup_title", language),
+                              translate("diag.tab_missing", language), language)
             return False
         try:
             directory = create_private_trace_directory()
             launch_diagnostic_restart(directory, target_index=target_index)
         except (OSError, ValueError) as exc:
-            QMessageBox.warning(self, "Startdiagnose", f"Neustart fehlgeschlagen: {exc}")
+            localized_warning(self, translate("diag.startup_title", language), translate("diag.restart_error", language).format(error=exc), language)
             return False
         # Defer closing until the context-menu Qt event has unwound. The new
         # process does not initialize Qt until this one has exited.
@@ -3234,25 +3228,26 @@ class ShellDeckTerminalWidget(QWidget):
     def populate_vt_context_menu(self, menu):
         """Append shared history/search/export and tab actions to VT menu."""
         grid = self.terminal_grid
-        menu.addAction("Alles kopieren", grid.copy_all_output)
-        menu.addAction("Kopieren ohne Steuerzeichen",
+        language = getattr(self.window, "ui_language", "de")
+        menu.addAction(translate("vt.copy_all", language), grid.copy_all_output)
+        menu.addAction(translate("vt.copy_clean", language),
                        lambda: self.copy_vt_text(clean=True, selected=True)).setEnabled(grid.has_selection())
-        menu.addAction("Alles kopieren ohne Steuerzeichen",
+        menu.addAction(translate("vt.copy_all_clean", language),
                        lambda: self.copy_vt_text(clean=True))
-        menu.addAction("Ausgabe speichern...", lambda: self.window.save_current_output("txt"))
-        menu.addAction("Ausgabe als Markdown speichern",
+        menu.addAction(translate("vt.save_output", language), lambda: self.window.save_current_output("txt"))
+        menu.addAction(translate("vt.save_markdown", language),
                        lambda: self.window.save_current_output("md"))
         menu.addSeparator()
-        menu.addAction("Suchen (Strg+F)", self.show_output_search_dialog)
-        menu.addAction("Nächster Treffer (F3)", lambda: self.find_output_text(backward=False))
-        menu.addAction("Vorheriger Treffer (Umschalt+F3)", lambda: self.find_output_text(backward=True))
+        menu.addAction(translate("vt.find", language), self.show_output_search_dialog)
+        menu.addAction(translate("vt.find_next", language), lambda: self.find_output_text(backward=False))
+        menu.addAction(translate("vt.find_previous", language), lambda: self.find_output_text(backward=True))
         menu.addSeparator()
-        menu.addAction("Neuer Tab", self.window.new_tab)
-        menu.addAction("Tab duplizieren", self.window.duplicate_current_tab)
-        menu.addAction("Tab umbenennen", self.window.rename_current_tab)
-        menu.addAction("Tab-Ordner aktualisieren", self.window.update_current_tab_directory)
-        menu.addAction("Befehlspalette", self.window.show_command_palette)
-        menu.addAction("Aktuellen Tab schließen", self.window.close_current_tab)
+        menu.addAction(translate("file.new", language), self.window.new_tab)
+        menu.addAction(translate("file.duplicate", language), self.window.duplicate_current_tab)
+        menu.addAction(translate("file.rename", language), self.window.rename_current_tab)
+        menu.addAction(translate("context.tab_folder", language), self.window.update_current_tab_directory)
+        menu.addAction(translate("vt.palette", language), self.window.show_command_palette)
+        menu.addAction(translate("file.close", language), self.window.close_current_tab)
 
     def copy_vt_text(self, clean=False, selected=False):
         grid = getattr(self, "terminal_grid", None)
@@ -3270,97 +3265,98 @@ class ShellDeckTerminalWidget(QWidget):
             return
 
         menu = QMenu(self)
+        language = getattr(self.window, "ui_language", "de")
 
         menu.setToolTipsVisible(True)
         if sender is self.output_area:
-            copy_action = QAction("Kopieren", self)
-            copy_action.setToolTip("Markierten Text aus der Ausgabe kopieren")
+            copy_action = QAction(translate("classic.copy", language), menu)
+            copy_action.setToolTip(translate("terminal.tip_copy_output", language))
             copy_action.setEnabled(bool(self.output_area.textCursor().hasSelection()))
             copy_action.triggered.connect(self.output_area.copy)
             menu.addAction(copy_action)
 
             if self.inline_mode_active():
-                paste_action = QAction("Einfügen", self)
-                paste_action.setToolTip("Zwischenablage in die Eingabe hinter dem Prompt einfügen")
+                paste_action = QAction(translate("classic.paste", language), menu)
+                paste_action.setToolTip(translate("terminal.tip_paste_inline", language))
                 paste_action.setEnabled(bool(QApplication.clipboard().text()))
                 paste_action.triggered.connect(self.paste_into_inline_input)
                 menu.addAction(paste_action)
 
-                cut_action = QAction("Ausschneiden", self)
-                cut_action.setToolTip("Markierten Text aus der Eingabe ausschneiden (Ausgabe-Historie bleibt geschützt)")
+                cut_action = QAction(translate("classic.cut", language), menu)
+                cut_action.setToolTip(translate("classic.tip_cut_protected", language))
                 cut_action.setEnabled(self.inline_selection_in_input_region())
                 cut_action.triggered.connect(self.cut_inline_selection)
                 menu.addAction(cut_action)
 
-            copy_all_action = QAction("Alles kopieren", self)
-            copy_all_action.setToolTip("Gesamte Ausgabe kopieren")
+            copy_all_action = QAction(translate("vt.copy_all", language), menu)
+            copy_all_action.setToolTip(translate("terminal.tip_copy_all", language))
             copy_all_action.triggered.connect(self.copy_all_output)
             menu.addAction(copy_all_action)
 
-            copy_plain_action = QAction("Kopieren ohne Steuerzeichen", self)
-            copy_plain_action.setToolTip("Markierten Text ohne Steuerzeichen kopieren")
+            copy_plain_action = QAction(translate("vt.copy_clean", language), menu)
+            copy_plain_action.setToolTip(translate("terminal.tip_copy_clean", language))
             copy_plain_action.setEnabled(bool(self.output_area.textCursor().hasSelection()))
             copy_plain_action.triggered.connect(self.copy_output_plain_text)
             menu.addAction(copy_plain_action)
 
-            copy_all_plain_action = QAction("Alles kopieren ohne Steuerzeichen", self)
-            copy_all_plain_action.setToolTip("Gesamte Ausgabe ohne Steuerzeichen kopieren")
+            copy_all_plain_action = QAction(translate("vt.copy_all_clean", language), menu)
+            copy_all_plain_action.setToolTip(translate("terminal.tip_copy_all_clean", language))
             copy_all_plain_action.triggered.connect(self.copy_all_output_plain_text)
             menu.addAction(copy_all_plain_action)
 
-            clear_action = QAction("Ausgabe leeren", self)
-            clear_action.setToolTip("Ausgabe des Terminals leeren")
+            clear_action = QAction(translate("classic.clear", language), menu)
+            clear_action.setToolTip(translate("terminal.tip_clear", language))
             clear_action.triggered.connect(self.clear_terminal_output)
             menu.addAction(clear_action)
 
-            save_output_action = QAction("Ausgabe speichern...", self)
-            save_output_action.setToolTip("Aktuelle Ausgabe in eine Datei speichern")
+            save_output_action = QAction(translate("vt.save_output", language), menu)
+            save_output_action.setToolTip(translate("terminal.tip_save_file", language))
             save_output_action.triggered.connect(self.window.save_current_output)
             menu.addAction(save_output_action)
 
-            save_markdown_action = QAction("Ausgabe als Markdown speichern", self)
-            save_markdown_action.setToolTip("Ausgabe im Markdown-Format speichern")
+            save_markdown_action = QAction(translate("vt.save_markdown", language), menu)
+            save_markdown_action.setToolTip(translate("terminal.tip_save_markdown", language))
             save_markdown_action.triggered.connect(lambda: self.window.save_current_output("md"))
             menu.addAction(save_markdown_action)
 
-            save_text_action = QAction("Ausgabe als Text speichern", self)
-            save_text_action.setToolTip("Ausgabe im Klartext-Format speichern")
+            save_text_action = QAction(translate("classic.save_text", language), menu)
+            save_text_action.setToolTip(translate("terminal.tip_save_text", language))
             save_text_action.triggered.connect(lambda: self.window.save_current_output("txt"))
             menu.addAction(save_text_action)
 
             if self.client_mode_kind == "ollama_api":
-                save_ollama_md_action = QAction("Ollama-Chat als Markdown speichern", self)
-                save_ollama_md_action.setToolTip("Aktuellen Ollama-Chat im Markdown-Format speichern")
+                save_ollama_md_action = QAction(translate("ai.markdown", language), menu)
+                save_ollama_md_action.setToolTip(translate("terminal.tip_save_ollama", language))
                 save_ollama_md_action.triggered.connect(self.window.save_current_ollama_chat_markdown)
                 menu.addAction(save_ollama_md_action)
 
-                stop_ollama_action = QAction("Ollama-Antwort stoppen", self)
-                stop_ollama_action.setToolTip("Laufende Ollama-Antwort abbrechen")
+                stop_ollama_action = QAction(translate("ai.stop", language), menu)
+                stop_ollama_action.setToolTip(translate("terminal.tip_stop_ollama", language))
                 stop_ollama_action.setEnabled(self.ollama_worker is not None and self.ollama_worker.isRunning())
                 stop_ollama_action.triggered.connect(self.window.stop_current_ollama_response)
                 menu.addAction(stop_ollama_action)
 
-                copy_last_code_action = QAction("Letzten Codeblock kopieren", self)
-                copy_last_code_action.setToolTip("Letzten Codeblock aus der Ausgabe kopieren")
+                copy_last_code_action = QAction(translate("classic.copy_code", language), menu)
+                copy_last_code_action.setToolTip(translate("terminal.tip_copy_code", language))
                 copy_last_code_action.setEnabled(bool(self.last_ollama_code_blocks))
                 copy_last_code_action.triggered.connect(self.copy_last_ollama_code_block)
                 menu.addAction(copy_last_code_action)
 
-            search_action = QAction("Suchen", self)
-            search_action.setToolTip("In der Ausgabe suchen")
+            search_action = QAction(translate("classic.search", language), menu)
+            search_action.setToolTip(translate("terminal.tip_search", language))
             search_action.setShortcut("Ctrl+F")
             search_action.triggered.connect(self.show_output_search_dialog)
             menu.addAction(search_action)
 
-            find_next_action = QAction("Nächster Treffer", self)
-            find_next_action.setToolTip("Nächsten Suchtreffer in der Ausgabe finden")
+            find_next_action = QAction(translate("classic.next", language), menu)
+            find_next_action.setToolTip(translate("terminal.tip_next", language))
             find_next_action.setShortcut("F3")
             find_next_action.setEnabled(bool(self.output_search_text))
             find_next_action.triggered.connect(lambda: self.find_output_text(backward=False))
             menu.addAction(find_next_action)
 
-            find_previous_action = QAction("Vorheriger Treffer", self)
-            find_previous_action.setToolTip("Vorherigen Suchtreffer in der Ausgabe finden")
+            find_previous_action = QAction(translate("classic.previous", language), menu)
+            find_previous_action.setToolTip(translate("terminal.tip_previous", language))
             find_previous_action.setShortcut("Shift+F3")
             find_previous_action.setEnabled(bool(self.output_search_text))
             find_previous_action.triggered.connect(lambda: self.find_output_text(backward=True))
@@ -3369,108 +3365,112 @@ class ShellDeckTerminalWidget(QWidget):
             menu.addSeparator()
 
         elif sender is self.input_line:
-            copy_action = QAction("Kopieren", self)
-            copy_action.setToolTip("Markierten Text aus der Eingabe kopieren")
+            copy_action = QAction(translate("classic.copy", language), menu)
+            copy_action.setToolTip(translate("terminal.tip_copy_input", language))
             copy_action.setEnabled(bool(self.input_line.textCursor().hasSelection()))
             copy_action.triggered.connect(self.input_line.copy)
             menu.addAction(copy_action)
 
-            paste_action = QAction("Einfügen", self)
-            paste_action.setToolTip("Inhalt aus der Zwischenablage einfügen")
+            paste_action = QAction(translate("classic.paste", language), menu)
+            paste_action.setToolTip(translate("terminal.tip_paste_input", language))
             paste_action.triggered.connect(self.input_line.paste)
             menu.addAction(paste_action)
 
-            paste_execute_action = QAction("Einfügen + Ausführen", self)
-            paste_execute_action.setToolTip("Inhalt aus der Zwischenablage einfügen und ausführen")
+            paste_execute_action = QAction(translate("classic.paste_execute", language), menu)
+            paste_execute_action.setToolTip(translate("classic.tip_paste_execute", language))
             paste_execute_action.triggered.connect(self.paste_and_execute_command)
             menu.addAction(paste_execute_action)
 
-            cut_action = QAction("Ausschneiden", self)
-            cut_action.setToolTip("Markierten Text aus der Eingabe ausschneiden")
+            cut_action = QAction(translate("classic.cut", language), menu)
+            cut_action.setToolTip(translate("terminal.tip_cut_input", language))
             cut_action.setEnabled(bool(self.input_line.textCursor().hasSelection()))
             cut_action.triggered.connect(self.input_line.cut)
             menu.addAction(cut_action)
 
-            select_all_action = QAction("Alles auswählen", self)
-            select_all_action.setToolTip("Gesamte Eingabe auswählen")
+            select_all_action = QAction(translate("classic.select_all", language), menu)
+            select_all_action.setToolTip(translate("terminal.tip_select_input", language))
             select_all_action.triggered.connect(self.input_line.selectAll)
             menu.addAction(select_all_action)
 
-            attach_file_action = QAction("Datei anhängen", self)
+            attach_file_action = QAction(translate("file.attach", language), menu)
             attach_file_action.triggered.connect(self.window.attach_file_to_current_prompt)
             menu.addAction(attach_file_action)
 
             menu.addSeparator()
 
-        new_tab_action = QAction("Neuer Tab", self)
+        new_tab_action = QAction(translate("file.new", language), menu)
         new_tab_action.triggered.connect(self.window.new_tab)
         menu.addAction(new_tab_action)
 
-        duplicate_tab_action = QAction("Tab duplizieren", self)
+        duplicate_tab_action = QAction(translate("file.duplicate", language), menu)
         duplicate_tab_action.triggered.connect(self.window.duplicate_current_tab)
         menu.addAction(duplicate_tab_action)
 
-        rename_tab_action = QAction("Tab umbenennen", self)
+        rename_tab_action = QAction(translate("file.rename", language), menu)
         rename_tab_action.triggered.connect(self.window.rename_current_tab)
         menu.addAction(rename_tab_action)
 
-        command_palette_action = QAction("Befehlspalette", self)
+        command_palette_action = QAction(translate("vt.palette", language), menu)
         command_palette_action.setShortcut("Ctrl+Shift+P")
         command_palette_action.triggered.connect(self.window.show_command_palette)
         menu.addAction(command_palette_action)
 
-        update_directory_action = QAction("Tab-Ordner aktualisieren", self)
+        update_directory_action = QAction(translate("context.tab_folder", language), menu)
         update_directory_action.triggered.connect(self.window.update_current_tab_directory)
         menu.addAction(update_directory_action)
 
         if self.client_mode_active:
-            stop_client_action = QAction("Client-Modus beenden", self)
+            stop_client_action = QAction(translate("classic.stop_client", language), menu)
             stop_client_action.triggered.connect(self.exit_client_mode)
             menu.addAction(stop_client_action)
 
         # Only offer a recovery action when the QProcess batch shell has died.
         if getattr(self, "_batch_shell_lost_state", False):
-            recovery_action = QAction("Beendete Bash neu starten…", self)
-            recovery_action.setToolTip("Startet eine neue Bash; lokale Variablen und Funktionen gehen verloren.")
+            recovery_action = QAction(translate("classic.recover", language), menu)
+            recovery_action.setToolTip(translate("classic.tip_recover", language))
             recovery_action.triggered.connect(self.restart_lost_batch_shell)
             menu.addAction(recovery_action)
 
-        close_tab_action = QAction("Aktuellen Tab schließen", self)
+        close_tab_action = QAction(translate("file.close", language), menu)
         close_tab_action.triggered.connect(self.window.close_current_tab)
         menu.addAction(close_tab_action)
 
-        signal_menu = menu.addMenu("Signal senden")
+        signal_menu = menu.addMenu(translate("classic.signal", language))
         enter_action = signal_menu.addAction("Return/Enter")
-        enter_action.setToolTip("Eine leere Return-/Enter-Eingabe an den laufenden Prozess senden")
+        enter_action.setToolTip(translate("terminal.tip_send_enter", language))
         enter_action.triggered.connect(self.send_return_key)
         signal_menu.addSeparator()
-        sigint_action = signal_menu.addAction("Strg+C (SIGINT)")
+        sigint_action = signal_menu.addAction(translate("status.control_key", language) + "+C (SIGINT)")
         sigint_action.triggered.connect(lambda: self.send_control_character(b"\x03"))
-        sigtstp_action = signal_menu.addAction("Strg+Z (SIGTSTP/Pause)")
+        sigtstp_action = signal_menu.addAction(translate("status.signal_pause", language))
         sigtstp_action.triggered.connect(lambda: self.send_control_character(b"\x1a"))
-        eof_action = signal_menu.addAction("Strg+D (EOF)")
+        eof_action = signal_menu.addAction(translate("status.control_key", language) + "+D (EOF)")
         eof_action.triggered.connect(lambda: self.send_control_character(b"\x04"))
-        sigquit_action = signal_menu.addAction("Strg+\\ (SIGQUIT)")
+        sigquit_action = signal_menu.addAction(translate("status.control_key", language) + "+\\ (SIGQUIT)")
         sigquit_action.triggered.connect(lambda: self.send_control_character(b"\x1c"))
 
         menu.addSeparator()
-        pure_terminal_action = QAction("Reines Terminal (Eingabe in der Ausgabe)", self)
+        pure_terminal_action = QAction(translate("classic.pure", language), menu)
         pure_terminal_action.setCheckable(True)
         pure_terminal_action.setChecked(self.inline_mode_active())
         pure_terminal_action.setToolTip(
-            "Eingabezeile ausblenden und Befehle direkt im Ausgabebereich eingeben. "
-            "Jederzeit wieder zurückschaltbar (Ctrl+Shift+E)."
+            translate("terminal.tip_pure", language)
         )
         pure_terminal_action.triggered.connect(self.toggle_pure_terminal_mode)
         menu.addAction(pure_terminal_action)
 
-        menu.exec(sender.mapToGlobal(pos))
+        try:
+            menu.exec(sender.mapToGlobal(pos))
+        finally:
+            menu.deleteLater()
 
     def show_output_search_dialog(self):
-        text, ok = QInputDialog.getText(
+        from shelldeck_i18n_dialogs import localized_text_input
+        text, ok = localized_text_input(
             self,
-            "Ausgabe durchsuchen",
-            "Suchtext:",
+            translate("terminal_extra.search", getattr(getattr(self, "window", None), "ui_language", "de")),
+            translate("terminal_extra.search_text", getattr(getattr(self, "window", None), "ui_language", "de")),
+            getattr(getattr(self, "window", None), "ui_language", "de"),
             text=self.output_search_text,
         )
         if ok and text:
@@ -3487,7 +3487,7 @@ class ShellDeckTerminalWidget(QWidget):
         if getattr(self, "real_terminal_active", False) and grid is not None:
             result = grid.find_transcript_text(query, backward=backward, restart=restart)
             self.window.statusBar().showMessage(
-                f"Treffer: {query}" if result else f"Nicht gefunden: {query}"
+                translate("terminal_extra.match", getattr(getattr(self, "window", None), "ui_language", "de")).format(query=query) if result else translate("terminal_extra.no_match", getattr(getattr(self, "window", None), "ui_language", "de")).format(query=query)
             )
             return
 
@@ -3500,7 +3500,7 @@ class ShellDeckTerminalWidget(QWidget):
             self.output_area.setTextCursor(cursor)
 
         if self.output_area.find(query, flags):
-            self.window.statusBar().showMessage(f"Treffer: {query}")
+            self.window.statusBar().showMessage(translate("terminal_extra.match", getattr(getattr(self, "window", None), "ui_language", "de")).format(query=query))
             return
 
         cursor = self.output_area.textCursor()
@@ -3509,9 +3509,9 @@ class ShellDeckTerminalWidget(QWidget):
         )
         self.output_area.setTextCursor(cursor)
         if self.output_area.find(query, flags):
-            self.window.statusBar().showMessage(f"Treffer nach Umbruch: {query}")
+            self.window.statusBar().showMessage(translate("terminal_extra.wrap_match", getattr(getattr(self, "window", None), "ui_language", "de")).format(query=query))
         else:
-            self.window.statusBar().showMessage(f"Nicht gefunden: {query}")
+            self.window.statusBar().showMessage(translate("terminal_extra.no_match", getattr(getattr(self, "window", None), "ui_language", "de")).format(query=query))
 
     def selected_output_text(self):
         cursor = self.output_area.textCursor()
@@ -3531,14 +3531,14 @@ class ShellDeckTerminalWidget(QWidget):
         if not text:
             return
         QApplication.clipboard().setText(self.window.clean_output_text(text))
-        self.window.show_status("Auswahl ohne Steuerzeichen kopiert")
+        self.window.show_status(translate("status.copied_selection", getattr(getattr(self, "window", None), "ui_language", "de")))
 
     def copy_all_output_plain_text(self):
         text = self.output_text_for_copy(selected_only=False)
         if not text:
             return
         QApplication.clipboard().setText(self.window.clean_output_text(text))
-        self.window.show_status("Ausgabe ohne Steuerzeichen kopiert")
+        self.window.show_status(translate("status.copied_all", getattr(getattr(self, "window", None), "ui_language", "de")))
 
     def paste_and_execute_command(self):
         text = QApplication.clipboard().text().strip()
@@ -3573,8 +3573,9 @@ class ShellDeckTerminalWidget(QWidget):
             count = task_table.rowCount()
         arrow = "▾" if expanded else "▸"
         suffix = f" ({count})" if count else ""
-        hidden_suffix = " — ausgeblendet" if not visible else ""
-        header.setText(f"{arrow} Letzte Befehle{suffix}{hidden_suffix}")
+        hidden_suffix = " — " + translate("terminal_ui.hidden", getattr(getattr(self, "window", None), "ui_language", "de")) if not visible else ""
+        recent = translate("terminal_ui.recent", getattr(getattr(self, "window", None), "ui_language", "de"))
+        header.setText(f"{arrow} {recent}{suffix}{hidden_suffix}")
 
     def set_command_task_panel_visible(self, visible, *, save=True):
         """Show or hide the complete last-command area for this tab."""
@@ -4081,69 +4082,48 @@ class ShellDeckTerminalWidget(QWidget):
         return bool(target and target.exists() and target.is_dir())
 
     def undo_command_task(self, task=None):
+        from shelldeck_i18n_dialogs import localized_information, localized_warning, localized_question
+        language = getattr(self.window, "ui_language", "de")
         task = task or self.selected_command_task()
         target = self.mkdir_undo_target_for_task(task)
         if target is None:
-            QMessageBox.information(
-                self,
-                "Kein sicheres Rückgängig möglich",
-                "Für diesen Befehl kann ShellDeck keinen sicheren Rückgängig-Schritt ermitteln.",
-            )
+            localized_information(self, translate("undo.unavailable", language),
+                                  translate("undo.unavailable_body", language), language)
             return
         if not target.exists() or not target.is_dir():
-            QMessageBox.information(
-                self,
-                "Ordner nicht gefunden",
-                f"Der Ordner existiert nicht mehr oder ist kein Ordner:\n{target}",
-            )
+            localized_information(self, translate("undo.missing", language),
+                                  translate("undo.missing_body", language).format(path=target), language)
             return
 
         try:
             is_empty = not any(target.iterdir())
         except OSError as exc:
-            QMessageBox.warning(self, "Ordner kann nicht geprüft werden", f"{target}\n\n{exc}")
+            localized_warning(self, translate("undo.inspect_error", language), f"{target}\n\n{exc}", language)
             return
 
         if is_empty:
-            question = (
-                "Dieser mkdir-Befehl kann rückgängig gemacht werden, indem der leere Ordner gelöscht wird.\n\n"
-                f"Ordner:\n{target}\n\nLeeren Ordner löschen?"
-            )
-            answer = QMessageBox.question(
-                self,
-                "mkdir rückgängig machen",
-                question,
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if answer != QMessageBox.StandardButton.Yes:
+            answer = localized_question(self, translate("undo.title", language),
+                                        translate("undo.empty_question", language).format(path=target), language,
+                                        default_no=True)
+            if not answer:
                 return
             try:
                 target.rmdir()
-                self.window.show_status(f"Ordner gelöscht: {target}")
+                self.window.show_status(translate("undo.deleted", language).format(path=target))
             except OSError as exc:
-                QMessageBox.warning(self, "Ordner konnte nicht gelöscht werden", f"{target}\n\n{exc}")
+                localized_warning(self, translate("undo.delete_error", language), f"{target}\n\n{exc}", language)
             return
 
-        question = (
-            "Der Ordner ist nicht mehr leer. Beim Rückgängig-Machen würden auch alle enthaltenen Dateien "
-            "und Unterordner gelöscht.\n\n"
-            f"Ordner:\n{target}\n\nWirklich vollständig löschen?"
-        )
-        answer = QMessageBox.question(
-            self,
-            "Nicht leeren Ordner löschen?",
-            question,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
+        answer = localized_question(self, translate("undo.full_title", language),
+                                    translate("undo.full_question", language).format(path=target), language,
+                                    default_no=True)
+        if not answer:
             return
         try:
             shutil.rmtree(target)
-            self.window.show_status(f"Ordner mit Inhalt gelöscht: {target}")
+            self.window.show_status(translate("undo.full_deleted", language).format(path=target))
         except OSError as exc:
-            QMessageBox.warning(self, "Ordner konnte nicht gelöscht werden", f"{target}\n\n{exc}")
+            localized_warning(self, translate("undo.delete_error", language), f"{target}\n\n{exc}", language)
 
     def show_command_task_context_menu(self, pos):
         task_table = self.command_task_list
@@ -4153,94 +4133,97 @@ class ShellDeckTerminalWidget(QWidget):
         task = self.command_task_from_item(item) or self.command_task_from_table_row(task_table.currentRow())
 
         menu = QMenu(self)
+        language = getattr(self.window, "ui_language", "de")
         menu.setToolTipsVisible(True)
 
-        rerun_action = QAction("Befehl erneut ausführen", self)
-        rerun_action.setToolTip("Führt den ausgewählten Befehl erneut im aktiven Terminal aus.")
+        rerun_action = QAction(translate("history.rerun", language), menu)
+        rerun_action.setToolTip(translate("terminal.tip_rerun", language))
         rerun_action.setEnabled(bool(task))
         rerun_action.triggered.connect(lambda: self.rerun_command_task(task))
         menu.addAction(rerun_action)
 
-        load_input_action = QAction("Befehl in Eingabe übernehmen", self)
-        load_input_action.setToolTip("Übernimmt den Befehl in das Eingabefeld, ohne ihn sofort auszuführen.")
+        load_input_action = QAction(translate("history.load", language), menu)
+        load_input_action.setToolTip(translate("history.tip_load", language))
         load_input_action.setEnabled(bool(task))
         load_input_action.triggered.connect(lambda: self.load_command_task_into_input(task))
         menu.addAction(load_input_action)
 
-        undo_action = QAction("Befehl rückgängig machen…", self)
+        undo_action = QAction(translate("history.undo", language), menu)
         undo_action.setToolTip(
-            "Nur für sicher erkannte einfache Befehle aktiv, z.B. mkdir. "
-            "Bei nicht leerem Ordner fragt ShellDeck vor dem Löschen ausdrücklich nach."
+            translate("history.tip_undo", language)
         )
         undo_action.setEnabled(bool(task and self.can_undo_command_task(task)))
         undo_action.triggered.connect(lambda: self.undo_command_task(task))
         menu.addAction(undo_action)
 
-        delete_action = QAction("Diesen Befehl löschen", self)
-        delete_action.setToolTip("Entfernt nur diesen Eintrag aus der Liste. Der Befehl selbst wird nicht rückgängig gemacht.")
+        delete_action = QAction(translate("history.delete", language), menu)
+        delete_action.setToolTip(translate("history.tip_delete", language))
         delete_action.setEnabled(bool(task))
         delete_action.triggered.connect(lambda: self.delete_command_task(task))
         menu.addAction(delete_action)
 
-        clear_action = QAction("Letzte Befehle leeren", self)
-        clear_action.setToolTip("Leert die sichtbare Befehlsliste dieses Tabs.")
+        clear_action = QAction(translate("history.clear", language), menu)
+        clear_action.setToolTip(translate("history.tip_clear", language))
         clear_action.setEnabled(bool(self.command_tasks))
         clear_action.triggered.connect(self.clear_command_tasks)
         menu.addAction(clear_action)
 
         menu.addSeparator()
 
-        copy_original_action = QAction("Originalbefehl kopieren", self)
-        copy_original_action.setToolTip("Kopiert den ursprünglich eingegebenen Befehl in die Zwischenablage.")
+        copy_original_action = QAction(translate("history.copy_original", language), menu)
+        copy_original_action.setToolTip(translate("terminal.tip_original", language))
         copy_original_action.setEnabled(bool(task))
         copy_original_action.triggered.connect(lambda: QApplication.clipboard().setText(str(task.get("original_command") or "") if task else ""))
         menu.addAction(copy_original_action)
 
-        copy_sent_action = QAction("Gesendeten Befehl kopieren", self)
-        copy_sent_action.setToolTip("Kopiert den tatsächlich an die Shell gesendeten Befehl in die Zwischenablage.")
+        copy_sent_action = QAction(translate("history.copy_sent", language), menu)
+        copy_sent_action.setToolTip(translate("terminal.tip_sent", language))
         copy_sent_action.setEnabled(bool(task))
         copy_sent_action.triggered.connect(lambda: QApplication.clipboard().setText(str(task.get("sent_command") or "") if task else ""))
         menu.addAction(copy_sent_action)
 
-        copy_details_action = QAction("Befehlsdetails kopieren", self)
-        copy_details_action.setToolTip("Kopiert Status, Zeiten, Ordner, Shell, Engine und Ausgabeausschnitte dieses Eintrags.")
+        copy_details_action = QAction(translate("history.copy_details", language), menu)
+        copy_details_action.setToolTip(translate("terminal.tip_details", language))
         copy_details_action.setEnabled(bool(task))
         copy_details_action.triggered.connect(lambda: QApplication.clipboard().setText(self.command_task_details_text(task)))
         menu.addAction(copy_details_action)
 
-        copy_all_action = QAction("Alle Befehlsdetails kopieren", self)
-        copy_all_action.setToolTip("Kopiert die Details aller sichtbaren Befehle in die Zwischenablage.")
+        copy_all_action = QAction(translate("history.copy_all", language), menu)
+        copy_all_action.setToolTip(translate("terminal.tip_all_details", language))
         copy_all_action.setEnabled(bool(self.command_tasks))
         copy_all_action.triggered.connect(lambda: QApplication.clipboard().setText(self.all_command_tasks_text()))
         menu.addAction(copy_all_action)
 
-        copy_stdout_action = QAction("Ausgabe kopieren", self)
-        copy_stdout_action.setToolTip("Kopiert den gespeicherten Ausgabe-Ausschnitt dieses Befehls.")
+        copy_stdout_action = QAction(translate("history.copy_stdout", language), menu)
+        copy_stdout_action.setToolTip(translate("terminal.tip_stdout", language))
         copy_stdout_action.setEnabled(bool(task and str(task.get("stdout") or "").strip()))
         copy_stdout_action.triggered.connect(lambda: QApplication.clipboard().setText(str(task.get("stdout") or "") if task else ""))
         menu.addAction(copy_stdout_action)
 
-        copy_stderr_action = QAction("Fehlerausgabe kopieren", self)
-        copy_stderr_action.setToolTip("Kopiert den gespeicherten Fehlerausgabe-Ausschnitt dieses Befehls.")
+        copy_stderr_action = QAction(translate("history.copy_stderr", language), menu)
+        copy_stderr_action.setToolTip(translate("terminal.tip_stderr", language))
         copy_stderr_action.setEnabled(bool(task and str(task.get("stderr") or "").strip()))
         copy_stderr_action.triggered.connect(lambda: QApplication.clipboard().setText(str(task.get("stderr") or "") if task else ""))
         menu.addAction(copy_stderr_action)
 
         menu.addSeparator()
 
-        expand_action = QAction("Letzte Befehle ausklappen", self)
-        expand_action.setToolTip("Zeigt die Tabelle der letzten Befehle unter der Terminalausgabe an.")
+        expand_action = QAction(translate("view.expand", language), menu)
+        expand_action.setToolTip(translate("terminal.tip_expand", language))
         expand_action.setEnabled(not bool(getattr(self, "command_task_panel_expanded", False)))
         expand_action.triggered.connect(lambda: self.set_command_task_panel_expanded(True))
         menu.addAction(expand_action)
 
-        collapse_action = QAction("Letzte Befehle einklappen", self)
-        collapse_action.setToolTip("Klappt die Tabelle ein, lässt die schmale Überschrift aber sichtbar.")
+        collapse_action = QAction(translate("history.collapse", language), menu)
+        collapse_action.setToolTip(translate("terminal.tip_collapse", language))
         collapse_action.setEnabled(bool(getattr(self, "command_task_panel_expanded", False)))
         collapse_action.triggered.connect(lambda: self.set_command_task_panel_expanded(False))
         menu.addAction(collapse_action)
 
-        menu.exec(task_table.viewport().mapToGlobal(pos))
+        try:
+            menu.exec(task_table.viewport().mapToGlobal(pos))
+        finally:
+            menu.deleteLater()
 
     def command_sequence_from_text(self, command_text, *, include_prefix=True):
         commands = []
@@ -4304,10 +4287,10 @@ class ShellDeckTerminalWidget(QWidget):
             return None
         return separator.join(values)
 
-    def _bash_click_status(self, message):
+    def _bash_click_status(self, key):
         show_status = getattr(self.window, "show_status", None)
         if callable(show_status):
-            show_status(self.tr(message))
+            show_status(translate(key, getattr(getattr(self, "window", None), "ui_language", "de")))
 
     def _check_bash_click_ack(self, process, generation, path, attempt=0):
         if (process is not self.process
@@ -4320,7 +4303,7 @@ class ShellDeckTerminalWidget(QWidget):
             if result in ("moved", "rejected"):
                 self._shelldeck_bash_click_pending = False
                 if result == "rejected":
-                    self._bash_click_status("Bash-Cursor: Eingabe oder Cursorposition stimmt nicht überein.")
+                    self._bash_click_status("shell_diag.cursor_mismatch")
                 return
             if attempt < 40:
                 QTimer.singleShot(25, lambda: self._check_bash_click_ack(
@@ -4330,7 +4313,7 @@ class ShellDeckTerminalWidget(QWidget):
         except OSError:
             pass
         self._shelldeck_bash_click_pending = False
-        self._bash_click_status("Bash-Cursor: Keine Bestätigung von Readline. Bitte Tab neu öffnen.")
+        self._bash_click_status("shell_diag.cursor_no_ack")
 
     def move_bash_grid_cursor(self, model, row, col):
         """Ctrl+click moves only a verified local Bash Readline input point."""
@@ -4351,16 +4334,16 @@ class ShellDeckTerminalWidget(QWidget):
                 or getattr(getattr(process, "_input_queue", None), "pending_bytes", 0)
                 or getattr(process, "_input_bracketed_paste_pending", False)
                 or not posix_readline_idle(child.pid, child.fd)):
-            self._bash_click_status("Bash-Cursor: Kein sicherer interaktiver Bash-Eingabemodus.")
+            self._bash_click_status("shell_diag.cursor_unsafe")
             return False
         try:
             path = Path(rc.name) / "grid_bash_click"
             if path.with_name(path.name + "_ready").read_text(encoding="ascii") != "ready":
-                self._bash_click_status("Bash-Cursor: Bash 4.4 oder neuer und ShellDeck-Prompt erforderlich.")
+                self._bash_click_status("shell_diag.cursor_version")
                 return False
             candidate = visible_bash_click(model, row, col)
             if candidate is None:
-                self._bash_click_status("Bash-Cursor: Angeklickte Eingabe nicht eindeutig erkennbar.")
+                self._bash_click_status("shell_diag.cursor_unknown")
                 return False
             line, origin, target = candidate
             if path.stat().st_size:
@@ -4374,7 +4357,7 @@ class ShellDeckTerminalWidget(QWidget):
             self._check_bash_click_ack(process, getattr(self, "_shell_generation", 0), path)
             return True
         except (OSError, ValueError, AttributeError, IndexError, TypeError):
-            self._bash_click_status("Bash-Cursor: Übergabe an Readline fehlgeschlagen.")
+            self._bash_click_status("shell_diag.cursor_transfer")
             return False
 
     def _vt_grid_at_empty_bash_prompt(self):
@@ -4438,11 +4421,11 @@ class ShellDeckTerminalWidget(QWidget):
             return
         if result == "busy:" + token:
             self._shelldeck_grid_quick_pending = None
-            self.window.show_status("Schnellbefehl nicht ausgeführt: Die Eingabezeile ist bereits belegt.")
+            self.window.show_status(translate("shell_diag.ack_busy", getattr(getattr(self, "window", None), "ui_language", "de")))
             return
         if attempt >= 80:
             self._shelldeck_grid_quick_pending = None
-            self.window.show_status("Schnellbefehl nicht bestätigt; Eingabe nicht automatisch abgeschickt.")
+            self.window.show_status(translate("shell_diag.ack_timeout", getattr(getattr(self, "window", None), "ui_language", "de")))
             # Never send Enter after a missing acknowledgement.
             return
         QTimer.singleShot(25, lambda: self._quick_command_ack_check(
@@ -4497,10 +4480,11 @@ class ShellDeckTerminalWidget(QWidget):
         have no guaranteed empty-line callback here. Fail closed on unknown
         prompt geometry and never infer readiness merely from process.running.
         """
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
         if not self._vt_grid_at_empty_native_prompt():
-            return False, "Kein leerer Shell-Prompt sicher erkannt; Schnellbefehl nicht übertragen."
+            return False, translate("shell_diag.native_prompt", language)
         if "\x00" in command or "\r" in command:
-            return False, "Der Schnellbefehl enthält nicht unterstützte Steuerzeichen."
+            return False, translate("shell_diag.native_control", language)
         shell = str(getattr(self, "shell_type", "") or "").strip().lower()
         prefix = (str(self.window.active_pre_command_text() or "")
                   if use_precommand and shell != "shelldeck" else "")
@@ -4512,10 +4496,10 @@ class ShellDeckTerminalWidget(QWidget):
         try:
             written = self.process.write(raw)
             if isinstance(written, int) and written != len(raw):
-                return False, "Die Schnellbefehls-Eingabe konnte nicht vollständig übertragen werden."
+                return False, translate("shell_diag.native_partial", language)
             return True, ""
         except (OSError, RuntimeError):
-            return False, "Die Eingabe in das Terminal ist fehlgeschlagen."
+            return False, translate("shell_diag.native_write", language)
 
     def _run_quick_command_in_current_vt_bash(self, command, use_precommand):
         """Insert into the active Bash Readline line, then accept normally.
@@ -4524,26 +4508,27 @@ class ShellDeckTerminalWidget(QWidget):
         command or an additional shell subprocess. `source`, `cd` and `export`
         therefore change the existing tab, and Bash adds normal history.
         """
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
         import secrets
         if str(getattr(self, "shell_type", "")).lower() != "bash":
-            return False, "Diese Shell unterstützt die geschützte Readline-Übergabe nicht."
+            return False, translate("shell_diag.readline_unsupported", language)
         path = getattr(self, "_shelldeck_grid_quick_command_file", None)
         ack_path = getattr(self, "_shelldeck_grid_quick_ack_file", None)
         if not path or not ack_path or not self.process_uses_pty_engine():
-            return False, "Die Bash-Schnellbefehlsbrücke ist nicht verfügbar."
+            return False, translate("shell_diag.bridge_unavailable", language)
         if getattr(self, "_shelldeck_grid_quick_pending", None):
-            return False, "Ein Schnellbefehl wartet noch auf Bestätigung durch Bash."
+            return False, translate("shell_diag.bridge_pending", language)
         if not self._posix_shell_owns_pty_foreground():
-            return False, "Ein Programm besitzt das Terminal oder der Shell-Zustand ist nicht sicher bestimmbar."
+            return False, translate("shell_diag.foreground_busy", language)
         if not self._vt_grid_at_empty_bash_prompt():
-            return False, "Ein leerer Bash-Prompt ist nicht sicher erkennbar. Bitte Eingabe zunächst abschließen."
+            return False, translate("shell_diag.bash_prompt", language)
         if "\x00" in command or "\r" in command:
-            return False, "Dieser Befehl enthält nicht unterstützte Steuerzeichen."
+            return False, translate("shell_diag.bash_control", language)
         token = secrets.token_hex(12)
         try:
             request = Path(path)
             if request.stat().st_size:
-                return False, "Ein vorheriger Schnellbefehl wartet noch auf Verarbeitung."
+                return False, translate("shell_diag.previous_pending", language)
             Path(ack_path).write_text("", encoding="ascii")
             # Sync the *current* global precommand to the Bash-local rc bridge.
             self.sync_grid_precommand_file()
@@ -4555,12 +4540,12 @@ class ShellDeckTerminalWidget(QWidget):
             if process.write(b"\x18\x07") != 2:
                 self._shelldeck_grid_quick_pending = None
                 request.write_text("", encoding="utf-8")
-                return False, "Die Befehlsübergabe an Bash ist fehlgeschlagen."
+                return False, translate("shell_diag.bash_write", language)
             QTimer.singleShot(25, lambda: self._quick_command_ack_check(token, process, generation))
             return True, ""
         except OSError:
             self._shelldeck_grid_quick_pending = None
-            return False, "Schnellbefehl konnte nicht an Bash übergeben werden."
+            return False, translate("shell_diag.bash_transfer", language)
 
     def execute_saved_shell_command(self, command, *, use_precommand=False, fresh_tab=False):
         """Führt einen Schnellbefehl über den normalen Befehlsweg aus.
@@ -4570,26 +4555,27 @@ class ShellDeckTerminalWidget(QWidget):
         sicher über die klassische Eingaberoute auch im VT-Grid gestartet
         werden. Kein direkter PTY-Write am regulären Befehlsweg vorbei.
         """
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
         text = str(command or "").strip()
         if not text:
-            return False, "Der Schnellbefehl ist leer."
+            return False, translate("shell_diag.empty", language)
         if getattr(self, "_terminal_cleaned_up", False):
-            return False, "Der Terminal-Tab wurde bereits geschlossen."
+            return False, translate("shell_diag.closed", language)
         if self.process.state() != QProcess.ProcessState.Running:
-            return False, "Die Shell ist nicht aktiv."
+            return False, translate("shell_diag.inactive", language)
         if getattr(self, "client_mode_active", False):
-            return False, "Im aktiven Client-Modus darf kein Shell-Befehl eingeschoben werden."
+            return False, translate("shell_diag.client", language)
         if getattr(self, "password_prompt_active", False) or self.visible_output_waits_for_password():
-            return False, "Die Shell erwartet eine Passworteingabe."
+            return False, translate("shell_diag.password", language)
         if (getattr(self, "_bash_completion_pending", False)
                 or getattr(self, "interaction_prompt_active", False)
                 or self.visible_output_waits_for_interaction()
                 or self.command_appears_to_be_running()):
-            return False, "Ein Programm läuft oder erwartet eine Antwort. Bitte zuerst beenden."
+            return False, translate("shell_diag.interaction", language)
         if str(self.input_line.toPlainText() or "").strip():
-            return False, "Im Terminal ist bereits ein noch nicht ausgeführter Text vorbereitet."
+            return False, translate("shell_diag.prepared", language)
         if self.inline_mode_active() and str(self.inline_input_text() or "").strip():
-            return False, "Im Terminal ist bereits eine nicht abgeschickte Eingabe vorhanden."
+            return False, translate("shell_diag.unsent", language)
         if getattr(self, "real_terminal_active", False) and not fresh_tab:
             if str(getattr(self, "shell_type", "")).lower() == "bash" and os.name == "posix":
                 return self._run_quick_command_in_current_vt_bash(text, use_precommand)
@@ -4601,7 +4587,7 @@ class ShellDeckTerminalWidget(QWidget):
                 try:
                     Path(skip_file).write_text(f"skip:{int(time.time() * 1000)}", encoding="ascii")
                 except OSError:
-                    return False, "Der Schnellbefehl konnte den Vorbefehl-Status nicht vorbereiten."
+                    return False, translate("shell_diag.precommand", language)
             result = self._run_quick_command_in_current_native_vt(text, use_precommand)
             if shell == "shelldeck" and not result[0] and skip_file:
                 try:
@@ -4831,7 +4817,7 @@ class ShellDeckTerminalWidget(QWidget):
                             self.terminal_output_text_for_state_checks()))))
             ):
                 self.window.show_status(
-                    "Engine-Wechsel abgelehnt: Zuerst den laufenden Befehl mit Strg+C beenden"
+                    translate("status.engine_blocked", getattr(getattr(self, "window", None), "ui_language", "de"))
                 )
                 return False
         self.terminal_engine = new_engine
@@ -5078,12 +5064,11 @@ class ShellDeckTerminalWidget(QWidget):
         shell_path = self.window.system_shell(self.shell_type)
         if not shell_path and str(self.shell_type or "").strip().lower() == "shelldeck":
             self.output_area.append(
-                "\nShellDeck Shell ist nicht verfügbar. Baue sie im Ordner "
-                "rust/shelldeck-shell mit `cargo build --release` und starte ShellDeck neu.\n"
+                "\n" + translate("status.shell_build_help", getattr(getattr(self, "window", None), "ui_language", "de")) + "\n"
             )
             show_status = getattr(self.window, "show_status", None)
             if callable(show_status):
-                show_status("ShellDeck Shell nicht gefunden; bitte zuerst cargo build --release ausführen.")
+                show_status(translate("status.shell_missing", getattr(getattr(self, "window", None), "ui_language", "de")))
             self.update_input_prompt_label()
             return
         if not shell_path:
@@ -5158,7 +5143,7 @@ class ShellDeckTerminalWidget(QWidget):
                 self._shelldeck_shell_precommand_skip_file = None
                 show_status = getattr(self.window, "show_status", None)
                 if callable(show_status):
-                    show_status(f"ShellDeck-Vorbefehl konnte nicht vorbereitet werden: {exc}")
+                    show_status(translate("status.pre_error", getattr(getattr(self, "window", None), "ui_language", "de")).format(error=exc))
         # Vorherige rc-Datei erst freigeben, nachdem die alte Shell beendet
         # wurde. Neue Datei bleibt bis zum naechsten Start/Tab-Abbau erhalten.
         if old_prompt_rc is not None:
@@ -5209,21 +5194,17 @@ class ShellDeckTerminalWidget(QWidget):
         if not getattr(self, "_batch_shell_lost_state", False):
             return False
         if self.process_is_running(getattr(self, "process", None)):
-            self.window.show_status("Neustart abgelehnt: Bash läuft bereits")
+            self.window.show_status(translate("status.restart_blocked", getattr(getattr(self, "window", None), "ui_language", "de")))
             return False
-        answer = QMessageBox.question(
-            self, "Bash neu starten?",
-            "Die vorherige Bash ist beendet. Nicht gespeicherte Variablen, "
-            "Funktionen und Shell-Optionen sind verloren.\n\n"
-            "Eine neue Bash im aktuellen Tab starten?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer != QMessageBox.StandardButton.Yes:
+        from shelldeck_i18n_dialogs import localized_question
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
+        if not localized_question(self, translate("status.bash_restart_title", language),
+                                  translate("status.bash_restart_consent", language), language,
+                                  default_no=True):
             return False
         self.restart_shell()
-        self.queue_terminal_output("[ShellDeck] Neue Bash-Sitzung gestartet; bisherige Shell-Variablen und Funktionen sind nicht mehr vorhanden.\n")
-        self.window.show_status("Neue Bash gestartet – vorheriger Shell-Zustand verloren")
+        self.queue_terminal_output(translate("status.bash_restarted_log", language))
+        self.window.show_status(translate("status.restart_done", getattr(getattr(self, "window", None), "ui_language", "de")))
         return True
 
     def restart_shell(self):
@@ -5360,11 +5341,11 @@ class ShellDeckTerminalWidget(QWidget):
 
     def interrupt_current_command(self):
         if self.client_mode_active and self.client_mode_kind == "ollama_api":
-            self.output_area.append("\n[Ollama-API-Modus beendet]\n")
+            self.output_area.append("\n[" + translate("ai_ui.api_ended", getattr(getattr(self, "window", None), "ui_language", "de")) + "]\n")
             self.set_client_mode(False)
             return
         if self.client_mode_active and self.client_mode_kind == "direct_process":
-            self.output_area.append(f"\n[{self.client_mode_name or 'Client'} wird unterbrochen]\n")
+            self.output_area.append("\n[" + translate("client_ui.interrupt", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=self.client_mode_name or "Client") + "]\n")
             self.stop_client_process()
             self.set_client_mode(False)
             return
@@ -5379,7 +5360,7 @@ class ShellDeckTerminalWidget(QWidget):
             return
 
         if self.client_mode_kind in {"ollama_prompt", "ollama_api"}:
-            self.output_area.append("\n[Ollama-Modus beendet]\n")
+            self.output_area.append("\n[" + translate("ai_ui.ended", getattr(getattr(self, "window", None), "ui_language", "de")) + "]\n")
             self.set_client_mode(False)
             return
 
@@ -5412,7 +5393,7 @@ class ShellDeckTerminalWidget(QWidget):
         engine_label = self.window.terminal_engine_label_for_process(getattr(self, "process", None))
         self.title = self.custom_title or backend_label
         self.window.update_tab_title(self)
-        self.window.statusBar().showMessage(f"Shell-Backend: {backend_label} | Engine: {engine_label}")
+        self.window.statusBar().showMessage(translate("status.backend", getattr(getattr(self, "window", None), "ui_language", "de")).format(backend=backend_label, engine=engine_label))
 
     def eventFilter(self, source, event):
         """Handle terminal/input events safely during widget construction.
@@ -5816,7 +5797,7 @@ class ShellDeckTerminalWidget(QWidget):
 
         self.client_process.start(program, args)
         if not self.client_process.waitForStarted(2500):
-            error_text = self.client_process.errorString() if self.client_process is not None else "Unbekannter Fehler"
+            error_text = self.client_process.errorString() if self.client_process is not None else translate("client_ui.unknown", getattr(getattr(self, "window", None), "ui_language", "de"))
             self.direct_client_start_error_reported = True
             self.output_area.append(self.direct_client_start_error_message(label, program, error_text))
             self.client_process.deleteLater()
@@ -5825,9 +5806,7 @@ class ShellDeckTerminalWidget(QWidget):
 
         self.direct_client_exit_command = str(client_info.get("exit_command", "exit") or "exit")
         self.output_area.append(
-            f"\n[{label}-Client direkt gestartet] "
-            "Eingaben unten werden direkt an diesen Prozess gesendet. "
-            "/bye, exit oder quit beendet den Modus.\n"
+            "\n[" + translate("client_ui.started", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=label) + "]\n"
         )
         self.set_client_mode(True, label, kind="direct_process")
         return True
@@ -5835,22 +5814,19 @@ class ShellDeckTerminalWidget(QWidget):
     def direct_client_start_error_message(self, label, program, error_text):
         label = str(label or "Client").strip() or "Client"
         program = str(program or "").strip()
-        error_text = str(error_text or "Unbekannter Fehler").strip()
+        error_text = str(error_text or translate("client_ui.unknown", getattr(getattr(self, "window", None), "ui_language", "de"))).strip()
         lower_label = label.lower()
         lower_program = Path(program).name.lower()
 
         hint = ""
         if lower_label == "sqlite" or lower_program in {"sqlite3", "sqlite3.exe"}:
-            hint = (
-                "\nHinweis: sqlite3.exe wurde nicht gefunden. Installiere das SQLite-CLI-Tool "
-                "oder teste SQLite über Python mit dem Modul sqlite3."
-            )
+            hint = "\n" + translate("client_ui.sqlite_hint", getattr(getattr(self, "window", None), "ui_language", "de"))
         elif lower_label == "python" or lower_program in {"python", "python.exe", "python3", "python3.exe", "py", "py.exe"}:
-            hint = "\nHinweis: Prüfe mit 'python --version' oder 'py --version', ob Python im PATH gefunden wird."
+            hint = "\n" + translate("client_ui.python_hint", getattr(getattr(self, "window", None), "ui_language", "de"))
         elif lower_label == "node.js" or lower_program in {"node", "node.exe"}:
-            hint = "\nHinweis: Prüfe mit 'node --version', ob Node.js im PATH gefunden wird."
+            hint = "\n" + translate("client_ui.node_hint", getattr(getattr(self, "window", None), "ui_language", "de"))
 
-        return f"\n[Client-Fehler] {label} konnte nicht gestartet werden: {error_text}{hint}\n"
+        return "\n[" + translate("client_ui.error", getattr(getattr(self, "window", None), "ui_language", "de")) + "] " + translate("client_ui.start_error", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=label, error=error_text) + hint + "\n"
 
     def stop_client_process(self, fast=False):
         if self.client_process is None:
@@ -5865,7 +5841,7 @@ class ShellDeckTerminalWidget(QWidget):
         if not payload:
             return
         if self.client_process is None or self.client_process.state() != QProcess.ProcessState.Running:
-            self.output_area.append("\n[Der direkte Client-Prozess läuft nicht mehr.]\n")
+            self.output_area.append("\n[" + translate("client_ui.ended_process", getattr(getattr(self, "window", None), "ui_language", "de")) + "]\n")
             self.set_client_mode(False)
             return
 
@@ -5898,7 +5874,7 @@ class ShellDeckTerminalWidget(QWidget):
 
     def handle_client_finished(self, exit_code, exit_status):
         label = self.client_mode_name or "Client"
-        self.queue_terminal_output(f"\n[{label}-Client beendet, Exitcode {exit_code}]\n")
+        self.queue_terminal_output("\n[" + translate("client_ui.finished", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=label, code=exit_code) + "]\n")
         if self.client_process is not None:
             self.client_process.deleteLater()
             self.client_process = None
@@ -5909,7 +5885,7 @@ class ShellDeckTerminalWidget(QWidget):
         if self.direct_client_start_error_reported:
             return
         label = self.client_mode_name or self.direct_client_label or "Client"
-        message = self.client_process.errorString() if self.client_process is not None else "Unbekannter Fehler"
+        message = self.client_process.errorString() if self.client_process is not None else translate("client_ui.unknown", getattr(getattr(self, "window", None), "ui_language", "de"))
         self.output_area.append(self.direct_client_start_error_message(label, "", message))
         if self.client_mode_kind == "direct_process":
             self.set_client_mode(False)
@@ -5929,12 +5905,10 @@ class ShellDeckTerminalWidget(QWidget):
         self.ollama_system_prompt = normalize_system_prompt(system_prompt)
         if not self.ollama_model:
             return False
-        prompt_note = " mit Systemprompt" if self.ollama_system_prompt else ""
-        self.output_area.append(
-            f"\n[Ollama-API-Modus aktiv: {self.ollama_model}{prompt_note}] "
-            "Eingaben unten werden direkt an die lokale Ollama-API gesendet. "
-            "/bye, exit oder quit beendet den Modus.\n"
-        )
+        note = translate("ai_ui.started", getattr(getattr(self, "window", None), "ui_language", "de")).format(model=self.ollama_model)
+        if self.ollama_system_prompt:
+            note += " (" + translate("ai_ui.system_active", getattr(getattr(self, "window", None), "ui_language", "de")) + ")"
+        self.output_area.append("\n[" + note + "]\n")
         self.set_client_mode(True, f"Ollama: {self.ollama_model}", kind="ollama_api")
         return True
 
@@ -5944,20 +5918,20 @@ class ShellDeckTerminalWidget(QWidget):
             return
         if self.is_client_exit_command(prompt):
             self.input_line.clear()
-            self.output_area.append("\n[Ollama-API-Modus beendet]\n")
+            self.output_area.append("\n[" + translate("ai_ui.api_ended", getattr(getattr(self, "window", None), "ui_language", "de")) + "]\n")
             self.set_client_mode(False)
             return
         if self.ollama_worker is not None and self.ollama_worker.isRunning():
-            self.output_area.append("\n[Ollama verarbeitet noch eine Anfrage. Bitte kurz warten.]\n")
+            self.output_area.append("\n[" + translate("ai_ui.busy", getattr(getattr(self, "window", None), "ui_language", "de")) + "]\n")
             return
         self.add_command_history(prompt)
         self.history_index = -1
         self.current_command = ""
-        self.output_area.append(f"\nDu → {prompt}\n")
+        self.output_area.append("\n" + translate("ai_ui.you", getattr(getattr(self, "window", None), "ui_language", "de")) + f" → {prompt}\n")
         self.input_line.clear()
         self.execute_button.setEnabled(False)
-        self.execute_button.setText("Ollama antwortet …")
-        self.window.statusBar().showMessage(f"Ollama antwortet: {self.ollama_model}")
+        self.execute_button.setText(translate("ai_ui.responding", getattr(getattr(self, "window", None), "ui_language", "de")))
+        self.window.statusBar().showMessage(translate("ai_ui.responding_model", getattr(getattr(self, "window", None), "ui_language", "de")).format(model=self.ollama_model))
 
         self.ollama_worker = OllamaApiWorker(
             self.ollama_model,
@@ -5977,7 +5951,7 @@ class ShellDeckTerminalWidget(QWidget):
         text = str(answer or "").strip()
         if text:
             self.last_ollama_code_blocks = extract_code_blocks(text)
-            html = ollama_answer_to_html(text)
+            html = ollama_answer_to_html(text, getattr(getattr(self, "window", None), "ui_language", "de"))
             if html and len(html) <= OLLAMA_HTML_INLINE_RENDER_LIMIT and len(text) <= OLLAMA_HTML_INLINE_RENDER_LIMIT:
                 cursor = QTextCursor(self.output_area.document())
                 insert_position = self.inline_output_insert_position()
@@ -5992,11 +5966,11 @@ class ShellDeckTerminalWidget(QWidget):
             else:
                 self.queue_terminal_output(f"\nOllama → {text}\n")
         else:
-            self.output_area.append("\n[Ollama hat keine sichtbare Antwort geliefert.]\n")
+            self.output_area.append("\n[" + translate("ai_ui.empty", getattr(getattr(self, "window", None), "ui_language", "de")) + "]\n")
 
     def copy_ollama_code_block(self, index=-1):
         if not self.last_ollama_code_blocks:
-            self.window.show_status("Kein Codeblock zum Kopieren gefunden")
+            self.window.show_status(translate("ai_ui.no_code", getattr(getattr(self, "window", None), "ui_language", "de")))
             return
         try:
             block_index = int(index)
@@ -6007,22 +5981,22 @@ class ShellDeckTerminalWidget(QWidget):
         block = self.last_ollama_code_blocks[block_index]
         QApplication.clipboard().setText(str(block.get("code", "") or ""))
         language = str(block.get("language", "Code") or "Code")
-        self.window.show_status(f"{language}-Codeblock kopiert")
+        self.window.show_status(translate("ai_ui.code_copied", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=language))
 
     def copy_last_ollama_code_block(self):
         self.copy_ollama_code_block(-1)
 
     def handle_ollama_error(self, message):
-        self.output_area.append(f"\n[Ollama-Fehler] {message}\n")
+        self.output_area.append("\n[" + translate("ai_ui.error", getattr(getattr(self, "window", None), "ui_language", "de")) + f"] {message}\n")
 
     def handle_ollama_finished(self):
         if self.client_mode_active and self.client_mode_kind == "ollama_api":
             self.execute_button.setEnabled(True)
             self.execute_button.setText(self.client_send_button_text())
-            self.window.statusBar().showMessage(f"Client-Modus aktiv: Ollama: {self.ollama_model}")
+            self.window.statusBar().showMessage(translate("client_ui.active", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=f"Ollama: {self.ollama_model}"))
         else:
             self.execute_button.setEnabled(True)
-            self.execute_button.setText("Befehl ausführen")
+            self.execute_button.setText(translate("client_ui.execute", getattr(getattr(self, "window", None), "ui_language", "de")))
         if self.ollama_worker is not None:
             self.ollama_worker.deleteLater()
             self.ollama_worker = None
@@ -6030,13 +6004,13 @@ class ShellDeckTerminalWidget(QWidget):
 
     def stop_ollama_response(self):
         if self.ollama_worker is None or not self.ollama_worker.isRunning():
-            self.window.show_status("Keine laufende Ollama-Antwort")
+            self.window.show_status(translate("ai_ui.no_response", getattr(getattr(self, "window", None), "ui_language", "de")))
             return
         self.stop_ollama_worker(fast=True)
         self.execute_button.setEnabled(True)
         self.execute_button.setText(self.client_send_button_text())
-        self.output_area.append("\n[Ollama-Antwort gestoppt]\n")
-        self.window.show_status("Ollama-Antwort gestoppt")
+        self.output_area.append("\n[" + translate("ai_ui.stopped", getattr(getattr(self, "window", None), "ui_language", "de")) + "]\n")
+        self.window.show_status(translate("ai_ui.stopped", getattr(getattr(self, "window", None), "ui_language", "de")))
 
     def is_client_exit_command(self, text):
         command = str(text or "").strip().lower()
@@ -6096,11 +6070,81 @@ class ShellDeckTerminalWidget(QWidget):
         label = (self.client_mode_name or "Client").strip()
         kind = (self.client_mode_kind or "").strip()
         if kind in {"ollama_prompt", "ollama_api"}:
-            return "An Ollama senden"
+            return translate("client_ui.send_ollama", getattr(getattr(self, "window", None), "ui_language", "de"))
         if kind == "direct_process":
             clean = label.replace(":", "").strip() or "Client"
-            return f"An {clean} senden"
-        return "An Client senden"
+            return translate("client_ui.send_named", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=clean)
+        return translate("client_ui.send", getattr(getattr(self, "window", None), "ui_language", "de"))
+
+    def refresh_terminal_language(self):
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
+        self.command_task_header.setToolTip(translate("terminal_ui.recent_tip", language))
+        self.command_task_list.setToolTip(translate("terminal_ui.table_tip", language))
+        self.command_task_list.setHorizontalHeaderLabels([
+            translate("hist.status", language), translate("hist.command", language),
+            translate("hist.time", language), translate("hist.duration", language),
+            translate("hist.folder", language)])
+        self.update_command_task_header_label()
+        self.input_line.setToolTip(translate("terminal_ui.input_tip", language))
+        self.execute_button.setToolTip(translate("terminal_ui.execute_tip", language))
+        if getattr(self, "password_prompt_active", False):
+            self.input_line.setPlaceholderText(translate("terminal_ui.pass_placeholder", language))
+            self.execute_button.setText(translate("terminal_ui.pass_send", language))
+            self.input_prompt_label.setText(translate("terminal_ui.pass_expected", language))
+            self.input_prompt_label.setToolTip(translate("terminal_ui.pass_raw", language))
+        elif getattr(self, "interaction_prompt_active", False):
+            question = getattr(self, "_interaction_prompt_text", "")
+            if question:
+                self.input_line.setPlaceholderText(translate("terminal_ui.answer_placeholder", language))
+                self.execute_button.setText(translate("terminal_ui.answer_send", language))
+                self.input_prompt_label.setText(translate("terminal_ui.answer_expected", language).format(question=question))
+                self.input_prompt_label.setToolTip(question)
+            else:
+                self.input_line.setPlaceholderText(translate("terminal_ui.raw_placeholder", language))
+                self.execute_button.setText(translate("terminal_ui.input_send", language))
+                self.input_prompt_label.setText(translate("terminal_ui.answer_process", language))
+                self.input_prompt_label.setToolTip(translate("terminal_ui.raw_next", language))
+        elif not getattr(self, "client_mode_active", False):
+            self.execute_button.setText(translate("client_ui.execute", language))
+        # Only known attachment placeholders and process-status labels are replaced.
+        # Do not infer input mode from translated text or modify user input.
+        from shelldeck_i18n import LANGUAGES
+        if not (getattr(self, "password_prompt_active", False) or
+                getattr(self, "interaction_prompt_active", False)):
+            current = self.input_line.placeholderText()
+            if any(current == translate("terminal_ui.attach_question", code) for code in LANGUAGES):
+                self.input_line.setPlaceholderText(translate("terminal_ui.attach_question", language))
+            prompt = self.input_prompt_label.text()
+            if any(prompt == translate("terminal_ui.process_active", code) for code in LANGUAGES):
+                self.input_prompt_label.setText(translate("terminal_ui.process_active", language))
+                self.input_prompt_label.setToolTip(translate("terminal_ui.process_tip", language))
+        grid = getattr(self, "terminal_grid", None)
+        refresh_diagnostic = getattr(grid, "refresh_diagnostic_language", None)
+        if callable(refresh_diagnostic):
+            refresh_diagnostic()
+        refresh_assist = getattr(self, "refresh_assist_language", None)
+        if callable(refresh_assist):
+            refresh_assist()
+
+    def refresh_client_language(self):
+        if not self.client_mode_active:
+            return
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
+        worker = self.ollama_worker
+        if worker is not None and worker.isRunning():
+            self.execute_button.setText(translate("ai_ui.responding", language))
+        else:
+            self.execute_button.setText(self.client_send_button_text())
+        # Only replace a known client placeholder; attachment and password
+        # prompts must not be overwritten. No process or input manipulation.
+        from shelldeck_i18n import LANGUAGES
+        current = self.input_line.placeholderText()
+        for code in LANGUAGES:
+            old_label = self.client_mode_name or translate("client_ui.interactive", code)
+            if current == translate("client_ui.input", code).format(name=old_label):
+                label = self.client_mode_name or translate("client_ui.interactive", language)
+                self.input_line.setPlaceholderText(translate("client_ui.input", language).format(name=label))
+                break
 
     def set_client_mode(self, active, name="", kind=""):
         self.client_mode_active = bool(active)
@@ -6118,10 +6162,10 @@ class ShellDeckTerminalWidget(QWidget):
             self.restore_terminal_highlighter_if_safe()
 
         if self.client_mode_active:
-            label = self.client_mode_name or "interaktiver Client"
+            label = self.client_mode_name or translate("client_ui.interactive", getattr(getattr(self, "window", None), "ui_language", "de"))
             self.execute_button.setText(self.client_send_button_text())
-            self.input_line.setPlaceholderText(f"Eingabe an {label} …  /bye, exit oder quit beendet")
-            self.window.statusBar().showMessage(f"Client-Modus aktiv: {label}")
+            self.input_line.setPlaceholderText(translate("client_ui.input", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=label))
+            self.window.statusBar().showMessage(translate("client_ui.active", getattr(getattr(self, "window", None), "ui_language", "de")).format(name=label))
         else:
             self.client_mode_name = ""
             self.client_mode_kind = ""
@@ -6129,14 +6173,14 @@ class ShellDeckTerminalWidget(QWidget):
             self.ollama_context = []
             self.ollama_system_prompt = ""
             self.execute_button.setEnabled(True)
-            self.execute_button.setText("Befehl ausführen")
+            self.execute_button.setText(translate("client_ui.execute", getattr(getattr(self, "window", None), "ui_language", "de")))
             self.input_line.setPlaceholderText("")
             self.interaction_prompt_active = False
             self._interaction_prompt_tail = ""
             self._interaction_prompt_text = ""
             self._awaiting_command_completion = False
             engine_label = self.window.terminal_engine_label_for_process(getattr(self, "process", None))
-            self.window.statusBar().showMessage(f"Shell-Backend: {self.window.shell_backend_label(self.shell_type)} | Engine: {engine_label}")
+            self.window.statusBar().showMessage(translate("status.backend", getattr(getattr(self, "window", None), "ui_language", "de")).format(backend=self.window.shell_backend_label(self.shell_type), engine=engine_label))
 
     def password_prompt_patterns(self):
         """Erkennungsregeln für interaktive Passwortabfragen.
@@ -6273,8 +6317,8 @@ class ShellDeckTerminalWidget(QWidget):
             return False
         self.password_prompt_active = True
         self._clear_password_input_buffer()
-        self.input_line.setPlaceholderText("Passwort wird angefordert – Eingabe wird maskiert und nicht gespeichert")
-        self.execute_button.setText("Passwort senden")
+        self.input_line.setPlaceholderText(translate("terminal_ui.pass_placeholder", getattr(getattr(self, "window", None), "ui_language", "de")))
+        self.execute_button.setText(translate("terminal_ui.pass_send", getattr(getattr(self, "window", None), "ui_language", "de")))
         self.execute_button.setEnabled(True)
         if open_dialog and not getattr(self, "_password_dialog_open", False):
             # sudo gibt den Prompt ohne Zeilenumbruch aus. Ein kurzer Delay sorgt
@@ -6295,7 +6339,7 @@ class ShellDeckTerminalWidget(QWidget):
         self._password_prompt_tail = ""
         self._clear_password_input_buffer()
         self.input_line.setPlaceholderText("")
-        self.execute_button.setText("Befehl ausführen")
+        self.execute_button.setText(translate("client_ui.execute", getattr(getattr(self, "window", None), "ui_language", "de")))
         self.execute_button.setEnabled(True)
         if status_message:
             try:
@@ -6340,26 +6384,27 @@ class ShellDeckTerminalWidget(QWidget):
 
         self._password_dialog_open = True
         dialog = QDialog(self)
-        dialog.setWindowTitle("Passwort benötigt")
+        dialog.setWindowTitle(translate("terminal_ui.pass_title", getattr(getattr(self, "window", None), "ui_language", "de")))
         dialog.setModal(True)
 
         layout = QVBoxLayout(dialog)
         label = QLabel(
-            "Die laufende Shell fordert ein Passwort an.\n"
-            "Es wird direkt an den Prozess gesendet und nicht im Verlauf gespeichert."
+            translate("terminal_ui.pass_explain", getattr(getattr(self, "window", None), "ui_language", "de"))
         )
         label.setWordWrap(True)
         layout.addWidget(label)
 
         password_edit = QLineEdit(dialog)
         password_edit.setEchoMode(QLineEdit.EchoMode.Password)
-        password_edit.setPlaceholderText("Passwort eingeben")
+        password_edit.setPlaceholderText(translate("terminal_ui.pass_enter", getattr(getattr(self, "window", None), "ui_language", "de")))
         layout.addWidget(password_edit)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             parent=dialog,
         )
+        from shelldeck_i18n_dialogs import localize_dialog_buttons
+        localize_dialog_buttons(dialog, getattr(getattr(self, "window", None), "ui_language", "de"))
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
@@ -6377,36 +6422,36 @@ class ShellDeckTerminalWidget(QWidget):
                     if self.visible_output_waits_for_password():
                         self.send_password_input(password)
                     else:
-                        self.reset_password_prompt_mode("Veraltete Passworteingabe ignoriert")
+                        self.reset_password_prompt_mode(translate("terminal_ui.pass_stale", getattr(getattr(self, "window", None), "ui_language", "de")))
                 else:
                     # Leere OK-Klicks nicht als Passwort senden. Genau das kann
                     # bei sudo sonst wie ein falscher erster Versuch wirken und
                     # eine zweite Passwortabfrage erzeugen.
-                    self.window.show_status("Leere Passworteingabe ignoriert")
+                    self.window.show_status(translate("terminal_ui.pass_empty", getattr(getattr(self, "window", None), "ui_language", "de")))
                     if self.visible_output_waits_for_password():
                         self.activate_password_prompt_mode(open_dialog=False)
                     else:
                         self.reset_password_prompt_mode()
             else:
-                self.output_area.append("\n[Passworteingabe abgebrochen]\n")
+                self.output_area.append("\n[" + translate("terminal_ui.pass_cancel", getattr(getattr(self, "window", None), "ui_language", "de")) + "]\n")
                 self.reset_password_prompt_mode()
         finally:
             self._password_dialog_open = False
 
     def send_password_input(self, password):
         if self.process is None or self.process.state() != QProcess.ProcessState.Running:
-            self.output_area.append("\nShell ist nicht aktiv; Passwort wurde nicht gesendet.\n")
+            self.output_area.append("\n" + translate("terminal_ui.pass_inactive", getattr(getattr(self, "window", None), "ui_language", "de")) + "\n")
             self.reset_password_prompt_mode()
             return
         if not self.visible_output_waits_for_password():
             # The prompt has disappeared since the dialog/input mode was opened.
             # Do not write the secret to the normal shell.
-            self.reset_password_prompt_mode("Veraltete Passworteingabe ignoriert")
+            self.reset_password_prompt_mode(translate("terminal_ui.pass_stale", getattr(getattr(self, "window", None), "ui_language", "de")))
             return
         payload = str(password or "") + "\n"
         self.process.write(self.encode_process_input(payload))
         self.process.waitForBytesWritten(1000)
-        self.reset_password_prompt_mode("Passwort wurde an den laufenden Prozess gesendet")
+        self.reset_password_prompt_mode(translate("terminal_ui.pass_sent", getattr(getattr(self, "window", None), "ui_language", "de")))
 
     def shell_prompt_patterns(self):
         return [
@@ -6725,14 +6770,14 @@ class ShellDeckTerminalWidget(QWidget):
         if clear_input:
             self.input_line.clear()
         if self._interaction_prompt_text:
-            self.input_line.setPlaceholderText("Antwort/Eingabe an laufenden Prozess senden …")
+            self.input_line.setPlaceholderText(translate("terminal_ui.answer_placeholder", getattr(getattr(self, "window", None), "ui_language", "de")))
         else:
-            self.input_line.setPlaceholderText("Eingabe wird roh an den laufenden Prozess gesendet …")
-        self.execute_button.setText("Eingabe senden" if not self._interaction_prompt_text else "Antwort senden")
+            self.input_line.setPlaceholderText(translate("terminal_ui.raw_placeholder", getattr(getattr(self, "window", None), "ui_language", "de")))
+        self.execute_button.setText(translate("terminal_ui.input_send", getattr(getattr(self, "window", None), "ui_language", "de")) if not self._interaction_prompt_text else translate("terminal_ui.answer_send", getattr(getattr(self, "window", None), "ui_language", "de")))
         self.execute_button.setEnabled(True)
         self.update_input_prompt_label()
         try:
-            self.window.show_status(status_message or "Laufender Prozess wartet möglicherweise auf Eingabe")
+            self.window.show_status(status_message or translate("terminal_ui.process_wait", getattr(getattr(self, "window", None), "ui_language", "de")))
         except Exception:
             pass
         return True
@@ -6744,7 +6789,7 @@ class ShellDeckTerminalWidget(QWidget):
         if not getattr(self, "password_prompt_active", False) and not getattr(self, "client_mode_active", False):
             self.input_line.clear()
             self.input_line.setPlaceholderText("")
-            self.execute_button.setText("Befehl ausführen")
+            self.execute_button.setText(translate("client_ui.execute", getattr(getattr(self, "window", None), "ui_language", "de")))
             self.execute_button.setEnabled(True)
             self.update_input_prompt_label()
         if status_message:
@@ -6820,7 +6865,7 @@ class ShellDeckTerminalWidget(QWidget):
 
         if self.process.state() != QProcess.ProcessState.Running:
             self.output_area.append(
-                f"Shell ist nicht aktiv: {self.process.errorString() or 'Prozess wurde beendet.'}"
+                translate("status.shell_error", getattr(getattr(self, "window", None), "ui_language", "de")).format(error=self.process.errorString() or translate("status.process_ended", getattr(getattr(self, "window", None), "ui_language", "de")))
             )
             self.set_client_mode(False)
             return
@@ -7070,7 +7115,7 @@ class ShellDeckTerminalWidget(QWidget):
                 else:
                     self._clear_password_input_buffer()
             else:
-                self.reset_password_prompt_mode("Veraltete Passworteingabe ignoriert")
+                self.reset_password_prompt_mode(translate("terminal_ui.pass_stale", getattr(getattr(self, "window", None), "ui_language", "de")))
             return
 
         if getattr(self, "_qprocess_bash_batch", False) and getattr(self, "_bash_completion_pending", False):
@@ -7131,8 +7176,7 @@ class ShellDeckTerminalWidget(QWidget):
         composed = self.compose_pty_command_sequence(commands_with_origin)
         if composed is not None:
             if self.process.state() != QProcess.ProcessState.Running:
-                self.output_area.append("Shell ist nicht aktiv: " +
-                                        (self.process.errorString() or "Prozess wurde beendet."))
+                self.output_area.append(translate("status.shell_error", getattr(getattr(self, "window", None), "ui_language", "de")).format(error=self.process.errorString() or translate("status.process_ended", getattr(getattr(self, "window", None), "ui_language", "de"))))
                 return
             self.start_command_task(command_text, composed, prefix_text)
             self._auto_vt_for_direct_command(command_text)
@@ -7166,7 +7210,7 @@ class ShellDeckTerminalWidget(QWidget):
                 self.update_input_prompt_label()
             elif self.process.state() != QProcess.ProcessState.Running:
                 self.output_area.append(
-                    f"Shell ist nicht aktiv: {self.process.errorString() or 'Prozess wurde beendet.'}"
+                    translate("status.shell_error", getattr(getattr(self, "window", None), "ui_language", "de")).format(error=self.process.errorString() or translate("status.process_ended", getattr(getattr(self, "window", None), "ui_language", "de")))
                 )
                 if is_user_command and task_started:
                     self.finish_active_command_task(status="Fehler")
@@ -7676,20 +7720,32 @@ class ShellDeckTerminalWidget(QWidget):
         if previous_identity is not None and identity is None and foreground_probe_succeeded:
             self._reset_stale_foreground_mouse_modes()
         if identity:
-            guide = GUIDES[identity[0]]
-            self._assist_name.setText(f"{guide.label} läuft")
-            self._assist_exit.setText(guide.primary_label)
-            self._assist_exit.setToolTip(
-                "Nur diese Sitzung trennen (laufende Programme bleiben erhalten)."
-                if guide.primary_label == "Trennen" else
-                "Nur den erkannten Vordergrundprozess regulär beenden."
-            )
+            self.refresh_assist_language()
             self._assist_more.setVisible(identity[0] == "vim")
             self._assist_panel.show()
             getattr(self, "_vt_trace_event", lambda *_a, **_kw: None)("assist_panel", visible=True)
         else:
             self._assist_panel.hide()
             getattr(self, "_vt_trace_event", lambda *_a, **_kw: None)("assist_panel", visible=False)
+
+    def refresh_assist_language(self):
+        language = getattr(getattr(self, "window", None), "ui_language", "de")
+        self._assist_help.setText(translate("terminal_extra.help", language))
+        self._assist_help.setToolTip(translate("terminal_extra.help_tip", language))
+        self._assist_more.setText(translate("terminal_extra.more", language))
+        identity = getattr(self, "_assist_identity", None)
+        guide = GUIDES.get(identity[0]) if identity else None
+        if guide is None:
+            self._assist_exit.setText(translate("terminal_extra.exit", language))
+            self._assist_exit.setToolTip(translate("terminal_extra.exit_tip", language))
+            return
+        self._assist_name.setText(translate("terminal_extra.running", language).format(name=guide.label))
+        if guide.primary_label == "Trennen":
+            self._assist_exit.setText(translate("terminal_extra.detach", language))
+            self._assist_exit.setToolTip(translate("terminal_extra.detach_tip", language))
+        else:
+            self._assist_exit.setText(translate("terminal_extra.exit", language))
+            self._assist_exit.setToolTip(translate("terminal_extra.regular_exit_tip", language))
 
     def _checked_detected_program(self):
         """Unmittelbar vor der Aktion sicherstellen, dass der Job noch derselbe ist."""
@@ -7743,20 +7799,20 @@ class ShellDeckTerminalWidget(QWidget):
         if guide is None or guide.name != "vim":
             return
         menu = QMenu(self)
-        save = menu.addAction("Speichern und beenden (:wq)")
-        discard = menu.addAction("Ohne Speichern beenden (:q!) …")
-        selected = menu.exec(self._assist_more.mapToGlobal(self._assist_more.rect().bottomLeft()))
-        if selected is save:
-            self._send_assist_input(b"\x1b:wq\r")
-        elif selected is discard:
-            result = QMessageBox.warning(
-                self, "Ungespeicherte Änderungen verwerfen?",
-                "Alle ungespeicherten Änderungen in Vim gehen verloren. Fortfahren?",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if result == QMessageBox.StandardButton.Yes:
-                self._send_assist_input(b"\x1b:q!\r")
+        try:
+            save = menu.addAction(translate("terminal_extra.save_exit", getattr(getattr(self, "window", None), "ui_language", "de")))
+            discard = menu.addAction(translate("terminal_extra.discard_exit", getattr(getattr(self, "window", None), "ui_language", "de")))
+            selected = menu.exec(self._assist_more.mapToGlobal(self._assist_more.rect().bottomLeft()))
+            if selected is save:
+                self._send_assist_input(b"\x1b:wq\r")
+            elif selected is discard:
+                from shelldeck_i18n_dialogs import localized_question
+                if localized_question(self, translate("terminal_extra.discard_title", getattr(getattr(self, "window", None), "ui_language", "de")),
+                        translate("terminal_extra.discard_question", getattr(getattr(self, "window", None), "ui_language", "de")),
+                        getattr(getattr(self, "window", None), "ui_language", "de"), default_no=True, warning=True):
+                    self._send_assist_input(b"\x1b:q!\r")
+        finally:
+            menu.deleteLater()
         if self.terminal_grid is not None:
             self.terminal_grid.setFocus()
 

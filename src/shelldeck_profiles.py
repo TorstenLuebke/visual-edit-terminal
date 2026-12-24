@@ -82,7 +82,7 @@ def normalize_profiles(profiles):
     return result
 
 
-def profile_display_label(profile):
+def profile_display_label(profile, *, startup_label="Startbefehl"):
     profile = normalize_profile(profile)
     parts = [profile["name"]]
     details = []
@@ -95,7 +95,7 @@ def profile_display_label(profile):
     if profile["ollama_model"]:
         details.append(f"Ollama: {profile['ollama_model']}")
     if profile["startup_command"]:
-        details.append("Startbefehl")
+        details.append(startup_label)
 
     if details:
         parts.append(" — " + " | ".join(details))

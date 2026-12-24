@@ -1,4 +1,5 @@
 import csv
+from shelldeck_i18n import translate
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -11,6 +12,26 @@ from PySide6.QtWidgets import (
 
 
 COLUMNS = ("Datum", "Zeit", "Status", "Shell", "Befehl", "Ordner", "Dauer", "Exit-Code")
+
+
+def history_status_labels(language):
+    return {
+        "alle": translate("hist.all", language),
+        "erfolgreich": translate("hist.success", language),
+        "fehler": translate("hist.error", language),
+        "abgebrochen": translate("hist.cancelled", language),
+        "unbekannt": translate("hist.unknown", language),
+        "läuft": translate("hist.running", language),
+    }
+
+
+def history_columns(language):
+    return (
+        translate("hist.date", language), translate("hist.time", language),
+        translate("hist.status", language), translate("hist.shell", language),
+        translate("hist.command", language), translate("hist.folder", language),
+        translate("hist.duration", language), translate("hist.exit", language),
+    )
 
 
 def command_text(entry):
@@ -32,6 +53,7 @@ class CommandHistoryModel(QAbstractTableModel):
         super().__init__(owner)
         self.owner = owner
         self.entries = []
+        self.language = "de"
 
     def set_entries(self, entries):
         self.beginResetModel()
@@ -46,7 +68,7 @@ class CommandHistoryModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
         if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Horizontal:
-            return COLUMNS[section]
+            return history_columns(self.language)[section] if 0 <= section < len(COLUMNS) else None
         return None
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
@@ -68,6 +90,8 @@ class CommandHistoryModel(QAbstractTableModel):
             "" if exit_code is None else str(exit_code),
         )
         if role == Qt.ItemDataRole.DisplayRole:
+            if index.column() == 2:
+                return history_status_labels(self.language).get(values[2].casefold(), values[2])
             return values[index.column()]
         if role == Qt.ItemDataRole.UserRole:
             if index.column() in (0, 1):
@@ -119,29 +143,32 @@ class CommandHistoryDialog(QDialog):
     def __init__(self, owner):
         super().__init__(owner)
         self.owner = owner
-        self.setWindowTitle("Befehlsverlauf durchsuchen")
         self.resize(1100, 650)
         self.setModal(False)
 
         layout = QVBoxLayout(self)
         filters = QHBoxLayout()
         self.search = QLineEdit(self)
-        self.search.setPlaceholderText("Befehl oder Ordner durchsuchen")
         self.status = QComboBox(self)
-        self.status.addItems(["alle", "erfolgreich", "Fehler", "abgebrochen"])
+        for value in ("alle", "erfolgreich", "fehler", "abgebrochen"):
+            self.status.addItem(value, value)
         self.shell = QComboBox(self)
         self.from_date = QDateEdit(QDate.currentDate().addDays(-30), self)
         self.to_date = QDateEdit(QDate.currentDate(), self)
         for edit in (self.from_date, self.to_date):
             edit.setCalendarPopup(True)
         filters.addWidget(self.search, 1)
-        filters.addWidget(QLabel("Status:"))
+        self.status_label = QLabel(self)
+        filters.addWidget(self.status_label)
         filters.addWidget(self.status)
-        filters.addWidget(QLabel("Shell:"))
+        self.shell_label = QLabel(self)
+        filters.addWidget(self.shell_label)
         filters.addWidget(self.shell)
-        filters.addWidget(QLabel("Von:"))
+        self.from_label = QLabel(self)
+        filters.addWidget(self.from_label)
         filters.addWidget(self.from_date)
-        filters.addWidget(QLabel("Bis:"))
+        self.to_label = QLabel(self)
+        filters.addWidget(self.to_label)
         filters.addWidget(self.to_date)
         layout.addLayout(filters)
 
@@ -161,39 +188,68 @@ class CommandHistoryDialog(QDialog):
         self.count_label = QLabel(self)
         footer.addWidget(self.count_label)
         footer.addStretch(1)
-        export_button = QPushButton("Als CSV exportieren", self)
-        export_button.clicked.connect(self.export_csv)
-        footer.addWidget(export_button)
+        self.export_button = QPushButton(self)
+        self.export_button.clicked.connect(self.export_csv)
+        footer.addWidget(self.export_button)
         layout.addLayout(footer)
 
         self.search.textChanged.connect(self.update_filter)
-        self.status.currentTextChanged.connect(self.update_filter)
-        self.shell.currentTextChanged.connect(self.update_filter)
+        self.status.currentIndexChanged.connect(self.update_filter)
+        self.shell.currentIndexChanged.connect(self.update_filter)
         self.from_date.dateChanged.connect(self.update_filter)
         self.to_date.dateChanged.connect(self.update_filter)
+        self.set_ui_language(getattr(owner, "ui_language", "de"))
         self.refresh()
+
+    def set_ui_language(self, language):
+        self.language = language
+        self.setWindowTitle(translate("hist.title", language))
+        self.search.setPlaceholderText(translate("hist.search", language))
+        self.status_label.setText(translate("hist.status", language) + ":")
+        self.shell_label.setText(translate("hist.shell", language) + ":")
+        self.from_label.setText(translate("hist.from", language))
+        self.to_label.setText(translate("hist.to", language))
+        self.export_button.setText(translate("hist.export", language))
+        labels = history_status_labels(language)
+        for combo in (self.status, self.shell):
+            previous = combo.blockSignals(True)
+            try:
+                for index in range(combo.count()):
+                    value = combo.itemData(index)
+                    if combo is self.status or value == "alle":
+                        combo.setItemText(index, labels.get(value, value))
+            finally:
+                combo.blockSignals(previous)
+        self.model.language = language
+        self.model.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, len(COLUMNS) - 1)
+        if self.model.rowCount():
+            self.model.dataChanged.emit(self.model.index(0, 2),
+                                        self.model.index(self.model.rowCount() - 1, 2),
+                                        [Qt.ItemDataRole.DisplayRole])
+        self.update_filter()
 
     def refresh(self):
         entries = list(getattr(self.owner, "command_history_entries", []))
         self.model.set_entries(entries)
         shells = sorted({str(item.get("shell_type") or "").strip() for item in entries if str(item.get("shell_type") or "").strip()})
-        current = self.shell.currentText() or "alle"
+        current = self.shell.currentData() or "alle"
         self.shell.blockSignals(True)
         self.shell.clear()
-        self.shell.addItem("alle")
-        self.shell.addItems(shells)
-        self.shell.setCurrentText(current if current in ["alle", *shells] else "alle")
+        self.shell.addItem(translate("hist.all", self.language), "alle")
+        for shell in shells:
+            self.shell.addItem(shell, shell)
+        self.shell.setCurrentIndex(max(0, self.shell.findData(current)))
         self.shell.blockSignals(False)
         self.update_filter()
 
     def update_filter(self):
         self.proxy.search_text = self.search.text().strip().casefold()
-        self.proxy.status_text = self.status.currentText().casefold()
-        self.proxy.shell_text = self.shell.currentText().casefold()
+        self.proxy.status_text = str(self.status.currentData() or "alle").casefold()
+        self.proxy.shell_text = str(self.shell.currentData() or "alle").casefold()
         self.proxy.date_from = self.from_date.date()
         self.proxy.date_to = self.to_date.date()
         self.proxy.invalidateFilter()
-        self.count_label.setText(f"{self.proxy.rowCount()} Einträge")
+        self.count_label.setText(translate("hist.count", self.language).format(count=self.proxy.rowCount()))
 
     def selected_entry(self):
         index = self.table.currentIndex()
@@ -212,10 +268,11 @@ class CommandHistoryDialog(QDialog):
     def show_context_menu(self, pos):
         entry = self.selected_entry()
         menu = QMenu(self)
-        load_action = QAction("In Eingabe übernehmen", self)
-        copy_action = QAction("In Zwischenablage kopieren", self)
-        delete_action = QAction("Eintrag löschen", self)
-        delete_filtered_action = QAction("Alle gefilterten löschen", self)
+        language = getattr(self.owner, "ui_language", "de")
+        load_action = QAction(translate("history.load", language), menu)
+        copy_action = QAction(translate("history.clipboard", language), menu)
+        delete_action = QAction(translate("history.delete_entry", language), menu)
+        delete_filtered_action = QAction(translate("history.delete_filtered", language), menu)
         load_action.setEnabled(entry is not None)
         copy_action.setEnabled(entry is not None)
         delete_action.setEnabled(entry is not None)
@@ -225,7 +282,10 @@ class CommandHistoryDialog(QDialog):
         delete_filtered_action.triggered.connect(self.delete_filtered)
         for action in (load_action, copy_action, delete_action, delete_filtered_action):
             menu.addAction(action)
-        menu.exec(self.table.viewport().mapToGlobal(pos))
+        try:
+            menu.exec(self.table.viewport().mapToGlobal(pos))
+        finally:
+            menu.deleteLater()
 
     def delete_entries(self, entries):
         identities = {id(item) for item in entries}
@@ -242,7 +302,7 @@ class CommandHistoryDialog(QDialog):
         self.delete_entries(entries)
 
     def export_csv(self):
-        path, _ = QFileDialog.getSaveFileName(self, "Befehlsverlauf exportieren", "befehlsverlauf.csv", "CSV-Dateien (*.csv)")
+        path, _ = QFileDialog.getSaveFileName(self, translate("hist.export_title", self.language), "befehlsverlauf.csv", translate("hist.export_filter", self.language))
         if not path:
             return
         try:
@@ -252,6 +312,9 @@ class CommandHistoryDialog(QDialog):
                 for row in range(self.proxy.rowCount()):
                     source = self.proxy.mapToSource(self.proxy.index(row, 0))
                     entry = self.model.entries[source.row()]
-                    writer.writerow([self.model.data(self.model.index(source.row(), column)) for column in range(len(COLUMNS))])
+                    # Keep the existing CSV schema and stored status independent of UI language.
+                    writer.writerow([str(entry.get("status") or "") if column == 2 else
+                                     self.model.data(self.model.index(source.row(), column))
+                                     for column in range(len(COLUMNS))])
         except OSError as exc:
-            self.owner.show_status(f"Befehlsverlauf konnte nicht exportiert werden: {exc}")
+            self.owner.show_status(translate("hist.export_error", self.language).format(error=exc))

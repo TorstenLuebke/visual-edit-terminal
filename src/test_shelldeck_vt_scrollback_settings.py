@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 
+from shelldeck_i18n import translate
 from shelldeck_scrollback import (
     DEFAULT_VT_SCROLLBACK_LINES, MAX_VT_SCROLLBACK_LINES,
     MIN_VT_SCROLLBACK_LINES, normalize_vt_scrollback_lines,
@@ -25,10 +26,11 @@ class VtScrollbackSettingsTests(unittest.TestCase):
         class FakeDialog:
             response = (550, True)
             @classmethod
-            def getInt(cls, *_args):
+            def getInt(cls, *_args, **_kwargs):
                 return cls.response
         context = {
-            "QInputDialog": FakeDialog,
+            "localized_int_input": FakeDialog.getInt,
+            "translate": translate,
             "normalize_vt_scrollback_lines": normalize_vt_scrollback_lines,
             "MIN_VT_SCROLLBACK_LINES": MIN_VT_SCROLLBACK_LINES,
             "MAX_VT_SCROLLBACK_LINES": MAX_VT_SCROLLBACK_LINES,

@@ -14,8 +14,14 @@ class BatchRecoveryTests(unittest.TestCase):
         self.assertIn('process_is_running', ast.unparse(METHOD))
 
     def test_requires_explicit_confirmation(self):
-        self.assertIn('QMessageBox.question', ast.unparse(METHOD))
-        self.assertIn('QMessageBox.StandardButton.No', ast.unparse(METHOD))
+        source = ast.unparse(METHOD)
+        self.assertIn('localized_question', source)
+        self.assertIn('default_no=True', source)
+        dialog = ast.parse(pathlib.Path(__file__).with_name('shelldeck_i18n_dialogs.py').read_text(encoding='utf-8'))
+        question = next(n for n in dialog.body if isinstance(n, ast.FunctionDef) and n.name == 'localized_question')
+        self.assertIn('dialog.setDefaultButton(QMessageBox.StandardButton.No)', ast.unparse(question))
+        self.assertIn('dialog.setEscapeButton(QMessageBox.StandardButton.No)', ast.unparse(question))
+        self.assertIn('dialog.exec() == QMessageBox.StandardButton.Yes', ast.unparse(question))
 
     def test_context_menu_offers_recovery(self):
         menu = next(n for n in CLASS.body if isinstance(n, ast.FunctionDef) and n.name == 'show_terminal_context_menu')

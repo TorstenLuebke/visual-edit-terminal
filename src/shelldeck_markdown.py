@@ -4,6 +4,8 @@ import html
 import re
 from typing import Any, Dict, List
 
+from shelldeck_i18n import translate
+
 
 _CODE_FENCE_RE = re.compile(r"```([A-Za-z0-9_+.#-]*)\s*\n(.*?)```", re.DOTALL)
 
@@ -56,7 +58,7 @@ def _paragraph_html(text: str) -> str:
     return escaped.replace("\n", "<br>")
 
 
-def markdown_to_html(markdown_text: Any) -> str:
+def markdown_to_html(markdown_text: Any, ui_language: str = "de") -> str:
     """Render a small safe Markdown subset for QTextEdit.
 
     The renderer is intentionally conservative: normal text is escaped and
@@ -93,7 +95,7 @@ def markdown_to_html(markdown_text: Any) -> str:
             "<td align='right'>"
             f"<a href='{copy_href}' style='background-color:#263244; color:#BFDBFE; "
             "border:1px solid #475569; border-radius:6px; padding:3px 9px; "
-            "text-decoration:none; font-weight:bold; font-size:9pt;'>Kopieren</a>"
+            f"text-decoration:none; font-weight:bold; font-size:9pt;'>{html.escape(translate('ai_ui.copy', ui_language))}</a>"
             "</td>"
             "</tr></table>"
             "</td>"
@@ -126,8 +128,8 @@ def markdown_to_html(markdown_text: Any) -> str:
     return "".join(parts)
 
 
-def ollama_answer_to_html(answer: Any) -> str:
-    body = markdown_to_html(answer)
+def ollama_answer_to_html(answer: Any, ui_language: str = "de") -> str:
+    body = markdown_to_html(answer, ui_language)
     if not body:
         return ""
     return (

@@ -48,6 +48,9 @@ class IntegrationResult:
     changed: bool
     message: str
     details: str = ""
+    message_key: str = ""
+    detail_output: str = ""
+    detail_command: str = ""
 
 
 @dataclass
@@ -178,26 +181,26 @@ def get_linux_terminal_alternative_status(
 ) -> IntegrationResult:
     """Ermittelt, ob und wie ShellDeck als ``x-terminal-emulator`` registriert ist."""
     if not is_linux():
-        return IntegrationResult(False, False, "Nur unter Linux verfügbar.")
+        return IntegrationResult(False, False, "Nur unter Linux verfügbar.", message_key='integration.linux_only')
     ua = find_update_alternatives()
     if ua is None:
         return IntegrationResult(
             False, False,
             "»update-alternatives« ist nicht verfügbar. Die Terminal-Registrierung "
-            "wird auf diesem System nicht unterstützt.",
+            "wird auf diesem System nicht unterstützt.", message_key='integration.no_alternatives',
         )
     launcher = launcher_path or default_linux_launcher_path()
     try:
         result = _run_process([ua, "--query", LINUX_ALTERNATIVE_NAME])
     except (OSError, subprocess.SubprocessError) as exc:
         return IntegrationResult(False, False,
-                                 "Status konnte nicht ermittelt werden.", str(exc))
+                                 "Status konnte nicht ermittelt werden.", str(exc), message_key='integration.status_error')
     if result.returncode != 0:
         # Kein Eintrag vorhanden -> Gruppe existiert noch nicht.
         return IntegrationResult(
             True, False,
             "ShellDeck ist derzeit nicht als Terminal-Alternative registriert.",
-            (result.stderr or "").strip(),
+            (result.stderr or "").strip(), message_key='integration.not_registered',
         )
     text = result.stdout or ""
     registered = launcher in text
@@ -209,12 +212,15 @@ def get_linux_terminal_alternative_status(
     is_selected = bool(selected_value) and selected_value == launcher
     if registered and is_selected:
         msg = "ShellDeck ist registriert und aktuell als Standardterminal ausgewählt."
+        message_key = 'integration.selected'
     elif registered:
         msg = ("ShellDeck ist als Terminal-Alternative registriert, aber nicht als "
                "Standard ausgewählt.")
+        message_key = 'integration.registered'
     else:
         msg = "ShellDeck ist derzeit nicht als Terminal-Alternative registriert."
-    return IntegrationResult(True, False, msg, text.strip())
+        message_key = 'integration.not_registered'
+    return IntegrationResult(True, False, msg, text.strip(), message_key=message_key)
 
 
 def install_linux_terminal_alternative(
@@ -228,13 +234,13 @@ def install_linux_terminal_alternative(
     erneute Registrierung mit gleichem Pfad aktualisiert nur die Priorität.
     """
     if not is_linux():
-        return IntegrationResult(False, False, "Nur unter Linux verfügbar.")
+        return IntegrationResult(False, False, "Nur unter Linux verfügbar.", message_key='integration.linux_only')
     ua = find_update_alternatives()
     if ua is None:
         return IntegrationResult(
             False, False,
             "»update-alternatives« ist nicht verfügbar. Die Registrierung wird "
-            "auf diesem System nicht unterstützt.",
+            "auf diesem System nicht unterstützt.", message_key='integration.no_alternatives',
         )
     launcher = launcher_path or default_linux_launcher_path()
     command = build_install_alternative_command(launcher, priority, ua)
@@ -245,7 +251,7 @@ def install_linux_terminal_alternative(
                 False, False,
                 "»pkexec« ist nicht verfügbar. Bitte den Befehl manuell mit "
                 "Administratorrechten ausführen.",
-                " ".join(build_install_alternative_command(launcher, priority)),
+                " ".join(build_install_alternative_command(launcher, priority)), message_key='integration.no_pkexec',
             )
         command = [pkexec] + command
     try:
@@ -254,22 +260,24 @@ def install_linux_terminal_alternative(
         return IntegrationResult(
             False, False,
             "Die Registrierung konnte nicht ausgeführt werden.",
-            str(exc),
+            str(exc), message_key='integration.register_error',
         )
     if result.returncode == 0:
         return IntegrationResult(
             True, True,
             "ShellDeck wurde als Terminal-Alternative registriert. Das bisherige "
             "Standardterminal bleibt unverändert.",
-            (result.stdout or "").strip(),
+            (result.stdout or "").strip(), message_key='integration.registered_ok',
         )
     # Häufigster Fehlerfall: fehlende Rechte.
-    hint = ("Fehlende Berechtigung. Bitte mit Administratorrechten ausführen:\n"
-            "sudo " + " ".join(build_install_alternative_command(launcher, priority)))
+    detail_command = "sudo " + " ".join(build_install_alternative_command(launcher, priority))
+    hint = "Fehlende Berechtigung. Bitte mit Administratorrechten ausführen:\n" + detail_command
     return IntegrationResult(
         False, False,
         "Die Registrierung ist fehlgeschlagen (vermutlich fehlende Rechte).",
         (result.stderr or "").strip() + "\n\n" + hint,
+        message_key='integration.register_failed',
+        detail_output=(result.stderr or "").strip(), detail_command=detail_command,
     )
 
 
@@ -279,12 +287,12 @@ def remove_linux_terminal_alternative(
 ) -> IntegrationResult:
     """Entfernt genau die ShellDeck-Alternative. Idempotent."""
     if not is_linux():
-        return IntegrationResult(False, False, "Nur unter Linux verfügbar.")
+        return IntegrationResult(False, False, "Nur unter Linux verfügbar.", message_key='integration.linux_only')
     ua = find_update_alternatives()
     if ua is None:
         return IntegrationResult(
             False, False,
-            "»update-alternatives« ist nicht verfügbar.",
+            "»update-alternatives« ist nicht verfügbar.", message_key='integration.no_alternatives',
         )
     launcher = launcher_path or default_linux_launcher_path()
     command = build_remove_alternative_command(launcher, ua)
@@ -295,7 +303,7 @@ def remove_linux_terminal_alternative(
                 False, False,
                 "»pkexec« ist nicht verfügbar. Bitte den Befehl manuell mit "
                 "Administratorrechten ausführen.",
-                " ".join(build_remove_alternative_command(launcher)),
+                " ".join(build_remove_alternative_command(launcher)), message_key='integration.no_pkexec',
             )
         command = [pkexec] + command
     try:
@@ -304,21 +312,23 @@ def remove_linux_terminal_alternative(
         return IntegrationResult(
             False, False,
             "Das Entfernen konnte nicht ausgeführt werden.",
-            str(exc),
+            str(exc), message_key='integration.remove_error',
         )
     if result.returncode == 0:
         return IntegrationResult(
             True, True,
             "Die ShellDeck-Terminal-Alternative wurde entfernt. Andere Terminals "
             "bleiben unverändert.",
-            (result.stdout or "").strip(),
+            (result.stdout or "").strip(), message_key='integration.removed_ok',
         )
-    hint = ("Fehlende Berechtigung. Bitte mit Administratorrechten ausführen:\n"
-            "sudo " + " ".join(build_remove_alternative_command(launcher)))
+    detail_command = "sudo " + " ".join(build_remove_alternative_command(launcher))
+    hint = "Fehlende Berechtigung. Bitte mit Administratorrechten ausführen:\n" + detail_command
     return IntegrationResult(
         False, False,
         "Das Entfernen ist fehlgeschlagen (vermutlich fehlende Rechte).",
         (result.stderr or "").strip() + "\n\n" + hint,
+        message_key='integration.remove_failed',
+        detail_output=(result.stderr or "").strip(), detail_command=detail_command,
     )
 
 
@@ -396,7 +406,7 @@ def get_windows_explorer_integration_status(
 ) -> IntegrationResult:
     """Prüft, ob das ShellDeck-Kontextmenü existiert und aktuell ist."""
     if not is_windows():
-        return IntegrationResult(False, False, "Nur unter Windows verfügbar.")
+        return IntegrationResult(False, False, "Nur unter Windows verfügbar.", message_key='integration.windows_only')
     import winreg  # nur unter Windows importieren
 
     exe = (executable_path or current_executable_path()).strip().strip('"')
@@ -408,18 +418,20 @@ def get_windows_explorer_integration_status(
     except FileNotFoundError:
         return IntegrationResult(
             True, False,
-            "Der Explorer-Eintrag »In ShellDeck öffnen« ist nicht installiert.",
+            "Der Explorer-Eintrag »In ShellDeck öffnen« ist nicht installiert.", message_key='integration.win_missing',
         )
     except OSError as exc:
         return IntegrationResult(False, False,
-                                 "Status konnte nicht gelesen werden.", str(exc))
+                                 "Status konnte nicht gelesen werden.", str(exc), message_key='integration.win_status_error')
     up_to_date = exe and exe in str(value)
     if up_to_date:
         msg = "Der Explorer-Eintrag »In ShellDeck öffnen« ist installiert und aktuell."
+        message_key = 'integration.win_current'
     else:
         msg = ("Der Explorer-Eintrag ist installiert, verweist aber auf einen anderen "
                "Programmpfad. Eine erneute Installation aktualisiert ihn.")
-    return IntegrationResult(True, False, msg, str(value))
+        message_key = 'integration.win_stale'
+    return IntegrationResult(True, False, msg, str(value), message_key=message_key)
 
 
 def install_windows_explorer_integration(
@@ -432,13 +444,13 @@ def install_windows_explorer_integration(
     Programmpfad wird korrekt aktualisiert. Erzeugt keine Duplikate.
     """
     if not is_windows():
-        return IntegrationResult(False, False, "Nur unter Windows verfügbar.")
+        return IntegrationResult(False, False, "Nur unter Windows verfügbar.", message_key='integration.windows_only')
     import winreg  # nur unter Windows importieren
 
     exe = (executable_path or current_executable_path()).strip().strip('"')
     if not exe:
         return IntegrationResult(False, False,
-                                 "Kein Programmpfad für ShellDeck ermittelbar.")
+                                 "Kein Programmpfad für ShellDeck ermittelbar.", message_key='integration.no_exe')
     # Vor dem Neuschreiben veraltete Schlüssel entfernen (auch Laufwerke), damit
     # ein abgewählter Laufwerkseintrag nicht zurückbleibt.
     _delete_windows_keys(winreg, windows_registry_key_paths(include_drives=True))
@@ -451,27 +463,27 @@ def install_windows_explorer_integration(
     except OSError as exc:
         return IntegrationResult(False, False,
                                  "Der Explorer-Eintrag konnte nicht angelegt werden.",
-                                 str(exc))
+                                 str(exc), message_key='integration.win_error')
     scope = "Ordner, Ordnerhintergründe" + (", Laufwerke" if include_drives else "")
     return IntegrationResult(
         True, True,
         "Der Explorer-Eintrag »In ShellDeck öffnen« wurde installiert (" + scope + ").",
-        exe,
+        exe, message_key=("integration.win_installed_drives" if include_drives else "integration.win_installed"),
     )
 
 
 def remove_windows_explorer_integration() -> IntegrationResult:
     """Entfernt ausschließlich die ShellDeck-eigenen Registry-Schlüssel. Idempotent."""
     if not is_windows():
-        return IntegrationResult(False, False, "Nur unter Windows verfügbar.")
+        return IntegrationResult(False, False, "Nur unter Windows verfügbar.", message_key='integration.windows_only')
     import winreg  # nur unter Windows importieren
 
     removed = _delete_windows_keys(winreg, windows_registry_key_paths(include_drives=True))
     if removed:
         return IntegrationResult(True, True,
-                                 "Der Explorer-Eintrag »In ShellDeck öffnen« wurde entfernt.")
+                                 "Der Explorer-Eintrag »In ShellDeck öffnen« wurde entfernt.", message_key='integration.win_removed')
     return IntegrationResult(True, False,
-                             "Es war kein ShellDeck-Explorer-Eintrag vorhanden.")
+                             "Es war kein ShellDeck-Explorer-Eintrag vorhanden.", message_key='integration.win_absent')
 
 
 def _delete_windows_keys(winreg, top_paths) -> bool:

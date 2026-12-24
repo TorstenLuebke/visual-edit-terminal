@@ -10,6 +10,8 @@ from html import escape
 import re
 import unicodedata
 
+from shelldeck_help_locale import help_label
+
 
 @dataclass(frozen=True)
 class HelpTopic:
@@ -91,12 +93,20 @@ def category_order(topics: tuple[HelpTopic, ...]) -> tuple[str, ...]:
     return tuple(name for name in _CATEGORIES if name in present)
 
 
-def search_topics(topics: tuple[HelpTopic, ...], query: str) -> tuple[HelpTopic, ...]:
+def category_label(category: str, language: str = "de") -> str:
+    return help_label(category, language) if category in _CATEGORIES else category
+
+
+def display_title(topic: HelpTopic, fallback_keys=()) -> str:
+    return topic.title + (" [DE]" if topic.key in fallback_keys else "")
+
+
+def search_topics(topics: tuple[HelpTopic, ...], query: str, language: str = "de") -> tuple[HelpTopic, ...]:
     words = str(query or "").casefold().split()
     if not words:
         return topics
     return tuple(t for t in topics
-                 if all(word in f"{t.title} {t.body} {t.category}".casefold()
+                 if all(word in f"{t.title} {t.body} {t.category} {category_label(t.category, language)}".casefold()
                         for word in words))
 
 
@@ -163,47 +173,56 @@ def _body_html(body: str) -> str:
     return "\n".join(parts)
 
 
-def home_html(topics: tuple[HelpTopic, ...], version_title: str = "ShellDeck") -> str:
+def home_html(topics: tuple[HelpTopic, ...], version_title: str = "ShellDeck",
+              language: str = "de", fallback_keys=()) -> str:
     contents = [f"<h1>{escape(version_title)}</h1>",
-                "<p>Willkommen in der ShellDeck-Hilfe. Wähle links ein Thema oder "
-                "verwende die Suche. Alle Seiten sind offline verfügbar.</p>"]
+                f"<p>{escape(help_label('welcome', language))}</p>"]
     for category in category_order(topics):
-        contents.append(f"<h2>{escape(category)}</h2><ul>")
+        contents.append(f"<h2>{escape(category_label(category, language))}</h2><ul>")
         for topic in topics:
             if topic.category == category:
                 contents.append(
                     f'<li><a href="help://topic/{escape(topic.key, quote=True)}">'
-                    f'{escape(topic.title)}</a></li>'
+                    f'{escape(display_title(topic, fallback_keys))}</a></li>'
                 )
         contents.append("</ul>")
-    return _shell("\n".join(contents), "ShellDeck – Hilfe")
+    if fallback_keys:
+        contents.append(f"<p>[DE] {escape(help_label('fallback', language))}</p>")
+    return _shell("\n".join(contents), "ShellDeck – " + help_label('title', language))
 
 
-def topic_html(topic: HelpTopic, topics: tuple[HelpTopic, ...]) -> str:
+def topic_html(topic: HelpTopic, topics: tuple[HelpTopic, ...],
+               language: str = "de", fallback_keys=()) -> str:
     index = topics.index(topic)
-    blocks = ["<p><a href='help://home'>&larr; Zur Themenübersicht</a></p>",
-              f"<p class='quiet'>{escape(topic.category)}</p>",
-              f"<h1>{escape(topic.title)}</h1>", _body_html(topic.body),
-              "<hr/>", "<p class='meta'>"]
+    blocks = [f"<p><a href='help://home'>&larr; {escape(help_label('home', language))}</a></p>",
+              f"<p class='quiet'>{escape(category_label(topic.category, language))}</p>",
+              f"<h1>{escape(display_title(topic, fallback_keys))}</h1>"]
+    if topic.key in fallback_keys:
+        blocks.append(f"<p><b>{escape(help_label('fallback', language))}</b></p>")
+    blocks.extend((_body_html(topic.body), "<hr/>", "<p class='meta'>"))
     if index:
         previous = topics[index - 1]
-        blocks.append(f'<a href="help://topic/{escape(previous.key)}">&larr; Vorheriges Thema</a>')
+        blocks.append(f'<a href="help://topic/{escape(previous.key)}">&larr; '
+                      f'{escape(help_label("previous_topic", language))}</a>')
     if index + 1 < len(topics):
         following = topics[index + 1]
-        blocks.append(f' &nbsp; <a href="help://topic/{escape(following.key)}">Nächstes Thema &rarr;</a>')
+        blocks.append(f' &nbsp; <a href="help://topic/{escape(following.key)}">'
+                      f'{escape(help_label("next_topic", language))} &rarr;</a>')
     blocks.append("</p>")
     return _shell("\n".join(blocks), topic.title)
 
 
-def results_html(topics: tuple[HelpTopic, ...], query: str) -> str:
-    matches = search_topics(topics, query)
-    blocks = [f"<h1>Suchergebnisse</h1><p>{len(matches)} Themen zu "
-              f"<b>{escape(query)}</b> gefunden.</p>"]
+def results_html(topics: tuple[HelpTopic, ...], query: str,
+                 language: str = "de", fallback_keys=()) -> str:
+    matches = search_topics(topics, query, language)
+    count = help_label('found', language, matches=len(matches), total=len(topics))
+    blocks = [f"<h1>{escape(help_label('results', language))}</h1>"
+              f"<p>{escape(count)} · <b>{escape(query)}</b></p>"]
     if not matches:
-        blocks.append("<p>Keine Treffer. Versuche einen allgemeineren Suchbegriff.</p>")
+        blocks.append(f"<p>{escape(help_label('empty', language))}</p>")
     for topic in matches:
         blocks.append(f'<p><a href="help://topic/{escape(topic.key)}">'
-                      f'<b>{escape(topic.title)}</b></a><br/>'
-                      f'<span class="quiet">{escape(topic.category)}</span></p>')
-    blocks.append("<p><a href='help://home'>Zur Themenübersicht</a></p>")
-    return _shell("\n".join(blocks), "ShellDeck – Suche")
+                      f'<b>{escape(display_title(topic, fallback_keys))}</b></a><br/>'
+                      f'<span class="quiet">{escape(category_label(topic.category, language))}</span></p>')
+    blocks.append(f"<p><a href='help://home'>{escape(help_label('home', language))}</a></p>")
+    return _shell("\n".join(blocks), "ShellDeck – " + help_label('results', language))

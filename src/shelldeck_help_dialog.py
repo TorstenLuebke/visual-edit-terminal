@@ -8,12 +8,15 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit,
-    QMessageBox, QPushButton,
+    QPushButton,
     QSplitter, QTextBrowser, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
 )
 
+from shelldeck_i18n import normalize_language, translate
+from shelldeck_help_locale import help_label, localized_topics
+from shelldeck_i18n_dialogs import localized_information
 from shelldeck_help_center import (
-    category_order, home_html, results_html, search_topics,
+    HelpTopic, category_order, category_label, display_title, home_html, results_html, search_topics,
     topic_html, topics_from_plain_help,
 )
 
@@ -24,14 +27,16 @@ class ShellDeckHelpDialog(QDialog):
     def __init__(self, plain_help: str, parent=None):
         super().__init__(parent)
         self._source = str(plain_help or "")
-        self._topics = topics_from_plain_help(self._source)
+        self._base_topics = topics_from_plain_help(self._source)
+        self._topics = self._base_topics
+        self._language = "de"
+        self._fallback_keys = frozenset()
         self._by_key = {topic.key: topic for topic in self._topics}
         self._history = ["home"]
         self._history_position = 0
         self._syncing_index = False
         self._items = {}
 
-        self.setWindowTitle("ShellDeck – Hilfe und Handbuch")
         # Qt.Window bewirkt ein eigenständiges Fenster statt eines modalen Dialogs.
         # Es bleibt im Besitz des Hauptfensters und wird beim Schließen nur verborgen.
         self.setWindowFlag(Qt.WindowType.Window, True)
@@ -44,25 +49,16 @@ class ShellDeckHelpDialog(QDialog):
 
         layout = QVBoxLayout(self)
         toolbar = QHBoxLayout()
-        self.back_button = QPushButton("← Zurück")
-        self.next_button = QPushButton("Vorwärts →")
-        self.home_button = QPushButton("⌂ Übersicht")
-        self.arrange_button = QPushButton("▥ Nebeneinander")
-        self.arrange_button.setToolTip(
-            "Terminal und Hilfe auf dem Bildschirm nebeneinander anordnen. "
-            "Die Fenstergrößen werden dabei verändert."
-        )
+        self.back_button = QPushButton()
+        self.next_button = QPushButton()
+        self.home_button = QPushButton()
+        self.arrange_button = QPushButton()
         self.arrange_button.setEnabled(parent is not None)
-        self.back_button.setToolTip("Zur vorherigen Hilfeseite")
-        self.next_button.setToolTip("Zur nächsten Hilfeseite")
-        self.home_button.setToolTip("Zur Themenübersicht")
         for button in (self.back_button, self.next_button, self.home_button, self.arrange_button):
             toolbar.addWidget(button)
         toolbar.addStretch(1)
         self.search_edit = QLineEdit(self)
-        self.search_edit.setPlaceholderText("In der gesamten Hilfe suchen …")
         self.search_edit.setClearButtonEnabled(True)
-        self.search_edit.setAccessibleName("Hilfethemen durchsuchen")
         toolbar.addWidget(self.search_edit, 2)
         layout.addLayout(toolbar)
 
@@ -70,12 +66,10 @@ class ShellDeckHelpDialog(QDialog):
         self.index = QTreeWidget(splitter)
         self.index.setHeaderHidden(True)
         self.index.setMinimumWidth(180)
-        self.index.setAccessibleName("Inhaltsverzeichnis der Hilfe")
         self.page = QTextBrowser(splitter)
         self.page.setOpenExternalLinks(False)
         self.page.setOpenLinks(False)
         self.page.setReadOnly(True)
-        self.page.setAccessibleName("Hilfeseite")
         splitter.setStretchFactor(0, 1)
         splitter.setStretchFactor(1, 3)
         splitter.setSizes([270, 780])
@@ -84,6 +78,7 @@ class ShellDeckHelpDialog(QDialog):
         self.status = QLabel(self)
         layout.addWidget(self.status)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
+        self._close_button = buttons.button(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
         layout.addWidget(buttons)
@@ -97,8 +92,41 @@ class ShellDeckHelpDialog(QDialog):
         self.index.itemClicked.connect(self._index_activated)
         self.page.anchorClicked.connect(self._link_clicked)
 
+        self._refresh_chrome()
         self._build_index()
         self._render()
+
+    def _refresh_chrome(self) -> None:
+        language = self._language
+        self.setWindowTitle("ShellDeck – " + help_label("title", language))
+        for button, key, prefix, suffix in (
+            (self.back_button, "back", "← ", ""),
+            (self.next_button, "forward", "", " →"),
+            (self.home_button, "home", "⌂ ", ""),
+            (self.arrange_button, "arrange", "▥ ", ""),
+        ):
+            button.setText(prefix + help_label(key, language) + suffix)
+            button.setToolTip(help_label(key, language))
+        self.arrange_button.setToolTip(help_label("arrange_tip", language))
+        self.search_edit.setPlaceholderText(help_label("search", language))
+        self.search_edit.setAccessibleName(help_label("search", language))
+        self.index.setAccessibleName(help_label("index", language))
+        self.page.setAccessibleName(help_label("page", language))
+        self._close_button.setText(translate("dialog.close", language))
+
+    def set_ui_language(self, language: str) -> None:
+        """Keep navigation, query and all original chapters during retranslation."""
+        self._language = normalize_language(language)
+        language_topic = HelpTopic(
+            "shelldeck-language-settings", translate("help.language_title", self._language),
+            translate("help.language_body", self._language), "Erste Schritte",
+        )
+        topics, self._fallback_keys = localized_topics(self._base_topics, self._language)
+        self._topics = (language_topic, *topics)
+        self._by_key = {topic.key: topic for topic in self._topics}
+        self._refresh_chrome()
+        self._build_index()
+        self._filter_index(self.search_edit.text())
 
     def arrange_next_to_terminal(self) -> bool:
         """Ordnet beide Fenster auf ausdrücklichen Wunsch nebeneinander an.
@@ -117,11 +145,8 @@ class ShellDeckHelpDialog(QDialog):
         min_terminal = max(600, terminal.minimumWidth())
         min_help = max(650, self.minimumWidth())
         if area.width() < min_terminal + min_help + gap:
-            QMessageBox.information(
-                self, "Fenster nebeneinander",
-                "Für zwei Fenster nebeneinander ist dieser Bildschirm zu schmal. "
-                "Bitte verschiebe die Hilfe manuell oder nutze einen zweiten Monitor."
-            )
+            localized_information(self, help_label("arrange", self._language),
+                                  help_label("narrow", self._language), self._language)
             return False
 
         terminal_width = max(min_terminal, int((area.width() - gap) * 0.55))
@@ -141,19 +166,20 @@ class ShellDeckHelpDialog(QDialog):
         return True
 
     def _build_index(self) -> None:
-        self.index.clear()
         self._items.clear()
-        start = QTreeWidgetItem(self.index, ["⌂ Startseite"])
+        self.index.clear()
+        start = QTreeWidgetItem(self.index, ["⌂ " + help_label("home", self._language)])
         start.setData(0, Qt.ItemDataRole.UserRole, "home")
         self._items["home"] = start
         for category in category_order(self._topics):
-            parent = QTreeWidgetItem(self.index, [category])
+            parent = QTreeWidgetItem(self.index, [category_label(category, self._language)])
             parent.setExpanded(True)
             for topic in self._topics:
                 if topic.category == category:
-                    child = QTreeWidgetItem(parent, [topic.title])
+                    child = QTreeWidgetItem(parent, [display_title(topic, self._fallback_keys)])
                     child.setData(0, Qt.ItemDataRole.UserRole, topic.key)
-                    child.setToolTip(0, topic.title)
+                    child.setToolTip(0, help_label("fallback", self._language)
+                                     if topic.key in self._fallback_keys else topic.title)
                     self._items[topic.key] = child
 
     def _index_activated(self, item: QTreeWidgetItem, column: int = 0) -> None:
@@ -196,7 +222,7 @@ class ShellDeckHelpDialog(QDialog):
             self._render()
 
     def _filter_index(self, query: str) -> None:
-        matches = search_topics(self._topics, query)
+        matches = search_topics(self._topics, query, self._language)
         keys = {topic.key for topic in matches}
         for key, item in self._items.items():
             if key != "home":
@@ -207,8 +233,8 @@ class ShellDeckHelpDialog(QDialog):
             if item is not self._items["home"]:
                 item.setHidden(all(item.child(j).isHidden() for j in range(item.childCount())))
         if query.strip():
-            self.page.setHtml(results_html(self._topics, query))
-            self.status.setText(f"{len(matches)} von {len(self._topics)} Themen gefunden")
+            self.page.setHtml(results_html(self._topics, query, self._language, self._fallback_keys))
+            self.status.setText(help_label("found", self._language, matches=len(matches), total=len(self._topics)))
         else:
             self._render()
 
@@ -216,15 +242,15 @@ class ShellDeckHelpDialog(QDialog):
         key = self._history[self._history_position]
         if key == "home":
             title = self._source.splitlines()[0].strip() if self._source else "ShellDeck"
-            html = home_html(self._topics, title)
+            html = home_html(self._topics, title, self._language, self._fallback_keys)
         else:
-            html = topic_html(self._by_key[key], self._topics)
+            html = topic_html(self._by_key[key], self._topics, self._language, self._fallback_keys)
         self.page.setHtml(html)
         self.page.verticalScrollBar().setValue(0)
         self.back_button.setEnabled(self._history_position > 0)
         self.next_button.setEnabled(self._history_position + 1 < len(self._history))
         if not self.search_edit.text().strip():
-            self.status.setText(f"{len(self._topics)} Hilfethemen · vollständig offline")
+            self.status.setText(help_label("offline", self._language, total=len(self._topics)))
         self._syncing_index = True
         try:
             item = self._items.get(key)

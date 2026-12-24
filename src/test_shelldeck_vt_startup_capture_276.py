@@ -117,7 +117,8 @@ def test_qt_overlay_and_recording_does_not_resize_terminal(tmp_path, monkeypatch
     from shelldeck_terminal_grid import TerminalGridView
     monkeypatch.setattr(startup, "_claimed", False)
     monkeypatch.setenv(startup.STARTUP_TRACE_ENV, str(tmp_path))
-    app = qt.QApplication.instance() or qt.QApplication([])
+    from shelldeck_test_qt import get_test_application, dispose_widget, collect_test_objects
+    app = get_test_application()
     grid = TerminalGridView(rows=24, cols=80)
     try:
         before = (grid.model().rows, grid.model().cols)
@@ -126,11 +127,13 @@ def test_qt_overlay_and_recording_does_not_resize_terminal(tmp_path, monkeypatch
         assert grid._trace_button.text() == "■ Stopp"
         grid.feed(b"first output")
         assert (grid.model().rows, grid.model().cols) == before
-        with patch.object(qt.QMessageBox, "information"):
+        with patch("shelldeck_terminal_grid.localized_information") as info:
             grid._trace_button.click()
+            info.assert_called_once()
         assert not grid._vt_raw_trace.active
         assert grid._vt_trace_start_snapshot is None
         assert not grid._trace_badge.isVisibleTo(grid)
         assert list(tmp_path.glob("*.bin"))
     finally:
-        grid.close()
+        dispose_widget(grid)
+        collect_test_objects()

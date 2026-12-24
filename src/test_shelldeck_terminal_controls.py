@@ -12,6 +12,7 @@ import sys
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
+from shelldeck_i18n import translate
 
 
 _SOURCE = Path(__file__).with_name("shelldeck_terminal_widget.py")
@@ -24,12 +25,12 @@ class _QProcess:
     ProcessState = SimpleNamespace(Running=1, NotRunning=0)
 
 
-def _methods(*names):
+def _methods(*names, platform=None):
     nodes = [node for node in _CLASS.body if isinstance(node, ast.FunctionDef)
              and node.name in names]
     assert {node.name for node in nodes} == set(names)
     code = compile(ast.fix_missing_locations(ast.Module(body=nodes, type_ignores=[])), str(_SOURCE), "exec")
-    namespace = {"re": re, "os": os, "sys": sys, "Path": Path, "QProcess": _QProcess,
+    namespace = {"re": re, "os": os, "sys": sys if platform is None else SimpleNamespace(platform=platform), "Path": Path, "QProcess": _QProcess, "translate": translate,
                  "split_on_unquoted_semicolons": lambda line: [line.strip()]}
     exec(code, namespace)
     return SimpleNamespace(**{name: namespace[name] for name in names})
@@ -93,7 +94,8 @@ class TerminalControlRegressionTests(unittest.TestCase):
     def test_stale_response_mode_no_longer_skips_precommand(self):
         names = ("execute_command", "shell_prompt_patterns", "output_ends_with_shell_prompt",
                  "command_appears_to_be_running", "update_command_completion_state_from_output",
-                 "command_sequence_from_text")
+                 "command_sequence_from_text", "sync_grid_precommand_file",
+                 "compose_pty_command_sequence", "process_uses_pty_engine")
         methods = _methods(*names)
         from types import MethodType
         tab = SimpleNamespace()
@@ -131,7 +133,8 @@ class TerminalControlRegressionTests(unittest.TestCase):
         """QProcess: Ein zurueckgekehrter Shell-Prompt darf cls nicht umgehen."""
         names = ("execute_command", "shell_prompt_patterns", "output_ends_with_shell_prompt",
                  "command_appears_to_be_running", "update_command_completion_state_from_output",
-                 "command_sequence_from_text")
+                 "command_sequence_from_text", "sync_grid_precommand_file",
+                 "compose_pty_command_sequence", "process_uses_pty_engine")
         methods = _methods(*names)
         from types import MethodType
         tab = SimpleNamespace()
@@ -188,7 +191,7 @@ class TerminalControlRegressionTests(unittest.TestCase):
         self.assertEqual(proc.written, [b"\x03"])
 
     def test_qprocess_sigint_targets_only_shell_descendants(self):
-        methods = _methods("send_control_character")
+        methods = _methods("send_control_character", platform="linux")
         proc = _Process()
         messages, signaled = [], []
         tab = SimpleNamespace(process=proc, process_uses_pty_engine=lambda: False,
@@ -201,14 +204,14 @@ class TerminalControlRegressionTests(unittest.TestCase):
         self.assertTrue(messages)
 
     def test_qprocess_child_lookup_does_not_include_shell_pid(self):
-        methods = _methods("qprocess_linux_descendant_pids")
+        methods = _methods("qprocess_linux_descendant_pids", platform="linux")
         proc = _Process()
         proc.processId = lambda: 400
         tab = SimpleNamespace(process=proc)
         tree = {400: "401 402", 401: "403", 402: "", 403: ""}
 
         def read_children(path):
-            pid = int(str(path).split("/")[2])
+            pid = int(path.parts[-2])
             return tree[pid]
 
         with patch.object(Path, "read_text", read_children):

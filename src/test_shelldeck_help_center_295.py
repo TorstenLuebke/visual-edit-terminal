@@ -93,28 +93,30 @@ def test_new_f1_dialog_is_read_only_and_diagnostic_help_remains_separate():
     assert "subprocess" not in gui
 
 
-def test_graphical_dialog_controls_if_pyside_available(monkeypatch):
+def test_graphical_dialog_controls_if_pyside_available():
     import pytest
     pytest.importorskip("PySide6")
-    from PySide6.QtWidgets import QApplication
     from shelldeck_help_dialog import ShellDeckHelpDialog
-    app = QApplication.instance() or QApplication([])
+    from shelldeck_test_qt import get_test_application, dispose_widget, collect_test_objects
+    get_test_application()
     dialog = ShellDeckHelpDialog(_help_text())
-    assert dialog.index.topLevelItemCount() >= 5
-    assert dialog._history == ["home"]
-    topic = next(t for t in dialog._topics if "Schnellbefehle" in t.title)
-    dialog.navigate(topic.key)
-    assert dialog.back_button.isEnabled()
-    dialog.go_back()
-    assert dialog._history[dialog._history_position] == "home"
-    dialog.go_forward()
-    assert dialog._history[dialog._history_position] == topic.key
-    dialog.search_edit.setText("readline")
-    assert dialog.page.toPlainText().find("Suchergebnisse") >= 0
-    dialog.search_edit.clear()
-    assert topic.title in dialog.page.toPlainText()
-    dialog.close()
-
+    try:
+        assert dialog.index.topLevelItemCount() >= 5
+        assert dialog._history == ["home"]
+        topic = next(t for t in dialog._topics if "Schnellbefehle" in t.title)
+        dialog.navigate(topic.key)
+        assert dialog.back_button.isEnabled()
+        dialog.go_back()
+        assert dialog._history[dialog._history_position] == "home"
+        dialog.go_forward()
+        assert dialog._history[dialog._history_position] == topic.key
+        dialog.search_edit.setText("readline")
+        assert dialog.page.toPlainText().find("Suchergebnisse") >= 0
+        dialog.search_edit.clear()
+        assert topic.title in dialog.page.toPlainText()
+    finally:
+        dispose_widget(dialog)
+        collect_test_objects()
 
 def test_practical_ollama_and_client_guides_are_indexed_and_show_steps():
     topics = topics_from_plain_help(_help_text())

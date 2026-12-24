@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from shelldeck_i18n import translate
 from shelldeck_profiles import normalize_profile, normalize_profiles, profile_from_tab
 from shelldeck_workspaces import normalize_workspaces
 
@@ -15,7 +16,7 @@ from shelldeck_workspaces import normalize_workspaces
 source = Path(__file__).with_name('main.py')
 cls = next(n for n in ast.parse(source.read_text(encoding='utf-8')).body
            if isinstance(n, ast.ClassDef) and n.name == 'TerminalWindow')
-namespace = dict(normalize_profile=normalize_profile, normalize_profiles=normalize_profiles,
+namespace = dict(translate=translate, normalize_profile=normalize_profile, normalize_profiles=normalize_profiles,
                  normalize_workspaces=normalize_workspaces, profile_from_tab=profile_from_tab)
 methods = [n for n in cls.body if isinstance(n, ast.FunctionDef)
            and n.name == 'store_edited_profile']
@@ -97,6 +98,7 @@ try:
     os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
     from PySide6.QtWidgets import QApplication, QMainWindow, QComboBox, QLineEdit, QDialogButtonBox, QMessageBox
     from PySide6.QtCore import QTimer
+    from shelldeck_test_qt import get_test_application, dispose_widget, collect_test_objects
 except ImportError:
     QApplication = None
 
@@ -106,7 +108,7 @@ class ProfileDialogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from main import TerminalWindow
-        cls.app = QApplication.instance() or QApplication([])
+        cls.app = get_test_application()
 
         class Host(QMainWindow):
             profile_editor_dialog = TerminalWindow.profile_editor_dialog
@@ -125,12 +127,15 @@ class ProfileDialogTests(unittest.TestCase):
         self.host.tab_profiles = normalize_profiles([{'name': 'VisualEdit'}, {'name': 'GitDesk'}])
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        self.addCleanup(self.dispose_host)
         self.profile = normalize_profile({'name': 'GitDesk', 'title': 'GitDesk', 'shell_type': 'bash',
                                           'working_directory': self.tmp.name, 'terminal_engine': 'pty',
                                           'terminal_view_mode': 'real', 'startup_command': 'pwd'})
 
-    def tearDown(self):
-        self.host.close()
+    def dispose_host(self):
+        dispose_widget(self.host)
+        self.host = None
+        collect_test_objects()
 
     def run_dialog(self, callback, *, editing=False):
         errors = []
@@ -167,7 +172,7 @@ class ProfileDialogTests(unittest.TestCase):
 
     def test_overwrite_requires_confirmation(self):
         def inspect(dialog):
-            with patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.No) as confirm:
+            with patch('main.localized_question', return_value=False) as confirm:
                 dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Save).click()
                 confirm.assert_called_once()
                 self.assertTrue(dialog.isVisible())

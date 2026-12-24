@@ -3,6 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict
 
+from shelldeck_i18n import translate
+
 
 DEFAULT_MAX_FILE_BYTES = 200_000
 
@@ -45,7 +47,7 @@ def _decode_text(raw: bytes) -> str:
     return raw.decode("utf-8", errors="replace")
 
 
-def read_text_file_context(path: Any, *, max_bytes: int = DEFAULT_MAX_FILE_BYTES) -> Dict[str, Any]:
+def read_text_file_context(path: Any, *, max_bytes: int = DEFAULT_MAX_FILE_BYTES, ui_language: str = "de") -> Dict[str, Any]:
     file_path = Path(str(path or "")).expanduser()
     if not file_path.exists() or not file_path.is_file():
         raise FileNotFoundError(str(file_path))
@@ -53,12 +55,12 @@ def read_text_file_context(path: Any, *, max_bytes: int = DEFAULT_MAX_FILE_BYTES
     size = file_path.stat().st_size
     if size > int(max_bytes):
         raise ValueError(
-            f"Datei ist zu groß ({size} Bytes). Limit: {int(max_bytes)} Bytes."
+            translate("terminal_ui.file_large", ui_language).format(size=size, limit=int(max_bytes))
         )
 
     raw = file_path.read_bytes()
     if b"\x00" in raw[:4096]:
-        raise ValueError("Die Datei wirkt binär und wird nicht als Text angehängt.")
+        raise ValueError(translate("terminal_ui.file_binary", ui_language))
 
     text = _decode_text(raw).replace("\r\n", "\n").replace("\r", "\n")
     return {

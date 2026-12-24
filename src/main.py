@@ -34,10 +34,12 @@ from shelldeck_qt_logging import configure_wayland_textinput_logging
 from shelldeck_quick_commands import (
     load_quick_commands, save_quick_commands, normalized_command, resolved_command,
 )
-from shelldeck_quick_commands_ui import QuickCommandsDock, QuickCommandDialog
+from shelldeck_quick_commands_ui import QuickCommandsDock, QuickCommandDialog, quick_question
 from shelldeck_quick_shortcuts import shortcut_identity, system_shortcut_conflict
 from shelldeck_vt_diagnostics_help_283 import vt_diagnostics_help_section
 from shelldeck_help_dialog import ShellDeckHelpDialog
+from shelldeck_i18n import LANGUAGES, load_language, save_language, translate, update_labels
+from shelldeck_i18n_dialogs import localized_text_input, localized_warning, localized_question, localized_int_input, localized_choice_input, localize_dialog_buttons, localize_standard_dialog, localized_multiline_input
 from shelldeck_profiles import normalize_profile, normalize_profiles, profile_display_label, profile_from_tab
 from shelldeck_workspaces import normalize_workspace, normalize_workspaces, workspace_display_label, workspace_from_tabs
 from shelldeck_ollama import build_generate_payload, extract_generate_response, list_ollama_models, ollama_api_error_message, markdown_chat_export, normalize_system_prompt
@@ -212,6 +214,8 @@ class TerminalWindow(QMainWindow):
         self.theme_store_file = workspace_config_base / "theme.json"
         self.command_history_store_file = workspace_config_base / "command_history.json"
         self.quick_commands_store_file = workspace_config_base / "quick_commands.json"
+        self.language_store_file = workspace_config_base / "language.json"
+        self.ui_language = load_language(self.language_store_file)
         self.quick_commands_data = load_quick_commands(self.quick_commands_store_file)
         self.quick_command_shortcuts = []
         self.load_history()
@@ -264,7 +268,6 @@ class TerminalWindow(QMainWindow):
         self.view_menu.aboutToShow.connect(self.update_view_menu_state)
 
         self.pre_command_bar_action = QAction("Vorbefehl-Leiste anzeigen", self)
-        self.pre_command_bar_action.setToolTip("Blendet die obere Vorbefehl-Leiste ein oder aus.")
         self.pre_command_bar_action.setCheckable(True)
         self.pre_command_bar_action.setChecked(True)
         self.pre_command_bar_action.triggered.connect(self.set_pre_command_bar_visible)
@@ -313,7 +316,6 @@ class TerminalWindow(QMainWindow):
         self.quick_commands_menu.addAction(self.quick_commands_settings_action)
 
         self.command_task_panel_action = QAction("Letzte Befehle anzeigen", self)
-        self.command_task_panel_action.setToolTip("Blendet die komplette Tabelle der letzten Befehle im aktuellen Tab ein oder aus.")
         self.command_task_panel_action.setCheckable(True)
         self.command_task_panel_action.triggered.connect(self.set_current_command_task_panel_visible)
         self.view_menu.addAction(self.command_task_panel_action)
@@ -324,43 +326,36 @@ class TerminalWindow(QMainWindow):
         self.view_menu.addAction(history_search_action)
 
         self.command_task_expand_action = QAction("Letzte Befehle ausklappen", self)
-        self.command_task_expand_action.setToolTip("Klappt die Tabelle der letzten Befehle im aktuellen Tab auf oder zu.")
         self.command_task_expand_action.setCheckable(True)
         self.command_task_expand_action.triggered.connect(self.set_current_command_task_panel_expanded)
         self.view_menu.addAction(self.command_task_expand_action)
 
         self.pure_terminal_view_action = QAction("Reines Terminal", self)
-        self.pure_terminal_view_action.setToolTip("Schaltet den aktuellen Tab auf direkte Eingabe im Terminalbereich um. Tastenkürzel: Ctrl+Shift+E.")
         self.pure_terminal_view_action.setCheckable(True)
         self.pure_terminal_view_action.triggered.connect(self.set_current_pure_terminal_mode)
         self.view_menu.addAction(self.pure_terminal_view_action)
         self.real_terminal_view_action = QAction("Echtes Terminal (VT)", self)
-        self.real_terminal_view_action.setToolTip("Echte VT/ANSI-Terminaldarstellung fuer den aktuellen Tab (benoetigt pyte und die PTY-Engine).")
         self.real_terminal_view_action.setCheckable(True)
         self.real_terminal_view_action.triggered.connect(self.set_current_real_terminal_mode)
         self.view_menu.addAction(self.real_terminal_view_action)
         self.view_menu.addSeparator()
 
         self.view_single_action = QAction("Einzelansicht", self)
-        self.view_single_action.setToolTip("Zeigt nur eine Terminal-Tabfläche.")
         self.view_single_action.setCheckable(True)
         self.view_single_action.triggered.connect(lambda checked=False: self.set_view_layout_mode("single"))
         self.view_menu.addAction(self.view_single_action)
 
         self.split_view_action = QAction("2er horizontal: links | rechts", self)
-        self.split_view_action.setToolTip("Teilt die Oberfläche in zwei nebeneinanderliegende Terminalbereiche.")
         self.split_view_action.setCheckable(True)
         self.split_view_action.triggered.connect(lambda checked=False: self.set_view_layout_mode("horizontal"))
         self.view_menu.addAction(self.split_view_action)
 
         self.view_vertical_action = QAction("2er vertikal: oben / unten", self)
-        self.view_vertical_action.setToolTip("Teilt die Oberfläche in zwei übereinanderliegende Terminalbereiche.")
         self.view_vertical_action.setCheckable(True)
         self.view_vertical_action.triggered.connect(lambda checked=False: self.set_view_layout_mode("vertical"))
         self.view_menu.addAction(self.view_vertical_action)
 
         self.view_quad_action = QAction("4er Raster", self)
-        self.view_quad_action.setToolTip("Zeigt vier Terminalbereiche im Raster.")
         self.view_quad_action.setCheckable(True)
         self.view_quad_action.triggered.connect(lambda checked=False: self.set_view_layout_mode("quad"))
         self.view_menu.addAction(self.view_quad_action)
@@ -370,23 +365,22 @@ class TerminalWindow(QMainWindow):
         self.rebuild_move_view_menu()
 
         self.move_to_other_view_action = QAction("Aktuellen Tab in nächste Ansicht verschieben", self)
-        self.move_to_other_view_action.setToolTip("Verschiebt den aktiven Tab in den nächsten sichtbaren Layout-Bereich.")
         self.move_to_other_view_action.triggered.connect(self.move_current_tab_to_other_view)
         self.view_menu.addAction(self.move_to_other_view_action)
 
         self.view_menu.addSeparator()
         self.detach_current_tab_action = QAction("Aktuellen Tab entkoppeln", self)
-        self.detach_current_tab_action.setToolTip("Verschiebt den aktuellen Tab in ein separates Fenster.")
         self.detach_current_tab_action.triggered.connect(self.detach_current_tab)
         self.view_menu.addAction(self.detach_current_tab_action)
 
         self.reattach_current_tab_action = QAction("Aktuellen Tab wieder ins Hauptfenster koppeln", self)
-        self.reattach_current_tab_action.setToolTip("Holt einen entkoppelten Tab zurück ins Hauptfenster.")
         self.reattach_current_tab_action.triggered.connect(self.reattach_current_tab)
         self.view_menu.addAction(self.reattach_current_tab_action)
 
         settings_menu = menubar.addMenu("&Einstellungen")
+        self.language_menu = settings_menu.addMenu("Sprache (Vorschau)")
         defaults_menu = settings_menu.addMenu("Standardeinstellungen")
+        defaults_menu.setToolTipsVisible(True)
 
         font_action = QAction("Schriftart", self)
         font_action.triggered.connect(self.show_font_dialog)
@@ -423,25 +417,14 @@ class TerminalWindow(QMainWindow):
         defaults_menu.addAction(history_action)
 
         scrollback_action = QAction("Scrollback-Größe (klassische Ansicht)…", self)
-        scrollback_action.setToolTip(
-            "Begrenzt die Anzahl gespeicherter Textzeilen je Tab in der klassischen "
-            "Ansicht. Der echte VT-Modus hat einen eigenen Verlaufspuffer."
-        )
         scrollback_action.triggered.connect(self.show_scrollback_dialog)
         defaults_menu.addAction(scrollback_action)
 
         vt_scrollback_action = QAction("Scrollback-Größe (echtes VT-Terminal)…", self)
-        vt_scrollback_action.setToolTip(
-            "Begrenzt den separaten VT-Verlauf pro Tab; aktuelles Bild, Cursor und "
-            "laufende interaktive Programme bleiben beim Ändern erhalten."
-        )
         vt_scrollback_action.triggered.connect(self.show_vt_scrollback_dialog)
         defaults_menu.addAction(vt_scrollback_action)
 
         pre_command_action = QAction("Vorbefehl…", self)
-        pre_command_action.setToolTip(
-            "Legt Vorbefehl, Aktivierung und Sichtbarkeit der Vorbefehl-Leiste dauerhaft fest."
-        )
         pre_command_action.triggered.connect(self.show_pre_command_settings_dialog)
         defaults_menu.addAction(pre_command_action)
 
@@ -460,16 +443,10 @@ class TerminalWindow(QMainWindow):
         defaults_menu.addSeparator()
 
         personal_defaults_action = QAction("Shell, Terminal und Ansicht für neue Tabs…", self)
-        personal_defaults_action.setToolTip(
-            "Legt Shell, Engine, Terminalmodus und Ansicht für neue Tabs fest."
-        )
         personal_defaults_action.triggered.connect(self.show_personal_defaults_dialog)
         defaults_menu.addAction(personal_defaults_action)
 
         system_integration_action = QAction("Systemintegration…", self)
-        system_integration_action.setToolTip(
-            "ShellDeck als Terminal (Linux) bzw. im Explorer-Kontextmenü (Windows) registrieren."
-        )
         system_integration_action.triggered.connect(self.show_system_integration_dialog)
         defaults_menu.addAction(system_integration_action)
 
@@ -530,6 +507,7 @@ class TerminalWindow(QMainWindow):
         self.ai_menu.addAction(save_chat_action)
 
         help_menu = menubar.addMenu("&Hilfe")
+        help_menu.setToolTipsVisible(True)
 
         help_action = QAction("Hilfe und Handbuch (eigenes Fenster)", self)
         help_action.setShortcut("F1")
@@ -537,9 +515,6 @@ class TerminalWindow(QMainWindow):
         help_menu.addAction(help_action)
 
         vt_diagnostics_help_action = QAction("Terminaldiagnose und Aufzeichnung …", self)
-        vt_diagnostics_help_action.setToolTip(
-            "Erklaert Modell-/Ansicht-Diagnose, PTY-Rohdaten und Startaufzeichnung."
-        )
         vt_diagnostics_help_action.triggered.connect(self.show_vt_diagnostics_help_dialog)
         help_menu.addAction(vt_diagnostics_help_action)
         help_menu.addSeparator()
@@ -547,6 +522,112 @@ class TerminalWindow(QMainWindow):
         about_action = QAction("Über", self)
         about_action.triggered.connect(self.show_about_dialog)
         help_menu.addAction(about_action)
+
+        # Explicit binding by stable translation key; user data and shell text
+        # are deliberately not traversed or translated.
+        self._language_targets = (
+            ("menu.file", self.file_menu.setTitle),
+            ("menu.paths", self.paths_menu.setTitle),
+            ("menu.profiles", self.profiles_menu.setTitle),
+            ("menu.workspaces", self.workspaces_menu.setTitle),
+            ("menu.view", self.view_menu.setTitle),
+            ("menu.settings", settings_menu.setTitle),
+            ("menu.ai", self.ai_menu.setTitle),
+            ("menu.help", help_menu.setTitle),
+            ("menu.language", self.language_menu.setTitle),
+            ("file.new", new_tab_action.setText),
+            ("file.backend", self.new_backend_tab_menu.setTitle),
+            ("file.attach", attach_file_action.setText),
+            ("file.close", close_tab_action.setText),
+            ("file.duplicate", duplicate_tab_action.setText),
+            ("file.rename", rename_tab_action.setText),
+            ("file.exit", exit_action.setText),
+            ("help.open", help_action.setText),
+            ("help.about", about_action.setText),
+            ("settings.defaults", defaults_menu.setTitle),
+            ("settings.current", current_tab_menu.setTitle),
+            ("settings.font", font_action.setText),
+            ("settings.colors", color_action.setText),
+            ("settings.theme", theme_action.setText),
+            ("settings.reset_theme", reset_theme_action.setText),
+            ("settings.command", cmd_action.setText),
+            ("settings.start_folder", start_directory_action.setText),
+            ("settings.reset_folder", reset_start_directory_action.setText),
+            ("settings.history", history_action.setText),
+            ("settings.scrollback", scrollback_action.setText),
+            ("settings.vt_scrollback", vt_scrollback_action.setText),
+            ("settings.pre_command", pre_command_action.setText),
+            ("settings.carry_profiles", self.carry_profiles_action.setText),
+            ("settings.carry_workspaces", self.carry_workspaces_action.setText),
+            ("settings.personal", personal_defaults_action.setText),
+            ("settings.integration", system_integration_action.setText),
+            ("settings.ai", self.ai_features_action.setText),
+            ("settings.shell", shell_action.setText),
+            ("settings.engine", terminal_engine_action.setText),
+            ("settings.packages", backend_packages_action.setText),
+            ("help.diagnostics", vt_diagnostics_help_action.setText),
+            ("view.pre_bar", self.pre_command_bar_action.setText),
+            ("view.quick", self.quick_commands_menu.setTitle),
+            ("view.quick_show", self.quick_commands_action.setText),
+            ("view.quick_toggle", self.quick_commands_toggle_action.setText),
+            ("view.quick_pin", self.quick_commands_pin_action.setText),
+            ("view.position", self.quick_commands_position_menu.setTitle),
+            ("view.left", self.quick_commands_left_action.setText),
+            ("view.right", self.quick_commands_right_action.setText),
+            ("view.compact", self.quick_commands_compact_action.setText),
+            ("view.manage", self.quick_commands_settings_action.setText),
+            ("view.recent", self.command_task_panel_action.setText),
+            ("view.history", history_search_action.setText),
+            ("view.expand", self.command_task_expand_action.setText),
+            ("view.pure", self.pure_terminal_view_action.setText),
+            ("view.vt", self.real_terminal_view_action.setText),
+            ("view.single", self.view_single_action.setText),
+            ("view.horizontal", self.split_view_action.setText),
+            ("view.vertical", self.view_vertical_action.setText),
+            ("view.quad", self.view_quad_action.setText),
+            ("view.move", self.move_view_menu.setTitle),
+            ("view.next", self.move_to_other_view_action.setText),
+            ("view.detach", self.detach_current_tab_action.setText),
+            ("view.reattach", self.reattach_current_tab_action.setText),
+            ("ai.new", new_ollama_tab_action.setText),
+            ("ai.model", select_ollama_model_action.setText),
+            ("ai.clear_chat", clear_ollama_chat_action.setText),
+            ("ai.clear_context", clear_ollama_context_action.setText),
+            ("ai.system", system_prompt_action.setText),
+            ("ai.stop", stop_ollama_action.setText),
+            ("ai.markdown", save_ollama_markdown_action.setText),
+            ("ai.save_output", save_chat_action.setText),
+            ("tip.pre_bar", self.pre_command_bar_action.setToolTip),
+            ("tip.recent", self.command_task_panel_action.setToolTip),
+            ("tip.expand", self.command_task_expand_action.setToolTip),
+            ("tip.pure", self.pure_terminal_view_action.setToolTip),
+            ("tip.vt", self.real_terminal_view_action.setToolTip),
+            ("tip.single", self.view_single_action.setToolTip),
+            ("tip.horizontal", self.split_view_action.setToolTip),
+            ("tip.vertical", self.view_vertical_action.setToolTip),
+            ("tip.quad", self.view_quad_action.setToolTip),
+            ("tip.next", self.move_to_other_view_action.setToolTip),
+            ("tip.detach", self.detach_current_tab_action.setToolTip),
+            ("tip.reattach", self.reattach_current_tab_action.setToolTip),
+            ("tip.scrollback", scrollback_action.setToolTip),
+            ("tip.vt_scrollback", vt_scrollback_action.setToolTip),
+            ("tip.pre_command", pre_command_action.setToolTip),
+            ("tip.personal", personal_defaults_action.setToolTip),
+            ("tip.integration", system_integration_action.setToolTip),
+            ("tip.diagnostics", vt_diagnostics_help_action.setToolTip),
+        )
+        self.language_menu.setToolTipsVisible(True)
+        self.language_actions = {}
+        self.language_group = QActionGroup(self)
+        self.language_group.setExclusive(True)
+        for code, name in LANGUAGES.items():
+            action = QAction(name, self.language_group)
+            action.setCheckable(True)
+            action.triggered.connect(lambda checked=False, value=code: self.change_ui_language(value))
+            self.language_group.addAction(action)
+            self.language_menu.addAction(action)
+            self.language_actions[code] = action
+        self.refresh_language_labels()
 
         central_widget = QWidget()
         self.central_widget = central_widget
@@ -561,10 +642,6 @@ class TerminalWindow(QMainWindow):
         pre_command_layout.setSpacing(6)
 
         self.terminal_engine_combo = QComboBox(self.pre_command_bar)
-        self.terminal_engine_combo.setToolTip(
-            "Automatisch wählt unter Windows ConPTY und unter Linux/macOS POSIX-PTY. "
-            "QProcess bleibt als kompatibler Rückfall verfügbar."
-        )
         self.terminal_engine_combo.addItem("Automatisch – empfohlen", "auto")
         self.terminal_engine_combo.addItem("QProcess – kompatibel", "qprocess")
         self.terminal_engine_combo.addItem("PTY/ConPTY – interaktiv", "pty")
@@ -575,21 +652,11 @@ class TerminalWindow(QMainWindow):
         self.qprocess_bash_combo = QComboBox(self.pre_command_bar)
         self.qprocess_bash_combo.addItem("Bash: kompatibel", "classic")
         self.qprocess_bash_combo.addItem("Bash: ohne Jobsteuerung", "batch")
-        self.qprocess_bash_combo.setToolTip(
-            "Nur für QProcess-Bash. Ein Wechsel startet den aktuellen Bash-Tab neu; "
-            "interaktive Programme benötigen weiterhin PTY/ConPTY."
-        )
         self.qprocess_bash_combo.setMinimumWidth(230)
         self.qprocess_bash_combo.currentIndexChanged.connect(self.set_qprocess_bash_from_combo)
         pre_command_layout.addWidget(self.qprocess_bash_combo)
 
         self.pre_command_enabled_checkbox = QCheckBox("Vorbefehl aktiv", self.pre_command_bar)
-        self.pre_command_enabled_checkbox.setToolTip(
-            "Führt Vorbefehle vor regulären Shell-Befehlen aus. "
-            "In der echten Bash-PTY-Ansicht geschieht das über Readline vor Enter, "
-            "ohne Eingaben an laufende Programme zu verändern. "
-            "Andere PTY-Shells erfordern eine separate native Integration."
-        )
         self.pre_command_enabled_checkbox.toggled.connect(self.set_pre_command_enabled)
         pre_command_layout.addWidget(self.pre_command_enabled_checkbox)
 
@@ -599,17 +666,13 @@ class TerminalWindow(QMainWindow):
         self.pre_command_input.setFixedWidth(320)
         self.pre_command_input.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.pre_command_input.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.pre_command_input.setToolTip(
-            "Mehrere Vorbefehle können mit Semikolon getrennt werden. "
-            "Die letzten Vorbefehle bleiben gespeichert."
-        )
         if self.pre_command_input.lineEdit() is not None:
-            self.pre_command_input.lineEdit().setPlaceholderText("Vorbefehl(e), z.B. cls oder cd ..; dir")
             self.pre_command_input.lineEdit().editingFinished.connect(self.remember_current_pre_command)
         self.pre_command_input.editTextChanged.connect(self.set_pre_command_text)
         self.pre_command_input.currentTextChanged.connect(self.set_pre_command_text)
         pre_command_layout.addWidget(self.pre_command_input, 0)
         menubar.setCornerWidget(self.pre_command_bar, Qt.Corner.TopRightCorner)
+        self.refresh_toolbar_language()
 
         self.view_container = QWidget()
         self.view_grid = QGridLayout(self.view_container)
@@ -657,6 +720,7 @@ class TerminalWindow(QMainWindow):
         self.rebuild_saved_paths_menu()
         self.rebuild_profiles_menu()
         self.rebuild_workspaces_menu()
+        self._localized_menus_ready = True
         self.apply_color_scheme()
         self.restore_tabs_from_settings()
         # Die wiederhergestellten Tabs bestimmen erst jetzt die aktive Engine.
@@ -841,19 +905,17 @@ class TerminalWindow(QMainWindow):
     def show_personal_defaults_dialog(self):
         """Edit the persistent defaults used when opening new terminal tabs."""
         dialog = QDialog(self)
-        dialog.setWindowTitle("Standardeinstellungen für neue Tabs")
+        dialog.setWindowTitle(translate("settings_dialog.defaults_title", getattr(self, "ui_language", "de")))
         dialog.setMinimumWidth(500)
         layout = QVBoxLayout(dialog)
 
         intro = QLabel(
-            "Diese Vorgaben werden gespeichert und für neue Tabs verwendet. "
-            "Bereits gespeicherte Tab-, Profil- und Workspace-Einstellungen "
-            "bleiben erhalten."
+            translate("settings_dialog.defaults_intro", getattr(self, "ui_language", "de"))
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
 
-        terminal_group = QGroupBox("Standard für neue Tabs")
+        terminal_group = QGroupBox(translate("settings_dialog.defaults_group", getattr(self, "ui_language", "de")))
         terminal_form = QFormLayout(terminal_group)
 
         shell_combo = QComboBox(terminal_group)
@@ -866,52 +928,50 @@ class TerminalWindow(QMainWindow):
         if shell_combo.findData(current_shell) < 0:
             shell_combo.addItem(self.shell_backend_label(current_shell), current_shell)
         shell_combo.setCurrentIndex(max(0, shell_combo.findData(current_shell)))
-        terminal_form.addRow("Shell", shell_combo)
+        terminal_form.addRow(translate("settings_dialog.shell", getattr(self, "ui_language", "de")), shell_combo)
 
         engine_combo = QComboBox(terminal_group)
         for label, engine in (
-            ("Automatisch – empfohlen", "auto"),
-            ("QProcess – kompatibel", "qprocess"),
-            ("PTY/ConPTY – interaktiv", "pty"),
+            (translate("toolbar.engine_auto", getattr(self, "ui_language", "de")), "auto"),
+            (translate("toolbar.engine_qprocess", getattr(self, "ui_language", "de")), "qprocess"),
+            (translate("toolbar.engine_pty", getattr(self, "ui_language", "de")), "pty"),
         ):
             engine_combo.addItem(label, engine)
         current_engine = self.normalize_personal_defaults().get("terminal_engine", "auto")
         engine_combo.setCurrentIndex(max(0, engine_combo.findData(current_engine)))
-        terminal_form.addRow("Terminal-Engine", engine_combo)
+        terminal_form.addRow(translate("settings_dialog.engine", getattr(self, "ui_language", "de")), engine_combo)
 
         view_combo = QComboBox(terminal_group)
         for label, mode in (
-            ("Klassische Ansicht", "classic"),
-            ("Reines Terminal", "pure"),
-            ("Echtes Terminal (VT)", "real"),
+            (translate("profile_dialog.classic", getattr(self, "ui_language", "de")), "classic"),
+            (translate("view.pure", getattr(self, "ui_language", "de")), "pure"),
+            (translate("view.vt", getattr(self, "ui_language", "de")), "real"),
         ):
             view_combo.addItem(label, mode)
         current_view_mode = self.normalize_terminal_view_mode(
             self.normalize_personal_defaults().get("terminal_view_mode", "classic")
         )
         view_combo.setCurrentIndex(max(0, view_combo.findData(current_view_mode)))
-        terminal_form.addRow("Terminalmodus", view_combo)
+        terminal_form.addRow(translate("settings_dialog.mode", getattr(self, "ui_language", "de")), view_combo)
         layout.addWidget(terminal_group)
 
-        layout_group = QGroupBox("Ansicht beim Start")
+        layout_group = QGroupBox(translate("settings_dialog.layout_title", getattr(self, "ui_language", "de")))
         layout_form = QFormLayout(layout_group)
         layout_combo = QComboBox(layout_group)
         for label, mode in (
-            ("Einzelansicht", "single"),
-            ("2er horizontal: links | rechts", "horizontal"),
-            ("2er vertikal: oben / unten", "vertical"),
-            ("4er Raster", "quad"),
+            (translate("view.single", getattr(self, "ui_language", "de")), "single"),
+            (translate("view.horizontal", getattr(self, "ui_language", "de")), "horizontal"),
+            (translate("view.vertical", getattr(self, "ui_language", "de")), "vertical"),
+            (translate("view.quad", getattr(self, "ui_language", "de")), "quad"),
         ):
             layout_combo.addItem(label, mode)
         current_layout = self.normalize_personal_defaults().get("view_layout_mode", "single")
         layout_combo.setCurrentIndex(max(0, layout_combo.findData(current_layout)))
-        layout_form.addRow("Terminalbereiche", layout_combo)
+        layout_form.addRow(translate("settings_dialog.panes", getattr(self, "ui_language", "de")), layout_combo)
         layout.addWidget(layout_group)
 
         hint = QLabel(
-            "Das echte VT-Terminal benötigt pyte und verwendet automatisch "
-            "PTY/ConPTY. Die Auswahl gilt für neue Tabs; der aktuelle Tab wird "
-            "über Ansicht bzw. Shell-Backend geändert."
+            translate("settings_dialog.vt_hint", getattr(self, "ui_language", "de"))
         )
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -920,6 +980,8 @@ class TerminalWindow(QMainWindow):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             parent=dialog,
         )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(translate("dialog.ok", getattr(self, "ui_language", "de")))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(translate("qc.cancel", getattr(self, "ui_language", "de")))
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
@@ -956,14 +1018,14 @@ class TerminalWindow(QMainWindow):
         self.view_layout_mode = selected_layout
         self.apply_view_layout(move_tabs=True)
         self.save_settings()
-        self.show_status("Standardeinstellungen für neue Tabs gespeichert.")
+        self.show_status(translate("settings_dialog.defaults_saved", getattr(self, "ui_language", "de")))
 
     def show_default_start_directory_dialog(self):
         """Choose the persistent start directory used by new tabs."""
         initial_directory = self.default_start_directory or str(Path.home())
         selected_directory = QFileDialog.getExistingDirectory(
             self,
-            "Standardordner für neue Tabs auswählen",
+            translate("settings_dialog.folder_title", getattr(self, "ui_language", "de")),
             initial_directory,
             QFileDialog.Option.ShowDirsOnly,
         )
@@ -973,27 +1035,26 @@ class TerminalWindow(QMainWindow):
     def show_pre_command_settings_dialog(self):
         """Edit the persistent pre-command defaults in one place."""
         dialog = QDialog(self)
-        dialog.setWindowTitle("Vorbefehl-Standardeinstellungen")
+        dialog.setWindowTitle(translate("settings_dialog.pre_title", getattr(self, "ui_language", "de")))
         dialog.setMinimumWidth(480)
         layout = QVBoxLayout(dialog)
         form = QFormLayout()
 
         command_edit = QLineEdit(self.current_pre_command_widget_text(), dialog)
-        command_edit.setPlaceholderText("z. B. clear oder cd ..; dir")
-        form.addRow("Vorbefehl(e)", command_edit)
+        command_edit.setPlaceholderText(translate("toolbar.pre_placeholder", getattr(self, "ui_language", "de")))
+        form.addRow(translate("settings_dialog.pre_commands", getattr(self, "ui_language", "de")), command_edit)
 
-        enabled_check = QCheckBox("Vorbefehl vor normalen Befehlen ausführen", dialog)
+        enabled_check = QCheckBox(translate("settings_dialog.pre_execute", getattr(self, "ui_language", "de")), dialog)
         enabled_check.setChecked(bool(self.pre_command_enabled))
-        form.addRow("Aktivierung", enabled_check)
+        form.addRow(translate("settings_dialog.pre_activation", getattr(self, "ui_language", "de")), enabled_check)
 
-        visible_check = QCheckBox("Vorbefehl-Leiste anzeigen", dialog)
+        visible_check = QCheckBox(translate("view.pre_bar", getattr(self, "ui_language", "de")), dialog)
         visible_check.setChecked(bool(self.pre_command_visible))
-        form.addRow("Bedienfeld", visible_check)
+        form.addRow(translate("settings_dialog.pre_controls", getattr(self, "ui_language", "de")), visible_check)
         layout.addLayout(form)
 
         hint = QLabel(
-            "Diese Werte werden dauerhaft gespeichert. Die Vorbefehl-Leiste kann "
-            "weiterhin direkt oben in der Menüleiste bedient werden."
+            translate("settings_dialog.pre_hint", getattr(self, "ui_language", "de"))
         )
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -1002,6 +1063,8 @@ class TerminalWindow(QMainWindow):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             parent=dialog,
         )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(translate("dialog.ok", getattr(self, "ui_language", "de")))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(translate("qc.cancel", getattr(self, "ui_language", "de")))
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
@@ -1020,7 +1083,7 @@ class TerminalWindow(QMainWindow):
         self.pre_command_visible = visible_check.isChecked()
         self.update_pre_command_ui()
         self.save_settings()
-        self.show_status("Vorbefehl-Standardeinstellungen gespeichert.")
+        self.show_status(translate("settings_dialog.pre_saved", getattr(self, "ui_language", "de")))
 
     def terminal_engine_settings_snapshot(self):
         return {"terminal_engine": self.normalize_terminal_engine(getattr(self, "terminal_engine", "auto"))}
@@ -1080,7 +1143,7 @@ class TerminalWindow(QMainWindow):
         if new_engine == "pty":
             message = PtyTerminalProcess.availability_message()
             if message and show_message:
-                self.show_status(f"PTY/ConPTY gewählt, aber noch nicht verfügbar: {message}")
+                self.show_status(translate("status.pty_unavailable", getattr(self, "ui_language", "de")).format(detail=message))
         current_tab = self.current_terminal() if apply_to_current_tab else None
         old_display_engine = self.current_terminal_engine()
         self.terminal_engine = new_engine
@@ -1100,9 +1163,9 @@ class TerminalWindow(QMainWindow):
             self.save_settings()
         if show_message:
             changed = new_engine != old_display_engine
-            suffix = "Der aktuelle Tab wurde mit dieser Engine neu gestartet." if isinstance(current_tab, TerminalTab) else "Die Änderung gilt für neu gestartete Tabs."
+            suffix = translate("status.engine_restarted", getattr(self, "ui_language", "de")) if isinstance(current_tab, TerminalTab) else translate("status.engine_future", getattr(self, "ui_language", "de"))
             if changed or save:
-                self.show_status(f"Terminal-Engine: {self.terminal_engine_label(new_engine)}. {suffix}")
+                self.show_status(translate("status.engine_changed", getattr(self, "ui_language", "de")).format(engine=self.terminal_engine_label(new_engine), detail=suffix))
 
     def update_qprocess_bash_ui(self):
         combo = getattr(self, "qprocess_bash_combo", None)
@@ -1139,7 +1202,7 @@ class TerminalWindow(QMainWindow):
             self.update_qprocess_bash_ui()
             return
         self.save_settings()
-        self.show_status("QProcess-Bash umgestellt; der aktuelle Tab wurde neu gestartet.")
+        self.show_status(translate("status.bash_changed", getattr(self, "ui_language", "de")))
         self.update_qprocess_bash_ui()
 
     def set_terminal_engine_from_combo(self, index=0):
@@ -1162,10 +1225,7 @@ class TerminalWindow(QMainWindow):
                 combo.setCurrentIndex(index)
                 break
         combo.blockSignals(False)
-        combo.setToolTip(
-            f"Terminal-Engine des aktuellen Tabs: {self.terminal_engine_label(engine)}. "
-            "Der Wechsel startet den Tab neu und ist während laufender Befehle gesperrt."
-        )
+        self.refresh_terminal_engine_tooltip()
 
     # --- Schnellbefehle (unabhängig vom Vorbefehl, pro Button optional) ---
     def persist_quick_commands(self):
@@ -1177,7 +1237,7 @@ class TerminalWindow(QMainWindow):
         try:
             save_quick_commands(self.quick_commands_store_file, self.quick_commands_data)
         except OSError as exc:
-            self.show_status(f"Schnellbefehle konnten nicht gespeichert werden: {exc}")
+            self.show_status(translate("qc.save_error", self.ui_language).format(error=exc))
 
     def refresh_quick_commands(self):
         dock = getattr(self, "quick_commands_dock", None)
@@ -1215,13 +1275,14 @@ class TerminalWindow(QMainWindow):
         """
         identity = shortcut_identity(key)
         if not identity:
-            return "Die Tastenkombination ist ungültig."
+            return translate("qc.invalid", self.ui_language)
         if identity in {"CTRL+C", "CTRL+V", "CTRL+X", "CTRL+A", "CTRL+Z",
                         "CTRL+L", "CTRL+R", "CTRL+D", "CTRL+SHIFT+C", "CTRL+SHIFT+V"}:
-            return "Diese Kombination wird für die Terminalbedienung oder die Zwischenablage benötigt."
+            return translate("qc.terminal_reserved", self.ui_language)
         for entry in self.quick_commands_data["commands"]:
             if entry["id"] != editing_id and shortcut_identity(entry.get("shortcut", "")) == identity:
-                return f"Diese Tastenkombination ist bereits dem Schnellbefehl ‚{entry.get('name') or 'Befehl'}‘ zugeordnet."
+                return translate("qc.duplicate_short", self.ui_language).format(
+                    name=entry.get("name") or translate("hist.command", self.ui_language))
         # Alle bekannten Fensteraktionen, auch die anderer Untermenüs.
         for action in self.findChildren(QAction):
             if not action.isEnabled():
@@ -1231,14 +1292,14 @@ class TerminalWindow(QMainWindow):
                 sequences.append(action.shortcut())
             if any(shortcut_identity(seq.toString(QKeySequence.SequenceFormat.PortableText)) == identity
                    for seq in sequences):
-                return f"Bereits in ShellDeck belegt: {action.text().replace('&', '')}."
+                return translate("qc.action_reserved", self.ui_language).format(action=action.text().replace("&", ""))
         # Auch separat registrierte QShortcuts berücksichtigen.
         for shortcut in self.findChildren(QShortcut):
             if shortcut in self.quick_command_shortcuts or not shortcut.isEnabled():
                 continue
             if shortcut_identity(shortcut.key().toString(QKeySequence.SequenceFormat.PortableText)) == identity:
-                return "Diese Kombination ist bereits für eine andere ShellDeck-Funktion reserviert."
-        return system_shortcut_conflict(key)
+                return translate("qc.other_reserved", self.ui_language)
+        return system_shortcut_conflict(key, language=self.ui_language)
 
     def set_quick_commands_visible(self, visible):
         dock = self.quick_commands_dock
@@ -1282,19 +1343,20 @@ class TerminalWindow(QMainWindow):
     def show_quick_commands_manager(self):
         self.set_quick_commands_visible(True)
         self.quick_commands_dock.expand()
-        self.show_status("Schnellbefehle: Rechtsklick auf einen Button zum Bearbeiten; +/− zum Hinzufügen/Entfernen; Ziehen zum Sortieren.")
+        self.show_status(translate("qc.manager", self.ui_language))
 
     def add_quick_command(self):
         tab = self.current_terminal()
         shell = tab.shell_type if isinstance(tab, TerminalTab) else self.shell_type
-        item = normalized_command({"name": f"Befehl {len(self.quick_commands_data['commands']) + 1}",
+        item = normalized_command({"name": translate("qc.numbered", self.ui_language).format(number=len(self.quick_commands_data["commands"]) + 1),
                                    "command": "", "confirm": False, "use_precommand": False})
         dialog = QuickCommandDialog(item, shell, self,
                                     shortcut_validator=lambda key: self.validate_quick_command_shortcut(key, item["id"]))
         if dialog.exec() == QDialog.DialogCode.Accepted:
             candidate = dialog.result_command(item)
             if not candidate["command"].strip():
-                QMessageBox.warning(self, "Schnellbefehl", "Der Befehl darf nicht leer sein.")
+                QMessageBox.warning(self, translate("qc.noun", self.ui_language),
+                                    translate("qc.empty", self.ui_language))
                 return
             self.quick_commands_data["commands"].append(candidate)
             self._quick_commands_updated()
@@ -1312,7 +1374,8 @@ class TerminalWindow(QMainWindow):
             return
         candidate = dialog.result_command(item)
         if not resolved_command(candidate, shell):
-            QMessageBox.warning(self, "Schnellbefehl", "Der Befehl darf nicht leer sein.")
+            QMessageBox.warning(self, translate("qc.noun", self.ui_language),
+                                    translate("qc.empty", self.ui_language))
             return
         self.quick_commands_data["commands"][self.quick_commands_data["commands"].index(item)] = candidate
         self._quick_commands_updated()
@@ -1327,7 +1390,8 @@ class TerminalWindow(QMainWindow):
         copy["id"] = uuid4().hex
         # Eine Kopie darf den ursprünglichen Shortcut nicht unbemerkt doppelt belegen.
         copy["shortcut"] = ""
-        copy["name"] = (copy.get("name") or "Befehl") + " Kopie"
+        copy["name"] = translate("qc.copy_name", self.ui_language).format(
+            name=copy.get("name") or translate("hist.command", self.ui_language))
         self.quick_commands_data["commands"].insert(
             self.quick_commands_data["commands"].index(item) + 1, copy)
         self._quick_commands_updated()
@@ -1339,10 +1403,10 @@ class TerminalWindow(QMainWindow):
             item = commands[-1]  # Minus ohne Auswahl entfernt den letzten Button.
         if item is None:
             return
-        if QMessageBox.question(self, "Schnellbefehl entfernen",
-                                f"‚{item.get('name') or 'Befehl'}‘ wirklich entfernen?",
-                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+        if quick_question(self, translate("qc.remove_title", self.ui_language),
+                          translate("qc.remove_question", self.ui_language).format(
+                              name=item.get("name") or translate("hist.command", self.ui_language)),
+                          self.ui_language):
             commands.remove(item)
             self._quick_commands_updated()
 
@@ -1365,18 +1429,16 @@ class TerminalWindow(QMainWindow):
             return
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
-            self.show_status("Kein aktiver Terminal-Tab für Schnellbefehl")
+            self.show_status(translate("qc.no_tab", self.ui_language))
             return
         command = resolved_command(item, tab.shell_type)
         if not command:
-            self.show_status("Schnellbefehl ist leer")
+            self.show_status(translate("qc.empty_status", self.ui_language))
             return
         if item.get("confirm"):
-            result = QMessageBox.question(self, "Schnellbefehl ausführen?",
-                f"{item.get('name') or 'Schnellbefehl'}\n\n{command}",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No)
-            if result != QMessageBox.StandardButton.Yes:
+            label = item.get("name") or translate("qc.noun", self.ui_language)
+            if not quick_question(self, translate("qc.run_title", self.ui_language),
+                                  f"{label}\n\n{command}", self.ui_language):
                 return
 
         # Schnellbefehle wirken standardmäßig auf die aktuelle Sitzung.
@@ -1416,9 +1478,9 @@ class TerminalWindow(QMainWindow):
         result, reason = tab.execute_saved_shell_command(command, use_precommand=use_precommand, fresh_tab=fresh_tab)
         if not result:
             # Kein automatischer neuer Tab; keine unkontrollierte Eingabe.
-            QMessageBox.information(self, "Schnellbefehl nicht ausgeführt", reason)
+            QMessageBox.information(self, translate("qc.not_run", self.ui_language), reason)
         else:
-            self.show_status("Schnellbefehl an aktuellen Terminal-Tab übergeben")
+            self.show_status(translate("qc.dispatched", self.ui_language))
 
     def normalize_pre_command_text(self, text):
         return str(text or "").strip()
@@ -1579,17 +1641,17 @@ class TerminalWindow(QMainWindow):
         self.pre_command_enabled = value
         self.save_settings()
         if value and not self.active_pre_command_text():
-            self.show_status("Vorbefehl ist aktiv, aber noch leer")
+            self.show_status(translate("status.pre_empty", getattr(self, "ui_language", "de")))
         elif value:
-            self.show_status("Vorbefehl aktiviert")
+            self.show_status(translate("status.pre_enabled", getattr(self, "ui_language", "de")))
         else:
-            self.show_status("Vorbefehl deaktiviert")
+            self.show_status(translate("status.pre_disabled", getattr(self, "ui_language", "de")))
 
     def set_pre_command_bar_visible(self, visible):
         self.pre_command_visible = bool(visible)
         self.update_pre_command_ui()
         self.save_settings()
-        self.show_status("Vorbefehl-Leiste eingeblendet" if self.pre_command_visible else "Vorbefehl-Leiste ausgeblendet")
+        self.show_status(translate("status.bar_shown", getattr(self, "ui_language", "de")) if self.pre_command_visible else translate("status.bar_hidden", getattr(self, "ui_language", "de")))
 
     def update_pre_command_ui(self):
         bar = getattr(self, "pre_command_bar", None)
@@ -1634,7 +1696,7 @@ class TerminalWindow(QMainWindow):
             lambda pos, w=tab_widget: self.show_tab_context_menu(pos, w)
         )
         plus_button = QPushButton("+", tab_widget)
-        plus_button.setToolTip("Neuen Tab in dieser Ansicht öffnen")
+        plus_button.setToolTip(translate("status.new_pane_tab", getattr(self, "ui_language", "de")))
         plus_button.setFixedSize(28, 24)
         plus_button.clicked.connect(lambda checked=False, w=tab_widget: self.new_tab(target_tab_widget=w))
         tab_widget.setCornerWidget(plus_button, Qt.Corner.TopRightCorner)
@@ -1749,17 +1811,18 @@ class TerminalWindow(QMainWindow):
         return "main"
 
     def logical_pane_label(self, pane, mode=None):
+        language = getattr(self, "ui_language", "de")
         labels = {
-            "main": "Hauptansicht",
-            "left": "links",
-            "right": "rechts",
-            "top": "oben",
-            "bottom": "unten",
-            "top_left": "links oben",
-            "top_right": "rechts oben",
-            "bottom_left": "links unten",
-            "bottom_right": "rechts unten",
-            "detached": "entkoppelt",
+            "main": translate("view.main", language),
+            "left": translate("view.left", language),
+            "right": translate("view.right", language),
+            "top": translate("view.top", language),
+            "bottom": translate("view.bottom", language),
+            "top_left": translate("view.top_left", language),
+            "top_right": translate("view.top_right", language),
+            "bottom_left": translate("view.bottom_left", language),
+            "bottom_right": translate("view.bottom_right", language),
+            "detached": translate("view.detached_label", language),
         }
         return labels.get(str(pane or "main"), str(pane or "main"))
 
@@ -1871,13 +1934,14 @@ class TerminalWindow(QMainWindow):
         self.view_layout_mode = mode
         self.apply_view_layout(move_tabs=move_tabs)
         self.save_settings()
+        language = getattr(self, "ui_language", "de")
         labels = {
-            "single": "Einzelansicht aktiv",
-            "horizontal": "2er horizontal aktiv",
-            "vertical": "2er vertikal aktiv",
-            "quad": "4er Raster aktiv",
+            "single": translate("view.single", language),
+            "horizontal": translate("view.horizontal", language),
+            "vertical": translate("view.vertical", language),
+            "quad": translate("view.quad", language),
         }
-        self.show_status(labels.get(mode, "Ansicht geändert"))
+        self.show_status(translate("status.layout_active", language).format(view=labels[mode]))
 
     def set_split_view_enabled(self, enabled):
         self.set_view_layout_mode("horizontal" if enabled else "single")
@@ -1886,22 +1950,33 @@ class TerminalWindow(QMainWindow):
         menu = getattr(self, "move_view_menu", None)
         if menu is None:
             return
+        language = self.ui_language
+        labels = {
+            "main": translate("view.main", language),
+            "left": translate("view.left", language),
+            "right": translate("view.right", language),
+            "top": translate("view.top", language),
+            "bottom": translate("view.bottom", language),
+            "top_left": translate("view.top_left", language),
+            "top_right": translate("view.top_right", language),
+            "bottom_left": translate("view.bottom_left", language),
+            "bottom_right": translate("view.bottom_right", language),
+        }
         menu.clear()
         for pane in self.view_mode_pane_order():
-            label = self.logical_pane_label(pane)
-            action = QAction(label.capitalize(), self)
+            action = QAction(labels[pane], menu)
             action.triggered.connect(lambda checked=False, p=pane: self.move_current_tab_to_pane(p))
             menu.addAction(action)
 
         menu.addSeparator()
-        for label, pane in (
-            ("Horizontal rechts", "right"),
-            ("Vertikal unten", "bottom"),
-            ("Raster: rechts oben", "top_right"),
-            ("Raster: links unten", "bottom_left"),
-            ("Raster: rechts unten", "bottom_right"),
+        for pattern, pane in (
+            (translate("view.horizontal_target", language), "right"),
+            (translate("view.vertical_target", language), "bottom"),
+            (translate("view.grid_target", language), "top_right"),
+            (translate("view.grid_target", language), "bottom_left"),
+            (translate("view.grid_target", language), "bottom_right"),
         ):
-            action = QAction(label, self)
+            action = QAction(pattern.format(position=labels[pane]), menu)
             action.triggered.connect(lambda checked=False, p=pane: self.move_current_tab_to_pane(p))
             menu.addAction(action)
 
@@ -1935,7 +2010,7 @@ class TerminalWindow(QMainWindow):
 
         target = self.pane_widget_for_logical_pane(pane)
         if target is source:
-            self.show_status(f"Tab ist bereits in Ansicht {self.logical_pane_label(self.logical_pane_for_widget(source))}")
+            self.show_status(translate("status.tab_already", getattr(self, "ui_language", "de")).format(view=self.logical_pane_label(self.logical_pane_for_widget(source))))
             return
 
         label = source.tabText(index)
@@ -1946,7 +2021,7 @@ class TerminalWindow(QMainWindow):
         self.update_tab_title(tab)
         self.cleanup_empty_detached_windows()
         self.save_settings()
-        self.show_status(f"Tab nach {self.logical_pane_label(self.logical_pane_for_widget(target))} verschoben")
+        self.show_status(translate("status.tab_moved", getattr(self, "ui_language", "de")).format(view=self.logical_pane_label(self.logical_pane_for_widget(target))))
 
     def next_detached_window_id(self):
         existing = {str(getattr(window, "window_id", "") or "") for window in getattr(self, "detached_windows", [])}
@@ -2021,7 +2096,7 @@ class TerminalWindow(QMainWindow):
         if source is None or index < 0:
             return
         if self.is_detached_tab_widget(source):
-            self.show_status("Tab ist bereits entkoppelt")
+            self.show_status(translate("status.detached_already", getattr(self, "ui_language", "de")))
             return
         label = source.tabText(index)
         source.removeTab(index)
@@ -2031,7 +2106,7 @@ class TerminalWindow(QMainWindow):
         if self.total_terminal_tab_count() == 0:
             self.new_tab(target_tab_widget=self.tab_widget)
         self.save_settings()
-        self.show_status(f"Tab entkoppelt: {label}")
+        self.show_status(translate("status.tab_detached", getattr(self, "ui_language", "de")).format(name=label))
 
     def reattach_current_tab(self):
         tab = self.current_terminal()
@@ -2041,14 +2116,14 @@ class TerminalWindow(QMainWindow):
         if source is None or index < 0:
             return
         if not self.is_detached_tab_widget(source):
-            self.show_status("Tab ist bereits im Hauptfenster")
+            self.show_status(translate("status.main_already", getattr(self, "ui_language", "de")))
             return
         label = source.tabText(index)
         source.removeTab(index)
         self.attach_existing_tab_to_main(tab, label=label)
         self.cleanup_empty_detached_windows()
         self.save_settings()
-        self.show_status(f"Tab wieder gekoppelt: {label}")
+        self.show_status(translate("status.tab_reattached", getattr(self, "ui_language", "de")).format(name=label))
 
     def update_ai_menu_visibility(self):
         enabled = bool(getattr(self, "ai_features_enabled", False))
@@ -2064,14 +2139,14 @@ class TerminalWindow(QMainWindow):
         self.update_ai_menu_visibility()
         self.save_settings()
         if self.ai_features_enabled:
-            self.show_status("KI-Menü aktiviert")
+            self.show_status(translate("ai_ui.enabled", getattr(self, "ui_language", "de")))
         else:
-            self.show_status("KI-Menü deaktiviert")
+            self.show_status(translate("ai_ui.disabled", getattr(self, "ui_language", "de")))
 
     def ensure_ai_features_enabled(self):
         if bool(getattr(self, "ai_features_enabled", False)):
             return True
-        self.show_status("KI/Ollama ist deaktiviert. Aktivieren unter Einstellungen → Standardeinstellungen → KI-Menü / Ollama aktivieren.")
+        self.show_status(translate("ai_ui.disabled_hint", getattr(self, "ui_language", "de")))
         return False
 
     def focus_active_terminal(self):
@@ -2135,7 +2210,7 @@ class TerminalWindow(QMainWindow):
             tab.set_pure_terminal_mode(True, focus=False, save=False)
         elif view_mode == "real" and not tab.set_real_terminal_mode(True, focus=False):
             self.show_status(
-                "Echtes VT-Terminal nicht verfügbar. Prüfe pyte und die PTY/ConPTY-Engine."
+                translate("status.vt_unavailable", getattr(self, "ui_language", "de"))
             )
         self.update_terminal_engine_ui()
         self.update_qprocess_bash_ui()
@@ -2163,22 +2238,28 @@ class TerminalWindow(QMainWindow):
         tab_widget.tabBar().setTabTextColor(index, QColor(self.shell_backend_color(tab.shell_type)))
 
     def rebuild_saved_paths_menu(self):
+        # QMenu.clear() removes submenu actions, but the submenus themselves
+        # may remain children of the parent menu. Dispose them on rebuild.
+        for action in self.paths_menu.actions():
+            submenu = action.menu()
+            if submenu is not None:
+                submenu.deleteLater()
         self.paths_menu.clear()
 
-        save_current_action = QAction("Aktuellen Ordner speichern", self)
+        save_current_action = QAction(translate("paths.save", self.ui_language), self.paths_menu)
         save_current_action.triggered.connect(self.save_current_path)
         self.paths_menu.addAction(save_current_action)
 
-        add_manual_action = QAction("Ordnerpfad manuell speichern", self)
+        add_manual_action = QAction(translate("paths.manual", self.ui_language), self.paths_menu)
         add_manual_action.triggered.connect(self.save_manual_path)
         self.paths_menu.addAction(add_manual_action)
 
-        delete_action = QAction("Gespeicherten Pfad löschen", self)
+        delete_action = QAction(translate("paths.delete", self.ui_language), self.paths_menu)
         delete_action.triggered.connect(self.delete_saved_path)
         delete_action.setEnabled(bool(self.saved_paths))
         self.paths_menu.addAction(delete_action)
 
-        clear_default_action = QAction("Standardordner für neue Tabs zurücksetzen", self)
+        clear_default_action = QAction(translate("paths.reset_default", self.ui_language), self.paths_menu)
         clear_default_action.triggered.connect(self.clear_default_start_directory)
         clear_default_action.setEnabled(bool(self.default_start_directory))
         self.paths_menu.addAction(clear_default_action)
@@ -2186,13 +2267,13 @@ class TerminalWindow(QMainWindow):
         self.paths_menu.addSeparator()
 
         if self.default_start_directory:
-            default_action = QAction(f"Standardordner: {self.default_start_directory}", self)
+            default_action = QAction(translate("paths.default", self.ui_language).format(path=self.default_start_directory), self.paths_menu)
             default_action.setEnabled(False)
             self.paths_menu.addAction(default_action)
             self.paths_menu.addSeparator()
 
         if not self.saved_paths:
-            empty_action = QAction("Keine gespeicherten Pfade", self)
+            empty_action = QAction(translate("paths.empty", self.ui_language), self.paths_menu)
             empty_action.setEnabled(False)
             self.paths_menu.addAction(empty_action)
             return
@@ -2207,22 +2288,22 @@ class TerminalWindow(QMainWindow):
             submenu.setToolTipsVisible(True)
             submenu.setToolTip(path)
 
-            current_action = QAction("Im aktuellen Tab öffnen", self)
+            current_action = QAction(translate("paths.open_current", self.ui_language), submenu)
             current_action.setToolTip(path)
             current_action.triggered.connect(lambda checked=False, p=path: self.open_saved_path(p))
             submenu.addAction(current_action)
 
-            new_tab_action = QAction("In neuem Tab öffnen", self)
+            new_tab_action = QAction(translate("paths.open_new", self.ui_language), submenu)
             new_tab_action.setToolTip(path)
             new_tab_action.triggered.connect(lambda checked=False, p=path: self.open_saved_path_in_new_tab(p))
             submenu.addAction(new_tab_action)
 
-            backend_menu = submenu.addMenu("In neuem Tab mit Backend öffnen")
+            backend_menu = submenu.addMenu(translate("paths.open_backend", self.ui_language))
             for backend in self.available_shell_backends():
                 shell_id = str(backend.get("id", "") or "")
                 label = str(backend.get("label", "") or self.shell_backend_label(shell_id))
                 icon = self.shell_backend_icon(shell_id)
-                action = QAction(f"{icon} {label}".strip(), self)
+                action = QAction(f"{icon} {label}".strip(), backend_menu)
                 action.setToolTip(path)
                 action.triggered.connect(
                     lambda checked=False, p=path, s=shell_id: self.open_saved_path_in_new_tab(p, shell_type=s)
@@ -2231,7 +2312,7 @@ class TerminalWindow(QMainWindow):
 
             submenu.addSeparator()
 
-            default_action = QAction("Als Standardordner für neue Tabs setzen", self)
+            default_action = QAction(translate("paths.set_default", self.ui_language), submenu)
             default_action.setToolTip(path)
             default_action.triggered.connect(lambda checked=False, p=path: self.set_default_start_directory(p))
             submenu.addAction(default_action)
@@ -2242,21 +2323,21 @@ class TerminalWindow(QMainWindow):
 
         self.profiles_menu.clear()
 
-        save_action = QAction("Aktuellen Tab als Profil speichern", self)
+        save_action = QAction(translate("profiles.save", self.ui_language), self.profiles_menu)
         save_action.triggered.connect(self.save_current_tab_as_profile)
         self.profiles_menu.addAction(save_action)
 
-        open_action = QAction("Profil in neuem Tab öffnen", self)
+        open_action = QAction(translate("profiles.open", self.ui_language), self.profiles_menu)
         open_action.triggered.connect(self.open_profile_dialog)
         open_action.setEnabled(bool(self.tab_profiles))
         self.profiles_menu.addAction(open_action)
 
-        edit_action = QAction("Profil bearbeiten", self)
+        edit_action = QAction(translate("profiles.edit", self.ui_language), self.profiles_menu)
         edit_action.triggered.connect(self.edit_profile_dialog)
         edit_action.setEnabled(bool(self.tab_profiles))
         self.profiles_menu.addAction(edit_action)
 
-        delete_action = QAction("Profil löschen", self)
+        delete_action = QAction(translate("profiles.delete", self.ui_language), self.profiles_menu)
         delete_action.triggered.connect(self.delete_profile_dialog)
         delete_action.setEnabled(bool(self.tab_profiles))
         self.profiles_menu.addAction(delete_action)
@@ -2264,22 +2345,23 @@ class TerminalWindow(QMainWindow):
         self.profiles_menu.addSeparator()
 
         if not self.tab_profiles:
-            empty_action = QAction("Keine Profile gespeichert", self)
+            empty_action = QAction(translate("profiles.empty", self.ui_language), self.profiles_menu)
             empty_action.setEnabled(False)
             self.profiles_menu.addAction(empty_action)
             return
 
         for profile in self.tab_profiles:
             normalized = normalize_profile(profile)
-            action = QAction(profile_display_label(normalized), self)
+            action = QAction(profile_display_label(normalized, startup_label=translate("profiles.startup", self.ui_language)), self.profiles_menu)
             action.triggered.connect(lambda checked=False, p=normalized: self.open_profile_in_new_tab(p))
             self.profiles_menu.addAction(action)
 
     def profile_editor_dialog(self, profile, *, editing=False, directory_verified=True):
         """Edit a copy of the profile; Cancel never changes stored profiles."""
+        language = getattr(self, "ui_language", "de")
         profile = normalize_profile(profile)
         dialog = QDialog(self)
-        dialog.setWindowTitle("Profil bearbeiten" if editing else "Tab-Profil speichern")
+        dialog.setWindowTitle(translate("profiles.edit", language) if editing else translate("profile_dialog.save_title", language))
         dialog.setMinimumWidth(560)
         layout = QVBoxLayout(dialog)
         form = QFormLayout()
@@ -2293,25 +2375,24 @@ class TerminalWindow(QMainWindow):
         # Set the edit text AFTER filling the list, which selects its first item.
         name.setCurrentIndex(-1)
         name.setEditText(profile["name"])
-        form.addRow("Profilname:", name)
+        form.addRow(translate("profile_dialog.name_label", language), name)
         title = QLineEdit(profile["title"], dialog)
-        form.addRow("Tab-Titel:", title)
+        form.addRow(translate("profile_dialog.tab_title", language), title)
         directory = QLineEdit(profile["working_directory"], dialog)
-        browse = QPushButton("Auswählen …", dialog)
+        browse = QPushButton(translate("profile_dialog.browse", language), dialog)
         directory_row = QHBoxLayout()
         directory_row.addWidget(directory, 1)
         directory_row.addWidget(browse)
-        form.addRow("Arbeitsordner:", directory_row)
+        form.addRow(translate("profile_dialog.folder", language), directory_row)
 
         def browse_directory():
-            selected = QFileDialog.getExistingDirectory(dialog, "Arbeitsordner auswählen", directory.text())
+            selected = QFileDialog.getExistingDirectory(dialog, translate("profile_dialog.browse_title", language), directory.text())
             if selected:
                 directory.setText(selected)
 
         browse.clicked.connect(browse_directory)
         if not directory_verified:
-            note = QLabel("Der aktuelle Shell-Ordner konnte nicht direkt bestätigt werden. "
-                          "Bitte den vorgeschlagenen Arbeitsordner prüfen.", dialog)
+            note = QLabel(translate("profile_dialog.folder_unverified", language), dialog)
             note.setWordWrap(True)
             layout.addWidget(note)
 
@@ -2319,33 +2400,33 @@ class TerminalWindow(QMainWindow):
         for backend in self.available_shell_backends():
             shell.addItem(backend["label"], backend["id"])
         if shell.findData(profile["shell_type"]) < 0:
-            shell.addItem(self.shell_backend_label(profile["shell_type"]) + " (nicht verfügbar)", profile["shell_type"])
+            shell.addItem(self.shell_backend_label(profile["shell_type"]) + translate("profile_dialog.unavailable", language), profile["shell_type"])
         shell.setCurrentIndex(shell.findData(profile["shell_type"]))
-        form.addRow("Shell:", shell)
+        form.addRow(translate("profile_dialog.shell", language), shell)
         engine = QComboBox(dialog)
         engine.addItem("QProcess", "qprocess")
         engine.addItem("PTY/ConPTY", "pty")
         engine.setCurrentIndex(engine.findData(profile["terminal_engine"]))
-        form.addRow("Terminal-Engine:", engine)
+        form.addRow(translate("profile_dialog.engine", language), engine)
         view = QComboBox(dialog)
-        for label, value in (("Standardeinstellung", ""), ("Klassisch", "classic"),
-                             ("Pure Terminal", "pure"), ("VT-Terminal", "real")):
+        for label, value in ((translate("profile_dialog.default", language), ""), (translate("profile_dialog.classic", language), "classic"),
+                             (translate("view.pure", language), "pure"), (translate("view.vt", language), "real")):
             view.addItem(label, value)
         view.setCurrentIndex(view.findData(profile["terminal_view_mode"]))
-        form.addRow("Terminalansicht:", view)
+        form.addRow(translate("profile_dialog.view", language), view)
         startup = QLineEdit(profile["startup_command"], dialog)
-        startup.setPlaceholderText("Optional; leer = kein Startbefehl")
-        form.addRow("Startbefehl:", startup)
+        startup.setPlaceholderText(translate("profile_dialog.startup_optional", language))
+        form.addRow(translate("profile_dialog.startup", language), startup)
         model = QLineEdit(profile["ollama_model"], dialog)
         if profile["ollama_model"] or self.ai_features_enabled:
-            form.addRow("Ollama-Modell (optional):", model)
+            form.addRow(translate("profile_dialog.model", language), model)
         else:
             model.hide()
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save |
                                    QDialogButtonBox.StandardButton.Cancel, dialog)
-        buttons.button(QDialogButtonBox.StandardButton.Save).setText("Speichern")
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Abbrechen")
+        buttons.button(QDialogButtonBox.StandardButton.Save).setText(translate("qc.save", language))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(translate("qc.cancel", language))
         layout.addWidget(buttons)
         buttons.rejected.connect(dialog.reject)
         result = {}
@@ -2353,7 +2434,7 @@ class TerminalWindow(QMainWindow):
         def accept_profile():
             new_name = name.currentText().strip()
             if not new_name:
-                QMessageBox.warning(dialog, "Profilname", "Bitte einen Profilnamen eingeben.")
+                localized_warning(dialog, translate("profile_dialog.name_title", language), translate("profile_dialog.name_required", language), language)
                 return
             old_key = profile["name"].lower() if editing else None
             collision = any(item["name"].lower() == new_name.lower() and
@@ -2361,12 +2442,10 @@ class TerminalWindow(QMainWindow):
                             for item in normalize_profiles(self.tab_profiles))
             if collision:
                 if editing:
-                    QMessageBox.warning(dialog, "Profilname", "Dieser Profilname ist bereits vergeben.")
+                    localized_warning(dialog, translate("profile_dialog.name_title", language), translate("profile_dialog.name_used", language), language)
                     return
-                if QMessageBox.question(dialog, "Profil ersetzen",
-                        f"Das vorhandene Profil »{new_name}« wirklich überschreiben?",
-                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                        QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                if not localized_question(dialog, translate("profile_dialog.replace_title", language),
+                        translate("profile_dialog.replace_question", language).format(name=new_name), language):
                     return
             folder = directory.text().strip().strip('"')
             if folder:
@@ -2376,16 +2455,13 @@ class TerminalWindow(QMainWindow):
                 except (OSError, RuntimeError, ValueError):
                     valid = False
                 if not valid:
-                    if QMessageBox.question(dialog, "Arbeitsordner prüfen",
-                            "Dieser Ordner ist lokal nicht als absolutes Verzeichnis verfügbar. "
-                            "Den Pfad trotzdem speichern?",
-                            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                            QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                    if not localized_question(dialog, translate("profile_dialog.folder_check", language),
+                            translate("profile_dialog.folder_question", language), language):
                         return
                 else:
                     folder = str(candidate)
             if view.currentData() == "real" and engine.currentData() != "pty":
-                QMessageBox.warning(dialog, "Terminal-Engine", "Die VT-Ansicht benötigt PTY/ConPTY.")
+                localized_warning(dialog, translate("profile_dialog.engine", language).rstrip(":： "), translate("profile_dialog.vt_requires", language), language)
                 return
             result.update(normalize_profile({**profile,
                 "name": new_name, "title": title.text().strip(),
@@ -2400,7 +2476,10 @@ class TerminalWindow(QMainWindow):
         buttons.accepted.connect(accept_profile)
         name.setFocus()
         name.lineEdit().selectAll()
-        return result if dialog.exec() == QDialog.DialogCode.Accepted else None
+        try:
+            return result if dialog.exec() == QDialog.DialogCode.Accepted else None
+        finally:
+            dialog.deleteLater()
 
     def store_edited_profile(self, profile, *, previous_name=None):
         old_profiles = self.tab_profiles
@@ -2435,15 +2514,15 @@ class TerminalWindow(QMainWindow):
             return
         self.rebuild_profiles_menu()
         if workspace_changed and not self.save_persistent_workspaces():
-            QMessageBox.warning(self, "Workspace-Speicherfehler",
-                                "Das Profil wurde gespeichert, aber die getrennte Workspace-Datei "
-                                "konnte nicht aktualisiert werden.")
-        self.show_status(f"Profil gespeichert: {profile['name']}")
+            localized_warning(self, translate("profile_dialog.workspace_error", getattr(self, "ui_language", "de")),
+                              translate("profile_dialog.workspace_update_failed", getattr(self, "ui_language", "de")),
+                              getattr(self, "ui_language", "de"))
+        self.show_status(translate("profile_dialog.saved", getattr(self, "ui_language", "de")).format(name=profile["name"]))
 
     def save_current_tab_as_profile(self):
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
-            self.show_status("Kein aktiver Terminal-Tab")
+            self.show_status(translate("profile_dialog.no_tab", getattr(self, "ui_language", "de")))
             return
         # Snapshot this tab, not a selected profile or another tab.
         profile = profile_from_tab(tab)
@@ -2455,7 +2534,7 @@ class TerminalWindow(QMainWindow):
             self.store_edited_profile(edited)
 
     def edit_profile_dialog(self):
-        profile = self.profile_choice("Profil bearbeiten")
+        profile = self.profile_choice(translate("profiles.edit", getattr(self, "ui_language", "de")))
         if profile is not None:
             edited = self.profile_editor_dialog(profile, editing=True)
             if edited is not None:
@@ -2464,29 +2543,26 @@ class TerminalWindow(QMainWindow):
     def profile_choice(self, title):
         profiles = normalize_profiles(self.tab_profiles)
         if not profiles:
-            self.show_status("Keine Profile gespeichert")
+            self.show_status(translate("profiles.empty", getattr(self, "ui_language", "de")))
             return None
 
-        labels = [profile_display_label(profile) for profile in profiles]
-        selected, ok = QInputDialog.getItem(
-            self,
-            title,
-            "Profil auswählen:",
-            labels,
-            0,
-            False,
+        labels = [profile_display_label(profile, startup_label=translate("profiles.startup", getattr(self, "ui_language", "de"))) for profile in profiles]
+        selected, ok = localized_text_input(
+            self, title,
+            translate("profile_dialog.choose", getattr(self, "ui_language", "de")),
+            getattr(self, "ui_language", "de"), items=labels,
         )
         if not ok or selected not in labels:
             return None
         return profiles[labels.index(selected)]
 
     def open_profile_dialog(self):
-        profile = self.profile_choice("Profil öffnen")
+        profile = self.profile_choice(translate("profile_dialog.open_title", getattr(self, "ui_language", "de")))
         if profile:
             self.open_profile_in_new_tab(profile)
 
     def delete_profile_dialog(self):
-        profile = self.profile_choice("Profil löschen")
+        profile = self.profile_choice(translate("profiles.delete", getattr(self, "ui_language", "de")))
         if not profile:
             return
         name = str(profile.get("name", "") or "").strip().lower()
@@ -2496,7 +2572,7 @@ class TerminalWindow(QMainWindow):
         ]
         self.rebuild_profiles_menu()
         self.save_settings()
-        self.show_status(f"Profil gelöscht: {profile.get('name', '')}")
+        self.show_status(translate("profile_dialog.deleted", getattr(self, "ui_language", "de")).format(name=profile.get("name", "")))
 
     def open_profile_in_new_tab(self, profile):
         profile = normalize_profile(profile)
@@ -2525,11 +2601,11 @@ class TerminalWindow(QMainWindow):
         if ollama_model and self.ai_features_enabled:
             tab.start_ollama_prompt_mode(ollama_model)
         elif ollama_model and not self.ai_features_enabled:
-            tab.output_area.append("[KI/Ollama ist deaktiviert. Aktivieren unter Einstellungen → Standardeinstellungen → KI-Menü / Ollama aktivieren.]\n")
+            tab.output_area.append(translate("profile_dialog.ai_disabled", getattr(self, "ui_language", "de")) + "\n")
         elif startup_command:
             if command_targets_shelldeck(startup_command):
                 tab.append_system_message(
-                    f"[Profil-Startbefehl übersprungen (zeigt auf ShellDeck selbst): {startup_command}]"
+                    translate("profile_dialog.self_command", getattr(self, "ui_language", "de")).format(command=startup_command)
                 )
             else:
                 tab.run_text_command(startup_command)
@@ -2579,7 +2655,7 @@ class TerminalWindow(QMainWindow):
             tmp_file.replace(store_file)
             return True
         except OSError as exc:
-            self.show_status(f"Workspace-Speicherfehler: {exc}")
+            self.show_status(translate("profile_dialog.workspace_error_detail", getattr(self, "ui_language", "de")).format(error=exc))
             return False
 
     def rebuild_workspaces_menu(self):
@@ -2588,16 +2664,16 @@ class TerminalWindow(QMainWindow):
 
         self.workspaces_menu.clear()
 
-        save_action = QAction("Aktuellen Workspace speichern", self)
+        save_action = QAction(translate("workspaces.save", self.ui_language), self.workspaces_menu)
         save_action.triggered.connect(self.save_current_workspace)
         self.workspaces_menu.addAction(save_action)
 
-        load_action = QAction("Workspace laden", self)
+        load_action = QAction(translate("workspaces.load", self.ui_language), self.workspaces_menu)
         load_action.triggered.connect(self.load_workspace_dialog)
         load_action.setEnabled(bool(self.workspaces))
         self.workspaces_menu.addAction(load_action)
 
-        delete_action = QAction("Workspace löschen", self)
+        delete_action = QAction(translate("workspaces.delete", self.ui_language), self.workspaces_menu)
         delete_action.triggered.connect(self.delete_workspace_dialog)
         delete_action.setEnabled(bool(self.workspaces))
         self.workspaces_menu.addAction(delete_action)
@@ -2605,13 +2681,13 @@ class TerminalWindow(QMainWindow):
         self.workspaces_menu.addSeparator()
 
         if not self.workspaces:
-            empty_action = QAction("Keine Workspaces gespeichert", self)
+            empty_action = QAction(translate("workspaces.empty", self.ui_language), self.workspaces_menu)
             empty_action.setEnabled(False)
             self.workspaces_menu.addAction(empty_action)
             return
 
         for workspace in normalize_workspaces(self.workspaces):
-            action = QAction(workspace_display_label(workspace), self)
+            action = QAction(workspace_display_label(workspace, count_template=translate("workspaces.tab_count", self.ui_language)), self.workspaces_menu)
             action.triggered.connect(lambda checked=False, w=workspace: self.load_workspace(w))
             self.workspaces_menu.addAction(action)
 
@@ -2619,23 +2695,21 @@ class TerminalWindow(QMainWindow):
         workspaces = normalize_workspaces(self.workspaces)
         names = [str(workspace.get("name", "") or "").strip() for workspace in workspaces if str(workspace.get("name", "") or "").strip()]
         if names:
-            selected, ok = QInputDialog.getItem(
+            selected, ok = localized_text_input(
                 self,
-                "Workspace speichern",
-                "Bestehenden Workspace ersetzen oder neuen Namen eingeben:",
-                names,
-                0,
-                True,
+                translate("profile_dialog.workspace_save_title", getattr(self, "ui_language", "de")),
+                translate("profile_dialog.workspace_replace_hint", getattr(self, "ui_language", "de")),
+                getattr(self, "ui_language", "de"), items=names, editable=True,
             )
             if ok and str(selected or "").strip():
                 return str(selected).strip()
             return ""
 
-        name, ok = QInputDialog.getText(
+        name, ok = localized_text_input(
             self,
-            "Workspace speichern",
-            "Workspace-Name:",
-            text=str(default_name or "ShellDeck Workspace"),
+            translate("profile_dialog.workspace_save_title", getattr(self, "ui_language", "de")),
+            translate("profile_dialog.workspace_name", getattr(self, "ui_language", "de")),
+            getattr(self, "ui_language", "de"), text=str(default_name or "ShellDeck Workspace"),
         )
         return str(name or "").strip() if ok else ""
 
@@ -2663,36 +2737,33 @@ class TerminalWindow(QMainWindow):
         settings_ok = self.save_settings()
         store_ok = self.save_persistent_workspaces()
         if settings_ok or store_ok:
-            self.show_status(f"Workspace gespeichert: {workspace['name']}")
+            self.show_status(translate("profile_dialog.workspace_saved", getattr(self, "ui_language", "de")).format(name=workspace["name"]))
         else:
-            self.show_status(f"Workspace nur im laufenden Menü gespeichert, aber nicht dauerhaft: {workspace['name']}")
+            self.show_status(translate("profile_dialog.workspace_volatile", getattr(self, "ui_language", "de")).format(name=workspace["name"]))
 
     def workspace_choice(self, title):
         workspaces = normalize_workspaces(self.workspaces)
         if not workspaces:
-            self.show_status("Keine Workspaces gespeichert")
+            self.show_status(translate("workspaces.empty", getattr(self, "ui_language", "de")))
             return None
 
-        labels = [workspace_display_label(workspace) for workspace in workspaces]
-        selected, ok = QInputDialog.getItem(
-            self,
-            title,
-            "Workspace auswählen:",
-            labels,
-            0,
-            False,
+        labels = [workspace_display_label(workspace, count_template=translate("workspaces.tab_count", getattr(self, "ui_language", "de"))) for workspace in workspaces]
+        selected, ok = localized_text_input(
+            self, title,
+            translate("profile_dialog.workspace_choose", getattr(self, "ui_language", "de")),
+            getattr(self, "ui_language", "de"), items=labels,
         )
         if not ok or selected not in labels:
             return None
         return workspaces[labels.index(selected)]
 
     def load_workspace_dialog(self):
-        workspace = self.workspace_choice("Workspace laden")
+        workspace = self.workspace_choice(translate("workspaces.load", getattr(self, "ui_language", "de")))
         if workspace:
             self.load_workspace(workspace)
 
     def delete_workspace_dialog(self):
-        workspace = self.workspace_choice("Workspace löschen")
+        workspace = self.workspace_choice(translate("workspaces.delete", getattr(self, "ui_language", "de")))
         if not workspace:
             return
         name = str(workspace.get("name", "") or "").strip().lower()
@@ -2703,7 +2774,7 @@ class TerminalWindow(QMainWindow):
         self.rebuild_workspaces_menu()
         self.save_settings()
         self.save_persistent_workspaces()
-        self.show_status(f"Workspace gelöscht: {workspace.get('name', '')}")
+        self.show_status(translate("profile_dialog.workspace_deleted", getattr(self, "ui_language", "de")).format(name=workspace.get("name", "")))
 
     def clear_all_tabs_for_workspace_load(self):
         for tab_widget in self.terminal_tab_widgets():
@@ -2798,7 +2869,7 @@ class TerminalWindow(QMainWindow):
         current_tab = self.current_terminal()
         if isinstance(current_tab, TerminalTab):
             QTimer.singleShot(0, self.focus_active_terminal)
-        self.show_status(f"Workspace geladen: {workspace.get('name', '')}")
+        self.show_status(translate("profile_dialog.workspace_loaded", getattr(self, "ui_language", "de")).format(name=workspace.get("name", "")))
 
 
     def _normalize_saved_path_item(self, name, path):
@@ -2819,28 +2890,27 @@ class TerminalWindow(QMainWindow):
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
             return
+        language = getattr(self, "ui_language", "de")
         current_path = tab.guess_current_directory()
-        name, ok = QInputDialog.getText(
-            self,
-            "Aktuellen Ordner speichern",
-            "Name für diesen Ordnerpfad:",
-            text=Path(current_path).name or current_path,
+        name, ok = localized_text_input(
+            self, translate("paths.save", language), translate("standard.path_name", language),
+            language, text=Path(current_path).name or current_path,
         )
         if ok:
             self.add_saved_path(name, current_path)
 
     def save_manual_path(self):
-        path = QFileDialog.getExistingDirectory(self, "Ordnerpfad speichern", str(Path.cwd()))
+        language = getattr(self, "ui_language", "de")
+        path = QFileDialog.getExistingDirectory(self, translate("standard.path_save", language), str(Path.cwd()))
         if not path:
-            text, ok = QInputDialog.getText(self, "Ordnerpfad manuell speichern", "Ordnerpfad:")
+            text, ok = localized_text_input(self, translate("paths.manual", language),
+                                            translate("standard.path_value", language), language)
             if not ok or not text.strip():
                 return
             path = text.strip()
-        name, ok = QInputDialog.getText(
-            self,
-            "Ordnerpfad speichern",
-            "Name für diesen Ordnerpfad:",
-            text=Path(path).name or path,
+        name, ok = localized_text_input(
+            self, translate("standard.path_save", language), translate("standard.path_name", language),
+            language, text=Path(path).name or path,
         )
         if ok:
             self.add_saved_path(name, path)
@@ -2848,18 +2918,15 @@ class TerminalWindow(QMainWindow):
     def delete_saved_path(self):
         if not self.saved_paths:
             return
-        labels = [f"{item.get('name', item.get('path', ''))} — {item.get('path', '')}" for item in self.saved_paths]
-        selected, ok = QInputDialog.getItem(
-            self,
-            "Gespeicherten Pfad löschen",
-            "Pfad auswählen:",
-            labels,
-            0,
-            False,
+        language = getattr(self, "ui_language", "de")
+        options = tuple((index, f"{item.get('name', item.get('path', ''))} — {item.get('path', '')}")
+                        for index, item in enumerate(self.saved_paths))
+        selected, ok = localized_choice_input(
+            self, translate("paths.delete", language), translate("standard.path_choose", language),
+            options, 0, language,
         )
-        if ok and selected in labels:
-            index = labels.index(selected)
-            self.saved_paths.pop(index)
+        if ok and isinstance(selected, int) and 0 <= selected < len(self.saved_paths):
+            self.saved_paths.pop(selected)
             self.rebuild_saved_paths_menu()
             self.save_settings()
 
@@ -2908,20 +2975,20 @@ class TerminalWindow(QMainWindow):
         self.default_start_directory = clean_path
         self.rebuild_saved_paths_menu()
         self.save_settings()
-        self.statusBar().showMessage(f"Standardordner für neue Tabs gesetzt: {clean_path}")
+        self.statusBar().showMessage(translate("settings_dialog.folder_set", getattr(self, "ui_language", "de")).format(path=clean_path))
 
     def clear_default_start_directory(self):
         self.default_start_directory = ""
         self.rebuild_saved_paths_menu()
         self.save_settings()
-        self.statusBar().showMessage("Standardordner für neue Tabs zurückgesetzt")
+        self.statusBar().showMessage(translate("settings_dialog.folder_reset", getattr(self, "ui_language", "de")))
 
     def update_current_tab_directory(self):
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
             return
         directory = tab.refresh_current_working_directory()
-        self.statusBar().showMessage(f"Tab-Ordner gespeichert: {directory}")
+        self.statusBar().showMessage(translate("status.folder_saved", getattr(self, "ui_language", "de")).format(path=directory))
         self.save_settings()
 
     def current_terminal(self):
@@ -2958,58 +3025,63 @@ class TerminalWindow(QMainWindow):
         tab_widget = tab_widget or getattr(self, "active_tab_widget", None) or self.tab_widget
         self.active_tab_widget = tab_widget
         menu = QMenu(self)
-        new_tab_action = QAction("Neuer Tab", self)
+        language = self.ui_language
+        new_tab_action = QAction(translate("file.new", language), menu)
         new_tab_action.triggered.connect(self.new_tab)
         menu.addAction(new_tab_action)
 
-        duplicate_tab_action = QAction("Tab duplizieren", self)
+        duplicate_tab_action = QAction(translate("file.duplicate", language), menu)
         duplicate_tab_action.triggered.connect(self.duplicate_current_tab)
         menu.addAction(duplicate_tab_action)
 
-        rename_tab_action = QAction("Tab umbenennen", self)
+        rename_tab_action = QAction(translate("file.rename", language), menu)
         rename_tab_action.triggered.connect(self.rename_current_tab)
         menu.addAction(rename_tab_action)
 
-        update_directory_action = QAction("Tab-Ordner aktualisieren", self)
+        update_directory_action = QAction(translate("context.tab_folder", language), menu)
         update_directory_action.triggered.connect(self.update_current_tab_directory)
         menu.addAction(update_directory_action)
 
-        move_menu = menu.addMenu("In Ansicht verschieben")
+        move_menu = menu.addMenu(translate("view.move", language))
         for pane in self.view_mode_pane_order():
-            label = self.logical_pane_label(pane).capitalize()
-            action = QAction(label, self)
+            label = translate("view." + pane, language)
+            action = QAction(label, move_menu)
             action.triggered.connect(lambda checked=False, p=pane: self.move_current_tab_to_pane(p))
             move_menu.addAction(action)
         move_menu.addSeparator()
-        for label, pane in (
-            ("Horizontal rechts", "right"),
-            ("Vertikal unten", "bottom"),
-            ("Raster: rechts oben", "top_right"),
-            ("Raster: links unten", "bottom_left"),
-            ("Raster: rechts unten", "bottom_right"),
+        for key, pane in (
+            ("view.horizontal_target", "right"),
+            ("view.vertical_target", "bottom"),
+            ("view.grid_target", "top_right"),
+            ("view.grid_target", "bottom_left"),
+            ("view.grid_target", "bottom_right"),
         ):
-            action = QAction(label, self)
+            label = translate(key, language).format(position=translate("view." + pane, language))
+            action = QAction(label, move_menu)
             action.triggered.connect(lambda checked=False, p=pane: self.move_current_tab_to_pane(p))
             move_menu.addAction(action)
 
-        move_split_action = QAction("In nächste Ansicht verschieben", self)
+        move_split_action = QAction(translate("view.next", language), menu)
         move_split_action.triggered.connect(self.move_current_tab_to_other_view)
         menu.addAction(move_split_action)
 
         menu.addSeparator()
         if self.is_detached_tab_widget(tab_widget):
-            reattach_action = QAction("Tab wieder ins Hauptfenster koppeln", self)
+            reattach_action = QAction(translate("view.reattach", language), menu)
             reattach_action.triggered.connect(self.reattach_current_tab)
             menu.addAction(reattach_action)
         else:
-            detach_action = QAction("Tab entkoppeln", self)
+            detach_action = QAction(translate("view.detach", language), menu)
             detach_action.triggered.connect(self.detach_current_tab)
             menu.addAction(detach_action)
 
-        close_tab_action = QAction("Aktuellen Tab schließen", self)
+        close_tab_action = QAction(translate("file.close", language), menu)
         close_tab_action.triggered.connect(self.close_current_tab)
         menu.addAction(close_tab_action)
-        menu.exec(tab_widget.tabBar().mapToGlobal(pos))
+        try:
+            menu.exec(tab_widget.tabBar().mapToGlobal(pos))
+        finally:
+            menu.deleteLater()
 
     def current_tab_changed(self, index, tab_widget=None):
         QTimer.singleShot(0, self.refresh_quick_commands)
@@ -3021,7 +3093,7 @@ class TerminalWindow(QMainWindow):
             self.update_qprocess_bash_ui()
             engine_label = self.terminal_engine_label_for_tab(tab)
             QTimer.singleShot(0, self.focus_active_terminal)
-            self.statusBar().showMessage(f"Shell-Backend: {self.shell_backend_label(tab.shell_type)} | Engine: {engine_label}")
+            self.statusBar().showMessage(translate("status.backend", getattr(self, "ui_language", "de")).format(backend=self.shell_backend_label(tab.shell_type), engine=engine_label))
 
     def search_current_output(self):
         tab = self.current_terminal()
@@ -3042,7 +3114,7 @@ class TerminalWindow(QMainWindow):
         tab = self.current_terminal()
         if isinstance(tab, TerminalTab):
             tab.clear_terminal_output()
-            self.show_status("Ausgabe geleert")
+            self.show_status(translate("status.output_cleared", getattr(self, "ui_language", "de")))
 
     def update_view_menu_state(self):
         dock = getattr(self, "quick_commands_dock", None)
@@ -3073,7 +3145,7 @@ class TerminalWindow(QMainWindow):
         tab = self.current_terminal()
         if isinstance(tab, TerminalTab) and not tab.process_uses_pty_engine():
             tab.set_command_task_panel_visible(bool(checked))
-            self.show_status("Letzte Befehle eingeblendet" if checked else "Letzte Befehle ausgeblendet")
+            self.show_status(translate("status.recent_shown", getattr(self, "ui_language", "de")) if checked else translate("status.recent_hidden", getattr(self, "ui_language", "de")))
             self.update_view_menu_state()
 
     def set_current_command_task_panel_expanded(self, checked):
@@ -3082,7 +3154,7 @@ class TerminalWindow(QMainWindow):
             if checked and not bool(getattr(tab, "command_task_panel_visible", True)):
                 tab.set_command_task_panel_visible(True)
             tab.set_command_task_panel_expanded(bool(checked))
-            self.show_status("Letzte Befehle ausgeklappt" if checked else "Letzte Befehle eingeklappt")
+            self.show_status(translate("status.recent_expanded", getattr(self, "ui_language", "de")) if checked else translate("status.recent_collapsed", getattr(self, "ui_language", "de")))
             self.update_view_menu_state()
             self.save_settings()
 
@@ -3096,11 +3168,11 @@ class TerminalWindow(QMainWindow):
             tab.suppress_auto_vt_for_current_program()
         ok = tab.set_real_terminal_mode(bool(checked))
         if not ok:
-            self.show_status("Echtes Terminal benoetigt das Paket pyte (pip install pyte) und die PTY-Engine.")
+            self.show_status(translate("status.vt_requires", getattr(self, "ui_language", "de")))
         elif bool(checked):
-            self.show_status("Echtes VT-Terminal aktiv.")
+            self.show_status(translate("status.vt_active", getattr(self, "ui_language", "de")))
         else:
-            self.show_status("Klassische Ansicht aktiv.")
+            self.show_status(translate("status.classic_active", getattr(self, "ui_language", "de")))
         self.update_view_menu_state()
         self.save_settings()
 
@@ -3109,9 +3181,9 @@ class TerminalWindow(QMainWindow):
         if isinstance(tab, TerminalTab):
             tab.set_pure_terminal_mode(bool(checked))
             if tab.inline_mode_active():
-                self.show_status("Reines Terminal aktiv – Eingabe direkt in der Ausgabe")
+                self.show_status(translate("status.pure_active", getattr(self, "ui_language", "de")))
             else:
-                self.show_status("Klassischer Modus aktiv – separates Eingabefeld")
+                self.show_status(translate("status.separate_active", getattr(self, "ui_language", "de")))
             self.update_view_menu_state()
 
     def toggle_current_pure_terminal_mode(self):
@@ -3119,54 +3191,55 @@ class TerminalWindow(QMainWindow):
         if isinstance(tab, TerminalTab):
             tab.toggle_pure_terminal_mode()
             if tab.inline_mode_active():
-                self.show_status("Reines Terminal aktiv – Eingabe direkt in der Ausgabe")
+                self.show_status(translate("status.pure_active", getattr(self, "ui_language", "de")))
             else:
-                self.show_status("Klassischer Modus aktiv – separates Eingabefeld")
+                self.show_status(translate("status.separate_active", getattr(self, "ui_language", "de")))
             self.update_view_menu_state()
 
     def command_palette_entries(self):
+        language = self.ui_language
         entries = [
-            ("Neuer Tab", self.new_tab),
-            ("Backend wechseln", self.select_shell),
-            ("Ausgabe durchsuchen", self.search_current_output),
-            ("Nächster Suchtreffer", self.find_next_current_output),
-            ("Vorheriger Suchtreffer", self.find_previous_current_output),
-            ("Ausgabe leeren", self.clear_current_output),
-            ("Reines Terminal umschalten (Eingabe in der Ausgabe)", self.toggle_current_pure_terminal_mode),
-            ("Ausgabe speichern", self.save_current_output),
-            ("Datei an aktuellen Prompt anhängen", self.attach_file_to_current_prompt),
-            ("Design anpassen", self.show_theme_dialog),
-            ("Hilfe öffnen", self.show_help_dialog),
-            ("Profil: Aktuellen Tab speichern", self.save_current_tab_as_profile),
-            ("Profil: Öffnen", self.open_profile_dialog),
-            ("Profil: Löschen", self.delete_profile_dialog),
-            ("Workspace: Aktuellen Workspace speichern", self.save_current_workspace),
-            ("Workspace: Laden", self.load_workspace_dialog),
-            ("Workspace: Löschen", self.delete_workspace_dialog),
+            (translate("file.new", language), self.new_tab),
+            (translate("standard.shell_title", language), self.select_shell),
+            (translate("classic.search", language), self.search_current_output),
+            (translate("classic.next", language), self.find_next_current_output),
+            (translate("classic.previous", language), self.find_previous_current_output),
+            (translate("classic.clear", language), self.clear_current_output),
+            (translate("classic.pure", language), self.toggle_current_pure_terminal_mode),
+            (translate("vt.save_output", language), self.save_current_output),
+            (translate("file.attach", language), self.attach_file_to_current_prompt),
+            (translate("settings.theme", language), self.show_theme_dialog),
+            (translate("help.open", language), self.show_help_dialog),
+            (translate("profiles.save", language), self.save_current_tab_as_profile),
+            (translate("profiles.open", language), self.open_profile_dialog),
+            (translate("profiles.delete", language), self.delete_profile_dialog),
+            (translate("workspaces.save", language), self.save_current_workspace),
+            (translate("workspaces.load", language), self.load_workspace_dialog),
+            (translate("workspaces.delete", language), self.delete_workspace_dialog),
         ]
 
-        entries.append(("Schnellbefehle anzeigen", self.show_quick_commands_manager))
+        entries.append((translate("view.quick", language), self.show_quick_commands_manager))
         for quick_item in self.quick_commands_data["commands"]:
-            label = quick_item.get("name") or "Schnellbefehl"
-            entries.append((f"Schnellbefehl: {label}",
+            label = quick_item.get("name") or translate("qc.noun", language)
+            entries.append((translate("qc.noun", language) + ": " + label,
                             lambda cid=quick_item["id"]: self.run_quick_command(cid)))
 
         if self.ai_features_enabled:
             entries.extend([
-                ("Ollama: Neuer Chat", self.new_ollama_chat_tab),
-                ("Ollama: Modell wählen", self.select_ollama_model),
-                ("Ollama: Gespräch löschen", self.clear_current_ollama_chat),
-                ("Ollama: Kontext löschen", self.clear_current_ollama_context),
-                ("Ollama: Systemprompt setzen", self.set_current_ollama_system_prompt),
-                ("Ollama: Antwort stoppen", self.stop_current_ollama_response),
-                ("Ollama: Chat als Markdown speichern", self.save_current_ollama_chat_markdown),
-                ("Ollama: Letzten Codeblock kopieren", self.copy_last_ollama_code_block),
+                (translate("ai.new", language), self.new_ollama_chat_tab),
+                (translate("ai.model", language), self.select_ollama_model),
+                (translate("ai.clear_chat", language), self.clear_current_ollama_chat),
+                (translate("ai.clear_context", language), self.clear_current_ollama_context),
+                (translate("ai.system", language), self.set_current_ollama_system_prompt),
+                (translate("ai.stop", language), self.stop_current_ollama_response),
+                (translate("ai.markdown", language), self.save_current_ollama_chat_markdown),
+                (translate("classic.copy_code", language), self.copy_last_ollama_code_block),
             ])
 
         for backend in self.available_shell_backends():
             shell_id = str(backend.get("id", "") or "")
             label = str(backend.get("label", "") or self.shell_backend_label(shell_id))
-            entries.append((f"Neuer Tab: {label}", lambda s=shell_id: self.new_tab_with_backend(s)))
+            entries.append((translate("file.new", language) + ": " + label, lambda s=shell_id: self.new_tab_with_backend(s)))
 
         for item in self.saved_paths:
             if not isinstance(item, dict):
@@ -3175,32 +3248,33 @@ class TerminalWindow(QMainWindow):
             path = str(item.get("path", "") or "").strip()
             if not path:
                 continue
-            entries.append((f"Pfad öffnen: {name}", lambda p=path: self.open_saved_path(p)))
-            entries.append((f"Pfad in neuem Tab öffnen: {name}", lambda p=path: self.open_saved_path_in_new_tab(p)))
+            entries.append((translate("paths.open_current", language) + ": " + name, lambda p=path: self.open_saved_path(p)))
+            entries.append((translate("paths.open_new", language) + ": " + name, lambda p=path: self.open_saved_path_in_new_tab(p)))
 
         for profile in normalize_profiles(self.tab_profiles):
-            label = profile_display_label(profile)
-            entries.append((f"Profil öffnen: {label}", lambda p=profile: self.open_profile_in_new_tab(p)))
+            label = profile_display_label(profile, startup_label=translate("profiles.startup", language))
+            entries.append((translate("profile_dialog.open_title", language) + ": " + label, lambda p=profile: self.open_profile_in_new_tab(p)))
 
         for workspace in normalize_workspaces(self.workspaces):
-            label = workspace_display_label(workspace)
-            entries.append((f"Workspace laden: {label}", lambda w=workspace: self.load_workspace(w)))
+            label = workspace_display_label(workspace, count_template=translate("workspaces.tab_count", language))
+            entries.append((translate("workspaces.load", language) + ": " + label, lambda w=workspace: self.load_workspace(w)))
 
         return entries
 
     def show_command_palette(self):
+        language = self.ui_language
         entries = self.command_palette_entries()
         if not entries:
-            self.show_status("Keine Aktionen verfügbar")
+            self.show_status(translate("palette.empty", language))
             return
 
         dialog = QDialog(self)
-        dialog.setWindowTitle("Befehlspalette")
+        dialog.setWindowTitle(translate("vt.palette", language))
         dialog.resize(620, 460)
         layout = QVBoxLayout(dialog)
 
         search = QLineEdit(dialog)
-        search.setPlaceholderText("Aktion suchen, z. B. Tab, Pfad, Ollama, Suche ...")
+        search.setPlaceholderText(translate("palette.search", language))
         layout.addWidget(search)
 
         list_widget = QListWidget(dialog)
@@ -3232,6 +3306,7 @@ class TerminalWindow(QMainWindow):
         list_widget.itemActivated.connect(lambda item: run_current())
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel, dialog)
+        localize_dialog_buttons(dialog, language)
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
 
@@ -3240,24 +3315,25 @@ class TerminalWindow(QMainWindow):
         dialog.exec()
 
     def attach_file_to_current_prompt(self):
+        language = getattr(self, "ui_language", "de")
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
-            self.show_status("Kein aktiver Terminal-Tab")
+            self.show_status(translate("profile_dialog.no_tab", language))
             return
 
         path, _ = QFileDialog.getOpenFileName(
             self,
-            "Datei an aktuellen Prompt anhängen",
+            translate("file.attach", language),
             tab.refresh_current_working_directory() or str(Path.cwd()),
-            "Textdateien (*.txt *.md *.py *.pyw *.json *.csv *.log *.sql *.xml *.html *.css *.js *.ts *.yaml *.yml *.toml *.ini *.bat *.cmd *.ps1 *.sh);;Alle Dateien (*)",
+            translate("terminal_ui.text_files", language) + " (*.txt *.md *.py *.pyw *.json *.csv *.log *.sql *.xml *.html *.css *.js *.ts *.yaml *.yml *.toml *.ini *.bat *.cmd *.ps1 *.sh);;" + translate("terminal_ui.all_files", language) + " (*)",
         )
         if not path:
             return
 
         try:
-            file_context = read_text_file_context(path)
+            file_context = read_text_file_context(path, ui_language=language)
         except Exception as exc:
-            self.show_status(f"Datei konnte nicht angehängt werden: {exc}")
+            self.show_status(translate("terminal_ui.attach_error", language).format(error=exc))
             return
 
         current_prompt = tab.input_line.toPlainText()
@@ -3265,9 +3341,9 @@ class TerminalWindow(QMainWindow):
         tab.input_line.setPlainText(combined_prompt)
         tab.input_line.moveCursor(QTextCursor.MoveOperation.Start)
         if not str(current_prompt or "").strip():
-            tab.input_line.setPlaceholderText("Frage zur angehängten Datei oberhalb des Kontextblocks eingeben …")
+            tab.input_line.setPlaceholderText(translate("terminal_ui.attach_question", language))
         tab.input_line.setFocus()
-        self.show_status(f"Datei angehängt: {file_context.get('name', path)}")
+        self.show_status(translate("terminal_ui.attached", language).format(name=file_context.get("name", path)))
 
     def stop_process(self):
         tab = self.current_terminal()
@@ -3297,22 +3373,17 @@ class TerminalWindow(QMainWindow):
         options = self.available_shell_backends()
         if not options:
             return
-        labels = [item["label"] for item in options]
+        language = getattr(self, "ui_language", "de")
+        choices = tuple((item["id"], item["label"]) for item in options)
         ids = [item["id"] for item in options]
         current_tab = self.current_terminal()
         current_shell = current_tab.shell_type if isinstance(current_tab, TerminalTab) else self.shell_type
-        current_index = ids.index(current_shell) if current_shell in ids else 0
-        selected_label, ok = QInputDialog.getItem(
-            self,
-            "Shell-Backend auswählen",
-            "Shell-Backend für aktuellen Tab wählen:",
-            labels,
-            current_index,
-            False,
+        selected, ok = localized_choice_input(
+            self, translate("standard.shell_title", language), translate("standard.shell_prompt", language),
+            choices, current_shell if current_shell in ids else ids[0], language,
         )
-        if ok and selected_label:
-            selected_index = labels.index(selected_label)
-            selected_shell = self.normalize_shell_type(ids[selected_index])
+        if ok and selected in ids:
+            selected_shell = self.normalize_shell_type(selected)
             self.shell_type = selected_shell
             if isinstance(current_tab, TerminalTab):
                 current_tab.shell_type = selected_shell
@@ -3324,11 +3395,10 @@ class TerminalWindow(QMainWindow):
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
             return
-        text, ok = QInputDialog.getText(
-            self,
-            "Tab umbenennen",
-            "Neuer Tab-Name:",
-            text=tab.custom_title or tab.title,
+        language = getattr(self, "ui_language", "de")
+        text, ok = localized_text_input(
+            self, translate("file.rename", language), translate("standard.tab_name", language),
+            language, text=tab.custom_title or tab.title,
         )
         if ok:
             tab.custom_title = text.strip()
@@ -3426,12 +3496,9 @@ class TerminalWindow(QMainWindow):
         if capture_index is not None:
             grid = getattr(captured_tab, "terminal_grid", None)
             if not bool(getattr(grid, "_vt_trace_start_snapshot", None)):
-                QTimer.singleShot(0, lambda: QMessageBox.warning(
-                    self, "Startdiagnose nicht gestartet",
-                    "Die Aufzeichnung konnte im ursprünglich ausgewählten Tab "
-                    "nicht gestartet werden (z.B. weil dieser kein VT-Terminal "
-                    "mehr ist). In keinem anderen Tab wurde ersatzweise "
-                    "aufgezeichnet. Bitte im PTY-Modus erneut versuchen.",
+                QTimer.singleShot(0, lambda: localized_warning(
+                    self, translate("diag.startup_missing", self.ui_language),
+                    translate("diag.startup_missing_body", self.ui_language), self.ui_language,
                 ))
 
     def tab_settings_item(self, tab, tab_widget, detached_window=None):
@@ -3687,10 +3754,10 @@ class TerminalWindow(QMainWindow):
     def terminal_engine_label(self, engine=None):
         value = str(engine or getattr(self, "terminal_engine", "auto") or "auto").lower().strip()
         if value == "auto":
-            return "Automatisch – empfohlen"
+            return translate("toolbar.engine_auto", getattr(self, "ui_language", "de"))
         if value == "pty":
             return "ConPTY" if sys.platform == "win32" else "POSIX-PTY"
-        return "QProcess – kompatibel"
+        return translate("toolbar.engine_qprocess", getattr(self, "ui_language", "de"))
 
     def terminal_engine_label_for_process(self, process=None):
         engine = str(getattr(process, "_shelldeck_engine", "") or "").lower().strip()
@@ -3714,42 +3781,34 @@ class TerminalWindow(QMainWindow):
         message = PtyTerminalProcess.availability_message()
         if message:
             if selected == "pty":
-                QTimer.singleShot(0, lambda m=message: self.show_status(f"PTY/ConPTY nicht aktiv: {m}"))
+                QTimer.singleShot(0, lambda m=message: self.show_status(translate("status.pty_inactive", getattr(self, "ui_language", "de")).format(detail=m)))
             return False
         return True
 
     def select_terminal_engine(self):
-        options = [
-            "Automatisch – empfohlen",
-            "QProcess – kompatibel",
-            "PTY/ConPTY – interaktiv",
-        ]
+        language = getattr(self, "ui_language", "de")
+        options = (
+            ("auto", translate("toolbar.engine_auto", language)),
+            ("qprocess", translate("toolbar.engine_qprocess", language)),
+            ("pty", translate("toolbar.engine_pty", language)),
+        )
         current_tab = self.current_terminal()
         current_engine = self.normalize_terminal_engine(
             getattr(current_tab, "terminal_engine", self.terminal_engine)
         )
-        current_index = {"auto": 0, "qprocess": 1, "pty": 2}.get(current_engine, 0)
-        choice, ok = QInputDialog.getItem(
-            self,
-            "Terminal-Engine",
-            "Engine für den aktuellen Tab:",
-            options,
-            current_index,
-            False,
+        new_engine, ok = localized_choice_input(
+            self, translate("settings_dialog.engine", language), translate("standard.engine_prompt", language),
+            options, current_engine, language,
         )
-        if not ok:
+        if not ok or new_engine not in {identifier for identifier, _ in options}:
             return
-        new_engine = {
-            "Automatisch – empfohlen": "auto",
-            "QProcess – kompatibel": "qprocess",
-            "PTY/ConPTY – interaktiv": "pty",
-        }.get(choice, "auto")
         self.set_terminal_engine(
             new_engine, show_message=True, save=True,
             user_choice=(new_engine != "auto"),
         )
 
     def install_missing_backend_package(self):
+        language = self.ui_language
         active_process = getattr(self, "_backend_install_process", None)
         if active_process is not None and active_process.state() != QProcess.ProcessState.NotRunning:
             dialog = getattr(self, "_backend_install_dialog", None)
@@ -3757,38 +3816,36 @@ class TerminalWindow(QMainWindow):
                 dialog.show()
                 dialog.raise_()
                 dialog.activateWindow()
-            self.show_status("Eine Backend-Installation läuft bereits.")
+            self.show_status(translate("backend.running", language))
             return
 
         packages = missing_backend_packages()
         if not packages:
-            self.show_status("Alle unterstützten Backend-Pakete sind bereits verfügbar.")
+            self.show_status(translate("backend.available", language))
             return
-        labels = [f"{item.label} – {item.reason}" for item in packages]
-        choice, ok = QInputDialog.getItem(
-            self,
-            "Backend-Paket installieren",
-            "Fehlendes Paket auswählen. Unter Windows werden EXE-Pakete bevorzugt über winget installiert:",
-            labels,
-            0,
-            False,
+        from shelldeck_i18n_backend_ui import backend_package_text
+        options = [(item.package_id, " – ".join(backend_package_text(item, language)))
+                   for item in packages]
+        choice, ok = localized_choice_input(
+            self, translate("backend.title", language), translate("backend.choose", language),
+            options, options[0][0], language,
         )
-        if not ok or not choice:
+        if not ok or choice not in {item.package_id for item in packages}:
             return
-        package = packages[labels.index(choice)]
+        package = next(item for item in packages if item.package_id == choice)
+        package_label, reason = backend_package_text(package, language)
 
         dialog = QDialog(self)
-        dialog.setWindowTitle(f"{package.label} wird installiert")
+        dialog.setWindowTitle(translate("backend.installing", language).format(package=package_label))
         dialog.setMinimumWidth(560)
         layout = QVBoxLayout(dialog)
 
-        status_label = QLabel(f"{package.label} wird installiert …", dialog)
+        status_label = QLabel(translate("backend.installing", language).format(package=package_label), dialog)
         status_label.setWordWrap(True)
         layout.addWidget(status_label)
 
         detail_label = QLabel(
-            f"{package.reason}. ShellDeck zeigt den Installationsstatus hier an. "
-            "Bei einer Berechtigungsabfrage bitte bestätigen.",
+            translate("backend.detail", language).format(reason=reason),
             dialog,
         )
         detail_label.setWordWrap(True)
@@ -3797,18 +3854,19 @@ class TerminalWindow(QMainWindow):
         progress_bar = QProgressBar(dialog)
         progress_bar.setRange(0, 0)
         progress_bar.setTextVisible(True)
-        progress_bar.setFormat("Installation läuft …")
+        progress_bar.setFormat(translate("backend.progress", language))
         layout.addWidget(progress_bar)
 
         output_view = QPlainTextEdit(dialog)
         output_view.setReadOnly(True)
         output_view.setMaximumBlockCount(500)
         output_view.setMinimumHeight(120)
-        output_view.setPlaceholderText("Ausgabe des Paketmanagers erscheint hier.")
+        output_view.setPlaceholderText(translate("backend.output", language))
         layout.addWidget(output_view)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=dialog)
         close_button = buttons.button(QDialogButtonBox.StandardButton.Close)
+        close_button.setText(translate("dialog.close", language))
         close_button.setEnabled(False)
         close_button.clicked.connect(dialog.accept)
         layout.addWidget(buttons)
@@ -3843,15 +3901,13 @@ class TerminalWindow(QMainWindow):
             state["finished"] = True
             progress_bar.setRange(0, 100)
             progress_bar.setValue(100 if success else 0)
-            progress_bar.setFormat("Installation abgeschlossen" if success else "Installation fehlgeschlagen")
+            progress_bar.setFormat(translate("backend.complete", language) if success else translate("backend.failed", language))
             close_button.setEnabled(True)
-            dialog.setWindowTitle("Backend-Installation abgeschlossen" if success else "Backend-Installation fehlgeschlagen")
-            status_label.setText(f"{package.label} wurde installiert." if success else f"{package.label} konnte nicht installiert werden.")
+            dialog.setWindowTitle(translate("backend.complete_title", language) if success else translate("backend.failed_title", language))
+            status_label.setText(translate("backend.installed", language).format(package=package_label) if success else translate("backend.not_installed", language).format(package=package_label))
             if success:
                 detail_label.setText(
-                    "Die Installation wurde erfolgreich abgeschlossen. Das Backend steht "
-                    "bei neuen Tabs zur Verfügung; falls es noch nicht in der Auswahl erscheint, "
-                    "ShellDeck bitte neu starten."
+                    translate("backend.success_detail", language)
                 )
             else:
                 detail_label.setText(message)
@@ -3866,7 +3922,7 @@ class TerminalWindow(QMainWindow):
 
         def process_failed(error):
             if error == QProcess.ProcessError.FailedToStart:
-                finish_installation(False, f"Installationsprogramm konnte nicht gestartet werden: {process.errorString()}")
+                finish_installation(False, translate("backend.start_failed", language).format(error=process.errorString()))
 
         def process_finished(exit_code, exit_status):
             success = (
@@ -3874,19 +3930,18 @@ class TerminalWindow(QMainWindow):
                 and exit_status == QProcess.ExitStatus.NormalExit
             )
             if success:
-                message = f"{package.label} wurde erfolgreich installiert."
+                message = translate("backend.success", language).format(package=package_label)
             else:
                 message = (
-                    f"Installation von {package.label} fehlgeschlagen "
-                    f"(Exitcode {exit_code}). Die Paketmanager-Ausgabe steht im Fenster."
+                    translate("backend.exit_failed", language).format(package=package_label, code=exit_code)
                 )
             finish_installation(success, message)
 
         process.readyReadStandardOutput.connect(append_process_output)
-        process.started.connect(lambda: self.show_status(f"Installation von {package.label} läuft …"))
+        process.started.connect(lambda: self.show_status(translate("backend.installing", language).format(package=package_label)))
         process.errorOccurred.connect(process_failed)
         process.finished.connect(process_finished)
-        self.show_status(f"Installation von {package.label} wird gestartet …")
+        self.show_status(translate("backend.starting", language).format(package=package_label))
         process.start(str(package.program), list(package.arguments))
 
     def system_shell(self, shell_type=None) -> str:
@@ -3936,11 +3991,11 @@ class TerminalWindow(QMainWindow):
             shell_id = str(item.get("id", "") or "")
             label = str(item.get("label", "") or self.shell_backend_label(shell_id))
             icon = self.shell_backend_icon(shell_id)
-            action = QAction(f"{icon} {label}".strip(), self)
+            action = QAction(f"{icon} {label}".strip(), self.new_backend_tab_menu)
             action.triggered.connect(lambda checked=False, s=shell_id: self.new_tab_with_backend(s))
             self.new_backend_tab_menu.addAction(action)
         if not self.new_backend_tab_menu.actions():
-            action = QAction("Keine Backends gefunden", self)
+            action = QAction(translate("file.no_backends", self.ui_language), self.new_backend_tab_menu)
             action.setEnabled(False)
             self.new_backend_tab_menu.addAction(action)
 
@@ -4260,7 +4315,7 @@ class TerminalWindow(QMainWindow):
             tmp_file.replace(self.settings_file)
             return True
         except OSError as exc:
-            self.show_status(f"Einstellungen konnten nicht gespeichert werden: {exc}")
+            self.show_status(translate("status.settings_error", getattr(self, "ui_language", "de")).format(error=exc))
             return False
 
     def migrate_unreadable_theme_settings(self):
@@ -4508,28 +4563,36 @@ class TerminalWindow(QMainWindow):
             pass
 
     def show_font_dialog(self):
-        result = QFontDialog.getFont(self.terminal_font, self, "Terminal Schriftart wählen")
-        if isinstance(result, tuple) and len(result) >= 2 and isinstance(result[0], bool):
-            ok, font = result[0], result[1]
-        else:
-            font, ok = result
-        if ok:
-            self.terminal_font = font
-            for _, _, tab in self.all_terminal_tabs():
-                tab.set_terminal_font(font)
-            self.save_settings()
+        language = getattr(self, "ui_language", "de")
+        dialog = QFontDialog(self.terminal_font, self)
+        dialog.setOption(QFontDialog.FontDialogOption.DontUseNativeDialog, True)
+        dialog.setWindowTitle(translate("settings_dialog.font_title", language))
+        localize_standard_dialog(dialog, "QFontDialog", language)
+        try:
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                font = dialog.selectedFont()
+                self.terminal_font = font
+                for _, _, tab in self.all_terminal_tabs():
+                    tab.set_terminal_font(font)
+                self.save_settings()
+        finally:
+            dialog.deleteLater()
 
     def show_color_dialog(self):
-        schemes = ["System", "Dunkel", "Hell", "Hoher Kontrast"]
+        schemes = (
+            ("System", translate("theme.system", getattr(self, "ui_language", "de"))),
+            ("Dunkel", translate("theme.dark", getattr(self, "ui_language", "de"))),
+            ("Hell", translate("theme.light", getattr(self, "ui_language", "de"))),
+            ("Hoher Kontrast", translate("theme.high_contrast", getattr(self, "ui_language", "de"))),
+        )
         current_scheme = self.normalize_color_scheme_name(self.color_scheme_name)
-        current_index = schemes.index(current_scheme) if current_scheme in schemes else 1
-        scheme, ok = QInputDialog.getItem(
+        scheme, ok = localized_choice_input(
             self,
-            "Farbschema",
-            "Farbschema auswählen:",
+            translate("settings.colors", getattr(self, "ui_language", "de")),
+            translate("theme.choose_scheme", getattr(self, "ui_language", "de")),
             schemes,
-            current_index,
-            False,
+            current_scheme,
+            getattr(self, "ui_language", "de"),
         )
         if ok and scheme:
             scheme = self.normalize_color_scheme_name(scheme)
@@ -4558,7 +4621,7 @@ class TerminalWindow(QMainWindow):
         original_window_opacity = self.window_opacity
 
         dialog = QDialog(self)
-        dialog.setWindowTitle("Design anpassen")
+        dialog.setWindowTitle(translate("settings.theme", getattr(self, "ui_language", "de")))
         dialog.resize(760, 740)
         dialog.setMinimumWidth(650)
         outer_layout = QVBoxLayout(dialog)
@@ -4568,21 +4631,22 @@ class TerminalWindow(QMainWindow):
         form_widget = QWidget(scroll_area)
         layout = QFormLayout(form_widget)
         layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        layout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         scroll_area.setWidget(form_widget)
         outer_layout.addWidget(scroll_area)
 
         mode_combo = QComboBox(dialog)
-        mode_combo.addItem("Hell", "light")
-        mode_combo.addItem("Dunkel", "dark")
-        mode_combo.addItem("System", "system")
+        mode_combo.addItem(translate("theme.light", getattr(self, "ui_language", "de")), "light")
+        mode_combo.addItem(translate("theme.dark", getattr(self, "ui_language", "de")), "dark")
+        mode_combo.addItem(translate("theme.system", getattr(self, "ui_language", "de")), "system")
         mode_index = mode_combo.findData(self.theme_mode)
         mode_combo.setCurrentIndex(mode_index if mode_index >= 0 else 1)
-        layout.addRow("Motiv:", mode_combo)
+        layout.addRow(translate("theme.mode", getattr(self, "ui_language", "de")), mode_combo)
 
         preview_label = QLabel(dialog)
-        preview_label.setText("Vorschau: Terminal-Design")
+        preview_label.setText(translate("theme.preview_text", getattr(self, "ui_language", "de")))
         preview_label.setMinimumHeight(34)
-        layout.addRow("Vorschau:", preview_label)
+        layout.addRow(translate("theme.preview", getattr(self, "ui_language", "de")), preview_label)
 
         def selected_theme_key():
             value = mode_combo.currentData()
@@ -4613,6 +4677,7 @@ class TerminalWindow(QMainWindow):
                 picker = QColorDialog(current, dialog)
                 picker.setWindowTitle(label)
                 picker.setOption(QColorDialog.ColorDialogOption.DontUseNativeDialog, True)
+                localize_standard_dialog(picker, "QColorDialog", getattr(self, "ui_language", "de"))
 
                 def preview_color(color):
                     if color.isValid():
@@ -4632,10 +4697,10 @@ class TerminalWindow(QMainWindow):
             layout.addRow(f"{label}:", button)
             return button
 
-        accent_button = make_color_row("Akzent", "accent")
-        background_button = make_color_row("Hintergrund", "background")
-        foreground_button = make_color_row("Vordergrund", "foreground")
-        input_button = make_color_row("Eingabefeld", "input_background")
+        accent_button = make_color_row(translate("theme.accent", getattr(self, "ui_language", "de")), "accent")
+        background_button = make_color_row(translate("theme.background", getattr(self, "ui_language", "de")), "background")
+        foreground_button = make_color_row(translate("theme.foreground", getattr(self, "ui_language", "de")), "foreground")
+        input_button = make_color_row(translate("theme.input_field", getattr(self, "ui_language", "de")), "input_background")
 
         terminal_color_buttons = {}
 
@@ -4652,6 +4717,7 @@ class TerminalWindow(QMainWindow):
                 picker = QColorDialog(current, dialog)
                 picker.setWindowTitle(label)
                 picker.setOption(QColorDialog.ColorDialogOption.DontUseNativeDialog, True)
+                localize_standard_dialog(picker, "QColorDialog", getattr(self, "ui_language", "de"))
 
                 def preview_color(color):
                     if color.isValid():
@@ -4672,32 +4738,32 @@ class TerminalWindow(QMainWindow):
             terminal_color_buttons[key] = button
             return button
 
-        make_terminal_color_row("Standardausgabe", "stdout")
-        make_terminal_color_row("Fehlerausgabe", "stderr")
-        make_terminal_color_row("Eingabetext", "input_text")
-        make_terminal_color_row("Befehle", "command")
-        make_terminal_color_row("Pfade", "path")
-        make_terminal_color_row("Zahlen", "number")
-        make_terminal_color_row("Fehler-Wörter", "error_word")
-        make_terminal_color_row("Auswahl-Markierung", "selection")
-        make_terminal_color_row("Shell-Prompt", "prompt")
-        make_terminal_color_row("Python-Umgebung", "environment")
+        make_terminal_color_row(translate("theme.stdout", getattr(self, "ui_language", "de")), "stdout")
+        make_terminal_color_row(translate("theme.stderr", getattr(self, "ui_language", "de")), "stderr")
+        make_terminal_color_row(translate("theme.input_text", getattr(self, "ui_language", "de")), "input_text")
+        make_terminal_color_row(translate("theme.command", getattr(self, "ui_language", "de")), "command")
+        make_terminal_color_row(translate("theme.path", getattr(self, "ui_language", "de")), "path")
+        make_terminal_color_row(translate("theme.number", getattr(self, "ui_language", "de")), "number")
+        make_terminal_color_row(translate("theme.error_word", getattr(self, "ui_language", "de")), "error_word")
+        make_terminal_color_row(translate("theme.selection", getattr(self, "ui_language", "de")), "selection")
+        make_terminal_color_row(translate("theme.prompt", getattr(self, "ui_language", "de")), "prompt")
+        make_terminal_color_row(translate("theme.environment", getattr(self, "ui_language", "de")), "environment")
         # Markerfarben als Vorbereitung bestehender und kuenftiger Befehlsmarker;
         # die Farben allein aktivieren keine zusaetzliche Erkennung.
-        make_terminal_color_row("Befehlsmarker", "command_marker")
-        make_terminal_color_row("Fehler-Marker", "error_marker")
+        make_terminal_color_row(translate("theme.command_marker", getattr(self, "ui_language", "de")), "command_marker")
+        make_terminal_color_row(translate("theme.error_marker", getattr(self, "ui_language", "de")), "error_marker")
 
         prompt_enabled_check = QCheckBox(
-            "Lokalen PTY-Bash-Prompt automatisch färben (neue Tabs)", dialog)
+            translate("theme.prompt_enabled", getattr(self, "ui_language", "de")), dialog)
         def prompt_enabled_changed(checked):
             self.theme_config[selected_theme_key()]["prompt_enabled"] = bool(checked)
         prompt_enabled_check.toggled.connect(prompt_enabled_changed)
-        layout.addRow("Shell-Prompt:", prompt_enabled_check)
+        layout.addRow(translate("theme.prompt", getattr(self, "ui_language", "de")) + ":", prompt_enabled_check)
 
         prompt_preview = QLabel(dialog)
         prompt_preview.setMinimumHeight(60)
         prompt_preview.setTextFormat(Qt.TextFormat.RichText)
-        layout.addRow("Prompt-Vorschau:", prompt_preview)
+        layout.addRow(translate("theme.prompt_preview", getattr(self, "ui_language", "de")), prompt_preview)
 
         contrast_row = QWidget(dialog)
         contrast_layout = QHBoxLayout(contrast_row)
@@ -4709,7 +4775,7 @@ class TerminalWindow(QMainWindow):
         contrast_value = QLabel(dialog)
         contrast_layout.addWidget(contrast_slider)
         contrast_layout.addWidget(contrast_value)
-        layout.addRow("Kontrast:", contrast_row)
+        layout.addRow(translate("theme.contrast", getattr(self, "ui_language", "de")), contrast_row)
 
         background_opacity_row = QWidget(dialog)
         background_opacity_layout = QHBoxLayout(background_opacity_row)
@@ -4723,7 +4789,7 @@ class TerminalWindow(QMainWindow):
         background_opacity_value = QLabel(dialog)
         background_opacity_layout.addWidget(background_opacity_slider)
         background_opacity_layout.addWidget(background_opacity_value)
-        layout.addRow("Hintergrund-Deckkraft:", background_opacity_row)
+        layout.addRow(translate("theme.background_opacity", getattr(self, "ui_language", "de")), background_opacity_row)
 
         opacity_row = QWidget(dialog)
         opacity_layout = QHBoxLayout(opacity_row)
@@ -4737,15 +4803,16 @@ class TerminalWindow(QMainWindow):
         opacity_value = QLabel(dialog)
         opacity_layout.addWidget(opacity_slider)
         opacity_layout.addWidget(opacity_value)
-        layout.addRow("Fenster-Transparenz:", opacity_row)
+        layout.addRow(translate("theme.window_transparency", getattr(self, "ui_language", "de")), opacity_row)
 
-        transparent_check = QCheckBox("abgerundete/leichte Oberfläche verwenden", dialog)
-        layout.addRow("Transparente Oberfläche:", transparent_check)
+        transparent_check = QCheckBox(translate("theme.rounded", getattr(self, "ui_language", "de")), dialog)
+        layout.addRow(translate("theme.transparent_surface", getattr(self, "ui_language", "de")), transparent_check)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
             dialog,
         )
+        localize_dialog_buttons(dialog, getattr(self, "ui_language", "de"))
         outer_layout.addWidget(buttons)
 
         def refresh_controls_from_theme():
@@ -4856,10 +4923,11 @@ class TerminalWindow(QMainWindow):
             self.apply_color_scheme()
 
     def show_command_dialog(self):
-        text, ok = QInputDialog.getText(
+        text, ok = localized_text_input(
             self,
-            "Standardbefehl",
-            "Standardbefehl beim Start eingeben:",
+            translate("settings.command", getattr(self, "ui_language", "de")),
+            translate("settings_dialog.startup_prompt", getattr(self, "ui_language", "de")),
+            getattr(self, "ui_language", "de"),
             text=self.default_command,
         )
         if ok:
@@ -4867,14 +4935,15 @@ class TerminalWindow(QMainWindow):
             self.save_settings()
 
     def show_history_dialog(self):
-        size, ok = QInputDialog.getInt(
+        size, ok = localized_int_input(
             self,
-            "History-Größe",
-            "Maximale Anzahl an History-Einträgen:",
+            translate("settings.history", getattr(self, "ui_language", "de")),
+            translate("settings_dialog.history_limit", getattr(self, "ui_language", "de")),
             self.max_history_size,
             1,
             10000,
             1,
+            language=getattr(self, "ui_language", "de"),
         )
         if ok:
             self.max_history_size = size
@@ -4885,14 +4954,15 @@ class TerminalWindow(QMainWindow):
             self.save_settings()
 
     def show_scrollback_dialog(self):
-        size, ok = QInputDialog.getInt(
+        size, ok = localized_int_input(
             self,
-            "Scrollback-Größe",
-            "Maximale Textblöcke pro Tab (klassische Ansicht):",
+            translate("settings.scrollback", getattr(self, "ui_language", "de")),
+            translate("settings_dialog.classic_limit", getattr(self, "ui_language", "de")),
             normalize_scrollback_blocks(self.scrollback_blocks),
             MIN_SCROLLBACK_BLOCKS,
             MAX_SCROLLBACK_BLOCKS,
             1000,
+            language=getattr(self, "ui_language", "de"),
         )
         if not ok:
             return
@@ -4903,14 +4973,15 @@ class TerminalWindow(QMainWindow):
         self.save_settings()
 
     def show_vt_scrollback_dialog(self):
-        size, ok = QInputDialog.getInt(
+        size, ok = localized_int_input(
             self,
-            "VT-Scrollback-Größe",
-            "Maximale Verlaufszeilen pro Tab (echtes VT-Terminal):",
+            translate("settings.vt_scrollback", getattr(self, "ui_language", "de")),
+            translate("settings_dialog.vt_limit", getattr(self, "ui_language", "de")),
             normalize_vt_scrollback_lines(self.vt_scrollback_lines),
             MIN_VT_SCROLLBACK_LINES,
             MAX_VT_SCROLLBACK_LINES,
             100,
+            language=getattr(self, "ui_language", "de"),
         )
         if not ok:
             return
@@ -4931,22 +5002,23 @@ class TerminalWindow(QMainWindow):
             return ""
         models = self.ollama_models()
         if not models:
-            model, ok = QInputDialog.getText(
+            model, ok = localized_text_input(
                 self,
-                "Ollama-Modell",
-                "Kein Modell über 'ollama list' gefunden oder Ollama ist nicht im PATH. Modellname manuell eingeben:",
+                translate("ai_ui.model", getattr(self, "ui_language", "de")),
+                translate("ai_ui.no_model", getattr(self, "ui_language", "de")),
+                getattr(self, "ui_language", "de"),
                 text=self.selected_ollama_model or "gemma3:1b",
             )
             return model.strip() if ok and model.strip() else ""
         current = self.selected_ollama_model if self.selected_ollama_model in models else models[0]
         index = models.index(current) if current in models else 0
-        model, ok = QInputDialog.getItem(
+        model, ok = localized_choice_input(
             self,
-            "Ollama-Modell wählen",
-            "Modell:",
-            models,
-            index,
-            False,
+            translate("ai.model", getattr(self, "ui_language", "de")),
+            translate("ai_ui.model", getattr(self, "ui_language", "de")),
+            [(name, name) for name in models],
+            models[index],
+            getattr(self, "ui_language", "de"),
         )
         return str(model or "").strip() if ok else ""
 
@@ -4955,7 +5027,7 @@ class TerminalWindow(QMainWindow):
         if not model:
             return
         self.selected_ollama_model = model
-        self.statusBar().showMessage(f"Ollama-Modell gewählt: {model}")
+        self.statusBar().showMessage(translate("ai_ui.selected", getattr(self, "ui_language", "de")).format(model=model))
         self.save_settings()
 
     def new_ollama_chat_tab(self):
@@ -4984,50 +5056,52 @@ class TerminalWindow(QMainWindow):
         if tab.client_mode_kind == "ollama_api":
             tab.ollama_context = []
             tab.output_area.clear()
-            tab.output_area.append(f"[Ollama-API-Modus aktiv: {tab.ollama_model}] Gespräch wurde gelöscht.\n")
-            self.show_status("Ollama-Gespräch gelöscht")
+            tab.output_area.append("[Ollama: " + tab.ollama_model + "] " + translate("ai_ui.conversation_cleared", getattr(self, "ui_language", "de")) + "\n")
+            self.show_status(translate("ai_ui.conversation_cleared", getattr(self, "ui_language", "de")))
         else:
             tab.output_area.clear()
-            self.show_status("Ausgabe gelöscht")
+            self.show_status(translate("ai_ui.output_cleared", getattr(self, "ui_language", "de")))
 
     def clear_current_ollama_context(self):
         if not self.ensure_ai_features_enabled():
             return
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab) or tab.client_mode_kind != "ollama_api":
-            self.show_status("Kein aktiver Ollama-Tab")
+            self.show_status(translate("ai_ui.no_tab", getattr(self, "ui_language", "de")))
             return
         tab.ollama_context = []
-        tab.output_area.append("\n[Ollama-Kontext gelöscht]\n")
-        self.show_status("Ollama-Kontext gelöscht")
+        tab.output_area.append("\n[" + translate("ai_ui.context_cleared", getattr(self, "ui_language", "de")) + "]\n")
+        self.show_status(translate("ai_ui.context_cleared", getattr(self, "ui_language", "de")))
 
     def set_current_ollama_system_prompt(self):
         if not self.ensure_ai_features_enabled():
             return
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab) or tab.client_mode_kind != "ollama_api":
-            self.show_status("Kein aktiver Ollama-Tab")
+            self.show_status(translate("ai_ui.no_tab", getattr(self, "ui_language", "de")))
             return
-        text, ok = QInputDialog.getMultiLineText(
+        text, ok = localized_multiline_input(
             self,
-            "Ollama-Systemprompt",
-            "Systemprompt für diesen Ollama-Tab:",
+            translate("ai_ui.system", getattr(self, "ui_language", "de")),
+            translate("ai_ui.system_for_tab", getattr(self, "ui_language", "de")),
             tab.ollama_system_prompt,
+            getattr(self, "ui_language", "de"),
         )
         if not ok:
             return
         tab.ollama_system_prompt = normalize_system_prompt(text)
         tab.ollama_context = []
-        note = "gesetzt" if tab.ollama_system_prompt else "geleert"
-        tab.output_area.append(f"\n[Ollama-Systemprompt {note}; Kontext zurückgesetzt]\n")
-        self.show_status(f"Ollama-Systemprompt {note}")
+        note = (translate("ai_ui.system_set", getattr(self, "ui_language", "de")) if tab.ollama_system_prompt
+                else translate("ai_ui.system_cleared", getattr(self, "ui_language", "de")))
+        tab.output_area.append("\n[" + note + "]\n")
+        self.show_status(note)
 
     def stop_current_ollama_response(self):
         if not self.ensure_ai_features_enabled():
             return
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab) or tab.client_mode_kind != "ollama_api":
-            self.show_status("Kein aktiver Ollama-Tab")
+            self.show_status(translate("ai_ui.no_tab", getattr(self, "ui_language", "de")))
             return
         tab.stop_ollama_response()
 
@@ -5036,7 +5110,7 @@ class TerminalWindow(QMainWindow):
             return
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab) or tab.client_mode_kind != "ollama_api":
-            self.show_status("Kein aktiver Ollama-Tab")
+            self.show_status(translate("ai_ui.no_tab", getattr(self, "ui_language", "de")))
             return
         tab.copy_last_ollama_code_block()
 
@@ -5045,18 +5119,18 @@ class TerminalWindow(QMainWindow):
             return
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab) or tab.client_mode_kind != "ollama_api":
-            self.show_status("Kein aktiver Ollama-Tab")
+            self.show_status(translate("ai_ui.no_tab", getattr(self, "ui_language", "de")))
             return
         transcript = self.current_output_text(clean=True)
         if not transcript.strip():
-            self.show_status("Kein Ollama-Chat zum Speichern vorhanden")
+            self.show_status(translate("ai_ui.no_chat", getattr(self, "ui_language", "de")))
             return
         safe_model = re.sub(r"[^A-Za-z0-9_.-]+", "_", tab.ollama_model or "ollama")
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "Ollama-Chat als Markdown speichern",
+            translate("ai.markdown", getattr(self, "ui_language", "de")),
             str(Path.cwd() / f"ollama_chat_{safe_model}.md"),
-            "Markdown (*.md);;Textdateien (*.txt);;Alle Dateien (*)",
+            "Markdown (*.md);;" + translate("terminal_ui.text_files", self.ui_language) + " (*.txt);;" + translate("terminal_ui.all_files", self.ui_language) + " (*)",
         )
         if not path:
             return
@@ -5065,12 +5139,13 @@ class TerminalWindow(QMainWindow):
             model=tab.ollama_model,
             system_prompt=tab.ollama_system_prompt,
             transcript=transcript,
+            ui_language=getattr(self, "ui_language", "de"),
         )
         try:
             Path(path).write_text(content, encoding="utf-8", newline="\n")
-            self.show_status(f"Ollama-Chat gespeichert: {path}")
+            self.show_status(translate("ai_ui.saved", getattr(self, "ui_language", "de")).format(path=path))
         except OSError as exc:
-            self.show_status(f"Ollama-Chat konnte nicht gespeichert werden: {exc}")
+            self.show_status(translate("ai_ui.save_error", getattr(self, "ui_language", "de")).format(error=exc))
 
     def show_status(self, message, timeout=5000):
         self.statusBar().showMessage(str(message or ""), timeout)
@@ -5127,9 +5202,10 @@ class TerminalWindow(QMainWindow):
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
             return
+        language = getattr(self, "ui_language", "de")
         text = self.current_output_text(clean=True)
         if not text.strip():
-            self.show_status("Keine Ausgabe zum Speichern vorhanden")
+            self.show_status(translate("output.empty", language))
             return
 
         forced = str(forced_format or "").lower().strip()
@@ -5139,16 +5215,17 @@ class TerminalWindow(QMainWindow):
             safe_model = re.sub(r"[^A-Za-z0-9_.-]+", "_", tab.ollama_model)
             default_name = f"ollama_{safe_model}{default_suffix}"
 
-        if forced == "md":
-            file_filter = "Markdown (*.md);;Textdateien (*.txt);;Alle Dateien (*)"
-        elif forced == "txt":
-            file_filter = "Textdateien (*.txt);;Markdown (*.md);;Alle Dateien (*)"
+        text_filter = translate("terminal_ui.text_files", language) + " (*.txt)"
+        all_filter = translate("terminal_ui.all_files", language) + " (*)"
+        md_filter = "Markdown (*.md)"
+        if forced == "txt":
+            file_filter = ";;".join((text_filter, md_filter, all_filter))
         else:
-            file_filter = "Markdown (*.md);;Textdateien (*.txt);;Alle Dateien (*)"
+            file_filter = ";;".join((md_filter, text_filter, all_filter))
 
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "Aktuelle Ausgabe speichern",
+            translate("ai.save_output", language),
             str(Path.cwd() / default_name),
             file_filter,
         )
@@ -5157,9 +5234,9 @@ class TerminalWindow(QMainWindow):
 
         try:
             Path(path).write_text(text, encoding="utf-8", newline="\n")
-            self.show_status(f"Ausgabe gespeichert: {path}")
+            self.show_status(translate("output.saved", language).format(path=path))
         except OSError as exc:
-            self.show_status(f"Ausgabe konnte nicht gespeichert werden: {exc}")
+            self.show_status(translate("output.save_error", language).format(error=exc))
 
     def help_text(self):
         return f"""{APP_NAME} {APP_VERSION}
@@ -5510,15 +5587,108 @@ Hinweise
         layout.addWidget(text)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, dialog)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(translate("dialog.close", getattr(self, "ui_language", "de")))
         buttons.rejected.connect(dialog.reject)
         buttons.accepted.connect(dialog.accept)
         layout.addWidget(buttons)
         dialog.exec()
 
+    def refresh_terminal_engine_tooltip(self):
+        combo = self.terminal_engine_combo
+        language = self.ui_language
+        # Show the OS-specific engine name, as before, when PTY is selected.
+        engine = self.terminal_engine_label("pty") if combo.currentData() == "pty" else combo.currentText()
+        combo.setToolTip(translate("toolbar.tip_engine_current", language).format(engine=engine)
+                         + "\n\n" + translate("toolbar.tip_engine_auto", language))
+
+    def refresh_toolbar_language(self):
+        """Change labels only. Never invoke engine switches or command handlers."""
+        if not hasattr(self, "pre_command_input"):
+            return  # the first menu refresh precedes toolbar construction
+        language = self.ui_language
+        for combo, labels in (
+            (self.terminal_engine_combo, (
+                ("auto", translate("toolbar.engine_auto", language)),
+                ("qprocess", translate("toolbar.engine_qprocess", language)),
+                ("pty", translate("toolbar.engine_pty", language)),
+            )),
+            (self.qprocess_bash_combo, (
+                ("classic", translate("toolbar.bash_classic", language)),
+                ("batch", translate("toolbar.bash_batch", language)),
+            )),
+        ):
+            previous = combo.blockSignals(True)
+            try:
+                for value, label in labels:
+                    index = combo.findData(value)
+                    if index >= 0:
+                        combo.setItemText(index, label)
+            finally:
+                combo.blockSignals(previous)
+        self.refresh_terminal_engine_tooltip()
+        self.qprocess_bash_combo.setToolTip(translate("toolbar.tip_bash", language))
+        self.pre_command_enabled_checkbox.setText(translate("toolbar.pre_active", language))
+        self.pre_command_enabled_checkbox.setToolTip(translate("toolbar.tip_pre", language))
+        self.pre_command_input.setToolTip(translate("toolbar.tip_pre_text", language))
+        editor = self.pre_command_input.lineEdit()
+        if editor is not None:
+            editor.setPlaceholderText(translate("toolbar.pre_placeholder", language))
+
+    def refresh_language_labels(self):
+        update_labels(self._language_targets, self.ui_language)
+        refresh_toolbar = getattr(self, "refresh_toolbar_language", None)
+        if callable(refresh_toolbar):
+            refresh_toolbar()
+        if getattr(self, "_localized_menus_ready", False):
+            self.rebuild_saved_paths_menu()
+            self.rebuild_profiles_menu()
+            self.rebuild_workspaces_menu()
+            self.rebuild_new_backend_tab_menu()
+            self.rebuild_move_view_menu()
+        self.language_actions[self.ui_language].setChecked(True)
+        for code, action in self.language_actions.items():
+            action.setToolTip(translate("help.language_body", code))
+        if self._help_window is not None:
+            self._help_window.set_ui_language(self.ui_language)
+        history = getattr(self, "command_history_dialog", None)
+        if history is not None:
+            history.set_ui_language(self.ui_language)
+        dock = getattr(self, "quick_commands_dock", None)
+        if dock is not None:
+            dock.set_ui_language(self.ui_language)
+        pane_widgets = getattr(self, "terminal_tab_widgets", None)
+        if callable(pane_widgets):
+            for widget in pane_widgets():
+                button = widget.cornerWidget(Qt.Corner.TopRightCorner)
+                if button is not None:
+                    button.setToolTip(translate("status.new_pane_tab", self.ui_language))
+        all_tabs = getattr(self, "all_terminal_tabs", None)
+        if callable(all_tabs):
+            for _, _, tab in all_tabs():
+                refresh_client = getattr(tab, "refresh_client_language", None)
+                if callable(refresh_client):
+                    refresh_client()
+                refresh_terminal = getattr(tab, "refresh_terminal_language", None)
+                if callable(refresh_terminal):
+                    refresh_terminal()
+
+    def change_ui_language(self, language):
+        if language == self.ui_language or language not in LANGUAGES:
+            return
+        try:
+            save_language(self.language_store_file, language)
+        except OSError:
+            self.language_actions[self.ui_language].setChecked(True)
+            QMessageBox.warning(self, APP_NAME, translate("language.save_error", self.ui_language))
+            return
+        self.ui_language = language
+        self.refresh_language_labels()
+
     def show_help_dialog(self):
         """F1: Handbuch separat zeigen, ohne die laufende Shell zu blockieren."""
         if self._help_window is None:
             self._help_window = ShellDeckHelpDialog(self.help_text(), self)
+            self._help_window.set_ui_language(self.ui_language)
         dialog = self._help_window
         if dialog.isMinimized():
             dialog.showNormal()
@@ -5527,33 +5697,35 @@ Hinweise
         dialog.activateWindow()
 
     def show_vt_diagnostics_help_dialog(self):
+        from shelldeck_vt_diagnostics_help_283 import localized_vt_diagnostics_help_section
+        language = getattr(self, "ui_language", "de")
         self._show_read_only_help_dialog(
-            f"Terminaldiagnose — {APP_NAME}", vt_diagnostics_help_section()
+            translate("status.diag_help_title", language) + f" — {APP_NAME}",
+            localized_vt_diagnostics_help_section(language),
         )
 
     def show_about_dialog(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle(f"Über {APP_NAME}")
+        language = getattr(self, "ui_language", "de")
+        dialog.setWindowTitle(translate("help.about", language) + f" {APP_NAME}")
         dialog.resize(520, 300)
         layout = QVBoxLayout(dialog)
 
+        files = ("shelldeck_profiles.py, shelldeck_workspaces.py, shelldeck_ollama.py, "
+                 "shelldeck_file_context.py, shelldeck_markdown.py")
         label = QLabel(
             f"<h2>{APP_NAME}</h2>"
-            f"<p><b>Version:</b> {APP_VERSION}</p>"
-            "<p>Tabbed Terminal mit Design-Anpassungen, mehreren Shell-Backends, "
-            "gespeicherten Ordnerpfaden, Tab-Profilen, Workspaces, Befehlspalette "
-            "flexiblen Split-/Raster-Ansichten, interaktiver PTY/ConPTY-Engine "
-            "und verbessertem Ollama-Client-Modus mit Datei-Kontext für Prompts und Chat-artigen Codeblöcken.</p>"
-            "<p>Die App stellt die Oberfläche bereit; Befehle werden über das "
-            "jeweils ausgewählte Shell-Backend ausgeführt.</p>"
-            "<p>Modulare Helferdateien: shelldeck_profiles.py, "
-            "shelldeck_workspaces.py, shelldeck_ollama.py, shelldeck_file_context.py und shelldeck_markdown.py.</p>",
+            f"<p><b>{translate('status.about_version', language)}:</b> {APP_VERSION}</p>"
+            f"<p>{translate('status.about_features', language)}</p>"
+            f"<p>{translate('status.about_execution', language)}</p>"
+            f"<p>{translate('status.about_files', language).format(files=files)}</p>",
             dialog,
         )
         label.setWordWrap(True)
         layout.addWidget(label)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, dialog)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(translate("dialog.close", getattr(self, "ui_language", "de")))
         buttons.rejected.connect(dialog.reject)
         buttons.accepted.connect(dialog.accept)
         layout.addWidget(buttons)
@@ -5588,7 +5760,7 @@ Hinweise
             return True
         except OSError as exc:
             self._command_history_save_pending = False
-            self.show_status(f"Befehlsverlauf konnte nicht gespeichert werden: {exc}")
+            self.show_status(translate("status.history_error", getattr(self, "ui_language", "de")).format(error=exc))
             return False
 
     def schedule_command_history_save(self):
@@ -5642,8 +5814,10 @@ Hinweise
         name = str(self.active_workspace_name or "").strip()
         if not self.carry_over_workspaces_on_exit or not name:
             return
-        answer = QMessageBox.question(self, "Workspace übernehmen", f"Workspace »{name}« mit dem aktuellen Zustand überschreiben?")
-        if answer != QMessageBox.StandardButton.Yes:
+        answer = localized_question(self, translate("profile_dialog.workspace_apply", getattr(self, "ui_language", "de")),
+                                    translate("profile_dialog.workspace_apply_question", getattr(self, "ui_language", "de")).format(name=name),
+                                    getattr(self, "ui_language", "de"), default_no=False)
+        if not answer:
             return
         workspace = workspace_from_tabs(self.collect_tab_settings(), name=name, default_start_directory=self.default_start_directory, selected_ollama_model=self.selected_ollama_model, shell_type=self.shell_type, terminal_engine=self.current_terminal_engine(), layout_mode=getattr(self, "view_layout_mode", "single"))
         self.workspaces = [item for item in normalize_workspaces(self.workspaces) if str(item.get("name", "")).strip().casefold() != name.casefold()]
@@ -5666,8 +5840,10 @@ Hinweise
         if not chosen:
             return
         names = [value[0] for value in chosen.values()]
-        answer = QMessageBox.question(self, "Profile übernehmen", "Folgende Profile mit dem aktuellen Zustand überschreiben? — " + ", ".join(names))
-        if answer != QMessageBox.StandardButton.Yes:
+        answer = localized_question(self, translate("profile_dialog.profiles_apply", getattr(self, "ui_language", "de")),
+                                    translate("profile_dialog.profiles_apply_question", getattr(self, "ui_language", "de")).format(names=", ".join(names)),
+                                    getattr(self, "ui_language", "de"), default_no=False)
+        if not answer:
             return
         replacements = {key: profile_from_tab(tab, name=name, startup_command=("" if getattr(tab, "_venv_deactivated", False) else tab.current_restore_command())) for key, (name, tab) in chosen.items()}
         profiles = [item for item in normalize_profiles(self.tab_profiles) if str(item.get("name", "")).strip().casefold() not in replacements]
@@ -5688,7 +5864,7 @@ Hinweise
             self.show_status(message)
         unknown = getattr(options, "unknown", [])
         if unknown:
-            self.show_status("Unbekannte Argumente ignoriert: " + " ".join(unknown))
+            self.show_status(translate("status.args_ignored", getattr(self, "ui_language", "de")).format(args=" ".join(unknown)))
 
         target_directory = ""
         raw_directory = options.requested_directory
@@ -5698,7 +5874,7 @@ Hinweise
                 target_directory = resolved
             else:
                 self.show_status(
-                    "Verzeichnis nicht gefunden: {p} — es wird das Standardverzeichnis verwendet.".format(p=raw_directory)
+                    translate("status.directory_missing", getattr(self, "ui_language", "de")).format(path=raw_directory)
                 )
 
         want_new_tab = bool(options.new_tab) or bool(target_directory) or bool(options.execute_requested)
@@ -5727,7 +5903,7 @@ Hinweise
             command_string = " ".join(shlex.quote(t) for t in tokens)
         # Selbststart-Schleifen verhindern (siehe command_targets_shelldeck).
         if command_targets_shelldeck(command_string):
-            self.show_status("Befehl wird nicht ausgeführt (würde ShellDeck erneut starten): " + command_string)
+            self.show_status(translate("status.relaunch_block", getattr(self, "ui_language", "de")).format(command=command_string))
             return
 
         # Eine verzögerte CLI-Aktion darf niemals auf eine andere Shell
@@ -5749,7 +5925,7 @@ Hinweise
                 if attempt < 20:
                     QTimer.singleShot(150, lambda: run_when_ready(attempt + 1))
                 else:
-                    self.show_status("Startbefehl nicht ausgefuehrt: Shell konnte nicht starten")
+                    self.show_status(translate("status.start_failed", getattr(self, "ui_language", "de")))
                 return
             tab.run_text_command(command_string)
 
@@ -5757,14 +5933,16 @@ Hinweise
 
     def show_system_integration_dialog(self):
         """Zeigt plattformabhängig nur die sinnvollen Integrationsaktionen."""
+        from shelldeck_i18n_integration_ui import integration_result_text
+        language = self.ui_language
         info = system_integration.detect_platform_integration()
         dialog = QDialog(self)
-        dialog.setWindowTitle("Systemintegration")
+        dialog.setWindowTitle(translate("integration.title", language))
         layout = QVBoxLayout(dialog)
 
         os_name = "Windows" if info.get("is_windows") else ("Linux" if info.get("is_linux") else str(info.get("platform", "")))
-        os_label = QLabel("Betriebssystem: " + os_name)
-        exe_label = QLabel("Programmdatei: " + str(info.get("executable_path", "")))
+        os_label = QLabel(translate("integration.os", language) + " " + os_name)
+        exe_label = QLabel(translate("integration.exe", language) + " " + str(info.get("executable_path", "")))
         exe_label.setWordWrap(True)
         status_label = QLabel()
         status_label.setWordWrap(True)
@@ -5775,31 +5953,35 @@ Hinweise
         def refresh_status():
             if info.get("is_linux"):
                 res = system_integration.get_linux_terminal_alternative_status()
-                status_label.setText("x-terminal-emulator: " + res.message)
+                status_label.setText("x-terminal-emulator: " + integration_result_text(res, language)[0])
             elif info.get("is_windows"):
                 res = system_integration.get_windows_explorer_integration_status()
-                status_label.setText("Explorer-Eintrag: " + res.message)
+                status_label.setText(translate("integration.explorer", language) + " " + integration_result_text(res, language)[0])
             else:
-                status_label.setText("Für dieses Betriebssystem ist keine Integration verfügbar.")
+                status_label.setText(translate("integration.unsupported", language))
 
         def report(result):
             refresh_status()
             box = QMessageBox(dialog)
             box.setIcon(QMessageBox.Icon.Information if result.success else QMessageBox.Icon.Warning)
-            box.setWindowTitle("Systemintegration")
-            box.setText(result.message)
-            if result.details:
-                box.setDetailedText(result.details)
+            box.setWindowTitle(translate("integration.title", language))
+            message, details = integration_result_text(result, language)
+            box.setTextFormat(Qt.TextFormat.PlainText)
+            box.setText(message)
+            if details:
+                box.setDetailedText(details)
+            box.setStandardButtons(QMessageBox.StandardButton.Ok)
+            box.button(QMessageBox.StandardButton.Ok).setText(translate("dialog.ok", language))
             box.exec()
 
         if info.get("is_linux"):
             available = bool(info.get("linux_alternatives_available"))
             has_pkexec = bool(shutil.which("pkexec"))
-            install_btn = QPushButton("Als Terminal-Emulator registrieren")
-            remove_btn = QPushButton("Registrierung entfernen")
-            choose_btn = QPushButton("Standardterminal auswählen…")
-            install_btn.setToolTip("Registriert ShellDeck als auswählbare Alternative. Ändert das Standardterminal nicht.")
-            choose_btn.setToolTip("Zeigt den Befehl zum Auswählen des Standardterminals an.")
+            install_btn = QPushButton(translate("integration.register", language))
+            remove_btn = QPushButton(translate("integration.unregister", language))
+            choose_btn = QPushButton(translate("integration.choose", language))
+            install_btn.setToolTip(translate("integration.tip_register", language))
+            choose_btn.setToolTip(translate("integration.tip_choose", language))
             install_btn.clicked.connect(lambda: report(system_integration.install_linux_terminal_alternative(use_pkexec=has_pkexec)))
             remove_btn.clicked.connect(lambda: report(system_integration.remove_linux_terminal_alternative(use_pkexec=has_pkexec)))
 
@@ -5807,8 +5989,11 @@ Hinweise
                 cmd = " ".join(system_integration.build_config_alternative_command())
                 box = QMessageBox(dialog)
                 box.setIcon(QMessageBox.Icon.Information)
-                box.setWindowTitle("Standardterminal auswählen")
-                box.setText("Zum Auswählen des Standardterminals in einem Terminal ausführen:\n\n" + cmd + "\n\nDie Auswahl ist jederzeit umkehrbar.")
+                box.setWindowTitle(translate("integration.choose", language))
+                box.setText(translate("integration.choose_command", language).format(command=cmd))
+                box.setTextFormat(Qt.TextFormat.PlainText)
+                box.setStandardButtons(QMessageBox.StandardButton.Ok)
+                box.button(QMessageBox.StandardButton.Ok).setText(translate("dialog.ok", language))
                 box.exec()
 
             choose_btn.clicked.connect(choose_default_terminal)
@@ -5816,22 +6001,23 @@ Hinweise
                 widget.setEnabled(available)
                 layout.addWidget(widget)
             if not available:
-                hint = QLabel("»update-alternatives« ist nicht verfügbar. Die Terminal-Registrierung wird auf diesem System nicht unterstützt.")
+                hint = QLabel(translate("integration.no_alternatives", language))
                 hint.setWordWrap(True)
                 layout.addWidget(hint)
         elif info.get("is_windows"):
-            drives_check = QCheckBox("Auch für Laufwerke anzeigen")
-            install_btn = QPushButton("Explorer-Eintrag installieren")
-            remove_btn = QPushButton("Explorer-Eintrag entfernen")
+            drives_check = QCheckBox(translate("integration.drives", language))
+            install_btn = QPushButton(translate("integration.win_install", language))
+            remove_btn = QPushButton(translate("integration.win_remove", language))
             install_btn.clicked.connect(lambda: report(system_integration.install_windows_explorer_integration(include_drives=drives_check.isChecked())))
             remove_btn.clicked.connect(lambda: report(system_integration.remove_windows_explorer_integration()))
             layout.addWidget(drives_check)
             layout.addWidget(install_btn)
             layout.addWidget(remove_btn)
         else:
-            layout.addWidget(QLabel("Für dieses Betriebssystem ist keine Systemintegration verfügbar."))
+            layout.addWidget(QLabel(translate("integration.unsupported", language)))
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, dialog)
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(translate("dialog.close", language))
         buttons.rejected.connect(dialog.reject)
         buttons.accepted.connect(dialog.accept)
         layout.addWidget(buttons)

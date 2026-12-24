@@ -5,7 +5,9 @@ konservative Standardtasten; je nach Programmversion, Konfiguration und
 Tastaturbelegung koennen Bindings abweichen. Keine Fremdhandbuecher eingebettet.
 """
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from hashlib import sha256
+import json
 import unicodedata
 
 
@@ -283,3 +285,124 @@ def help_sections_for(guide):
     # Freie JSON-Texte bleiben Plaintext; der Renderer escaped sie vor HTML.
     lines = tuple(line.strip() for line in guide.help_text.splitlines() if line.strip())
     return (_s("Bedienhinweise", *(("", line) for line in lines)),) if lines else ()
+
+
+def program_source_digest(sections):
+    """Pin translations to titles, order, key examples and complete source text."""
+    payload = json.dumps([asdict(section) for section in sections], ensure_ascii=False,
+                         sort_keys=True, separators=(",", ":"))
+    return sha256(payload.encode("utf-8")).hexdigest()
+
+
+def program_help_content(guide, language="de"):
+    """Return (sections, uses_german_fallback) for the read-only dialog.
+
+    Never partially replace a program's help. Unknown/custom guides retain their
+    original user-provided data without claiming it is German or translated.
+    """
+    from shelldeck_i18n import normalize_language
+    from shelldeck_program_help_translations import PROGRAM_TRANSLATIONS
+
+    base = help_sections_for(guide)
+    code = normalize_language(language)
+    if guide is None or code == "de" or guide.name not in PROGRAM_HELP:
+        return base, False
+    entry = PROGRAM_TRANSLATIONS.get(guide.name)
+    if not entry or entry[0] != program_source_digest(base):
+        return base, True
+    localized = entry[1].get(code)
+    if not isinstance(localized, tuple) or len(localized) != len(base):
+        return base, True
+    result = []
+    for section, record in zip(base, localized):
+        if not isinstance(record, tuple) or len(record) != 2:
+            return base, True
+        title, rows = record
+        if (not isinstance(title, str) or not title.strip() or
+                not isinstance(rows, tuple) or len(rows) != len(section.entries)):
+            return base, True
+        entries = []
+        for original, row in zip(section.entries, rows):
+            if not isinstance(row, tuple) or len(row) != 2:
+                return base, True
+            description, detail = row
+            if (not isinstance(description, str) or not description.strip() or
+                    not isinstance(detail, str) or bool(detail.strip()) != bool(original.detail.strip())):
+                return base, True
+            # Translate display notation only, never command examples or their arguments.
+            keys = _localized_key_notation(guide.name, original.keys)
+            entries.append(HelpEntry(keys, description, detail))
+        result.append(HelpSection(title, tuple(entries)))
+    return tuple(result), False
+
+
+_EDITOR_KEY_NOTATION = {'Normalmodus': 'Normal mode',
+ 'v / V / Strg+V': 'v / V / Ctrl+V',
+ 'h j k l / Pfeiltasten': 'h j k l / Arrow keys',
+ 'Strg+F / Strg+B': 'Ctrl+F / Ctrl+B',
+ 'u / Strg+R': 'u / Ctrl+R',
+ 'Strg+W, dann w': 'Ctrl+W, then w',
+ 'Pfeiltasten': 'Arrow keys',
+ 'Strg+A / Strg+E': 'Ctrl+A / Ctrl+E',
+ 'Strg+Y / Strg+V': 'Ctrl+Y / Ctrl+V',
+ 'Strg+_': 'Ctrl+_',
+ 'Strg+K': 'Ctrl+K',
+ 'Strg+U': 'Ctrl+U',
+ 'Strg+W': 'Ctrl+W',
+ 'Strg+\\': 'Ctrl+\\',
+ 'Strg+O': 'Ctrl+O',
+ 'Strg+R': 'Ctrl+R',
+ 'Strg+G': 'Ctrl+G',
+ 'Strg+X': 'Ctrl+X'}
+
+
+def _localized_key_notation(program, keys):
+    """Use international key names for known display labels, not commands."""
+    if program in ("vim", "nano"):
+        return _EDITOR_KEY_NOTATION.get(keys, keys)
+    if program in ("htop", "top", "btop"):
+        return _MONITOR_KEY_NOTATION.get(keys, keys)
+    if program in ("micro", "mc"):
+        return _FILE_EDITOR_KEY_NOTATION.get(keys, keys)
+    if program in ("tmux", "screen"):
+        return _MULTIPLEXER_KEY_NOTATION.get(keys, keys)
+    return {"Leertaste": "Space", "Leertaste / b": "Space / b",
+            "Strg+C": "Ctrl+C"}.get(keys, keys)
+
+
+_MONITOR_KEY_NOTATION = {'Pfeiltasten / Bild auf, ab': 'Arrow keys / Page Up, Page Down',
+ 'Pfeiltasten': 'Arrow keys',
+ 'Leertaste': 'Space',
+ 'Maus': 'Mouse',
+ 'Prozess auswaehlen': 'Select process',
+ 'Menue: Optionen': 'Menu: Options',
+ 'Esc / Menue': 'Esc / Menu'}
+
+
+_FILE_EDITOR_KEY_NOTATION = {'Pfeiltasten': 'Arrow keys',
+ 'Pfeiltasten / Enter': 'Arrow keys / Enter',
+ 'Strg+C / Strg+V': 'Ctrl+C / Ctrl+V',
+ 'Strg+Z / Strg+Y': 'Ctrl+Z / Ctrl+Y',
+ 'Strg+A': 'Ctrl+A',
+ 'Strg+F': 'Ctrl+F',
+ 'Strg+E': 'Ctrl+E',
+ 'Strg+G': 'Ctrl+G',
+ 'Strg+S': 'Ctrl+S',
+ 'Strg+O': 'Ctrl+O',
+ 'Strg+Q': 'Ctrl+Q'}
+
+
+_MULTIPLEXER_KEY_NOTATION = {'Strg+B, dann d': 'Ctrl+B, then d',
+ 'Strg+B, dann c': 'Ctrl+B, then c',
+ 'Strg+B, dann n / p': 'Ctrl+B, then n / p',
+ 'Strg+B, dann % / "': 'Ctrl+B, then % / "',
+ 'Strg+B, dann Pfeiltaste': 'Ctrl+B, then Arrow key',
+ 'Strg+B, dann ?': 'Ctrl+B, then ?',
+ 'Prefix geaendert?': 'Prefix changed?',
+ 'Strg+B, dann x': 'Ctrl+B, then x',
+ 'Strg+A, dann d': 'Ctrl+A, then d',
+ 'Strg+A, dann c': 'Ctrl+A, then c',
+ 'Strg+A, dann n / p': 'Ctrl+A, then n / p',
+ 'Strg+A, dann "': 'Ctrl+A, then "',
+ 'Strg+A, dann ?': 'Ctrl+A, then ?',
+ 'Strg+A, dann k': 'Ctrl+A, then k'}

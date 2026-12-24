@@ -88,8 +88,10 @@ def workspace_from_tabs(
     })
 
 
-def workspace_display_label(workspace: Any) -> str:
+def workspace_display_label(workspace: Any, *, count_template=None) -> str:
     data = normalize_workspace(workspace)
     count = len(data.get("tabs", []))
+    if count_template is not None:
+        return f"{data['name']} ({count_template.format(count=count)})"
     suffix = "Tab" if count == 1 else "Tabs"
     return f"{data['name']} ({count} {suffix})"

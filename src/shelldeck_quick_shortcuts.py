@@ -15,6 +15,8 @@ import shutil
 import subprocess
 import sys
 
+from shelldeck_i18n import translate
+
 
 _MOD_ALIASES = {
     "CONTROL": "CTRL", "PRIMARY": "CTRL", "CTRL": "CTRL",
@@ -116,31 +118,32 @@ def gnome_reserved_shortcuts(desktop: str = "") -> frozenset[str]:
 
 
 def system_shortcut_conflict(sequence: str, *, platform: str | None = None,
-                             desktop: str | None = None, gn_bindings: set[str] | None = None) -> str:
-    """Deutsche Fehlermeldung oder leer. Unbekannte globale Belegungen bleiben möglich."""
+                             desktop: str | None = None, gn_bindings: set[str] | None = None,
+                             language: str = "de") -> str:
+    """Lokalisierte Fehlermeldung oder leer. Unbekannte globale Belegungen bleiben möglich."""
     identity = shortcut_identity(sequence)
     if not identity:
-        return "Die Tastenkombination ist ungültig."
+        return translate("qc.invalid", language)
     os_name = str(platform or sys.platform).lower()
     common = {
         "ALT+TAB", "ALT+SHIFT+TAB", "CTRL+ALT+DELETE", "CTRL+SHIFT+ESCAPE",
         "CTRL+SPACE",  # verbreitete Eingabemethoden / Desktop-Umschaltung
     }
     if identity in common:
-        return "Diese Tastenkombination ist üblicherweise systemweit reserviert."
+        return translate("qc.system_reserved", language)
 
     if os_name.startswith("win"):
         if "META" in identity.split("+")[:-1] or identity in {"ALT+F4", "ALT+SPACE", "ALT+ESCAPE"}:
-            return "Diese Windows-Tastenkombination wird vom Betriebssystem verwendet."
+            return translate("qc.windows_reserved", language)
     elif os_name == "darwin":
         mac = {"META+TAB", "META+SPACE", "CTRL+SPACE", "META+SHIFT+3",
                "META+SHIFT+4", "META+SHIFT+5", "META+ALT+ESCAPE"}
         if identity in mac:
-            return "Diese macOS-Tastenkombination wird vom Betriebssystem verwendet."
+            return translate("qc.mac_reserved", language)
     else:
         if "META" in identity.split("+")[:-1] or identity in {"ALT+F4", "ALT+SPACE", "CTRL+ALT+T"}:
-            return "Diese Tastenkombination wird häufig vom Linux-Desktop abgefangen."
+            return translate("qc.linux_reserved", language)
         existing = gn_bindings if gn_bindings is not None else gnome_reserved_shortcuts(desktop or "")
         if identity in existing:
-            return "Diese Tastenkombination ist bereits in den GNOME-Systemeinstellungen belegt."
+            return translate("qc.gnome_reserved", language)
     return ""
