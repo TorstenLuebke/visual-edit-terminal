@@ -72,6 +72,10 @@ class CommandEditorPanel(QWidget):
         tools.addWidget(self.autosave_checkbox)
         self.autosave_checkbox.toggled.connect(self.toggle_autosave)
         self.editor.textChanged.connect(self.schedule_autosave)
+        self.quick_save_button = QPushButton(parent=self)
+        self.quick_save_button.clicked.connect(self.save_as_quick_command)
+        self.quick_save_button.setVisible(callable(getattr(tab.window, "save_editor_as_quick_command", None)))
+        tools.addWidget(self.quick_save_button)
         tools.addStretch(1)
         layout.addLayout(tools)
         self.undo_button.setEnabled(False)
@@ -99,6 +103,11 @@ class CommandEditorPanel(QWidget):
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.refresh_language()
+
+    def save_as_quick_command(self):
+        callback = getattr(self.tab.window, "save_editor_as_quick_command", None)
+        if callable(callback):
+            callback(self)
 
     def language(self):
         return getattr(self.tab.window, 'ui_language', 'de')
@@ -173,6 +182,7 @@ class CommandEditorPanel(QWidget):
         self.paste_button.setText(translate('classic.paste', language))
         self.load_button.setText(translate('editor.load', language))
         self.save_button.setText(translate('qc.save', language))
+        self.quick_save_button.setText(translate('qg.save_draft', language))
         self.autosave_checkbox.setText(translate('editor.autosave', language))
         self.autosave_checkbox.setToolTip(translate('editor.autosave_tip', language))
         self.prefix.setText(translate('editor.prefix', language))

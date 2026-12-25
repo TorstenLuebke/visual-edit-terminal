@@ -35,6 +35,8 @@ from shelldeck_qt_logging import configure_wayland_textinput_logging
 from shelldeck_quick_commands import (
     load_quick_commands, save_quick_commands, normalized_command, resolved_command,
 )
+from shelldeck_quick_groups import MAX_COMMANDS, export_group, import_group, matching_commands, reorder_visible, group_allowed, project_root, change_group, command_from_draft, group_preferences
+from shelldeck_command_draft import normalize_draft, DraftError
 from shelldeck_quick_commands_ui import QuickCommandsDock, QuickCommandDialog, quick_question
 from shelldeck_quick_shortcuts import shortcut_identity, system_shortcut_conflict
 from shelldeck_vt_diagnostics_help_283 import vt_diagnostics_help_section
@@ -725,6 +727,7 @@ class TerminalWindow(QMainWindow):
         self.quick_commands_dock.populate(self.quick_commands_data["commands"], self.shell_type)
         self.quick_commands_dock.commandRequested.connect(self.run_quick_command)
         self.quick_commands_dock.commandsReordered.connect(self.reorder_quick_commands)
+        self.quick_commands_dock.groupedCommandMoved.connect(self.move_grouped_quick_command)
         self.quick_commands_dock.changed.connect(self.persist_quick_commands)
         if not self.quick_commands_data["visible"]:
             self.quick_commands_dock.hide()
@@ -1271,6 +1274,133 @@ class TerminalWindow(QMainWindow):
         shell = tab.shell_type if isinstance(tab, TerminalTab) else self.shell_type
         dock.populate(self.quick_commands_data["commands"], shell)
 
+    def quick_project_directory(self, tab=None):
+        tab = self.current_terminal() if tab is None else tab
+        if not isinstance(tab, TerminalTab):
+            return ""
+        live = tab.live_shell_working_directory()
+        if live:
+            return project_root(live)
+        # Linux has an authoritative local shell probe. Do not silently use a
+        # stale start directory when the probe fails. Other platforms use the
+        # existing tracked tab context; this is not a shell sandbox.
+        if sys.platform.startswith("linux"):
+            return ""
+        return project_root(str(getattr(tab, "current_working_directory", "") or ""))
+
+    def quick_group_permitted(self, item, tab):
+        roots = self.quick_commands_data.get("group_projects", {})
+        if not roots.get(item.get("group")) or group_allowed(item, roots, self.quick_project_directory(tab)):
+            return True
+        localized_warning(self, translate("qg.group", self.ui_language),
+                          translate("qg.wrong_project", self.ui_language), self.ui_language)
+        return False
+
+    def manage_quick_group(self, group):
+        if not group or group not in {item.get("group") for item in self.quick_commands_data["commands"]}:
+            return
+        language = self.ui_language
+        dialog = QDialog(self)
+        apply_ui_direction(dialog, language)
+        dialog.setWindowTitle(translate("qg.manage", language))
+        form = QFormLayout(dialog)
+        name = QLineEdit(group, dialog)
+        name.setMaxLength(60)
+        form.addRow(translate("qg.group", language), name)
+        root = QLineEdit(self.quick_commands_data.get("group_projects", {}).get(group, ""), dialog)
+        root.setReadOnly(True)
+        keep_technical_ltr(root)
+        form.addRow(translate("qg.project", language), root)
+        choose = QPushButton(translate("qg.bind", language), dialog)
+        clear = QPushButton(translate("qg.unbind", language), dialog)
+        def browse():
+            folder = QFileDialog.getExistingDirectory(dialog, translate("qg.bind", language),
+                                                       root.text() or self.quick_project_directory())
+            if folder:
+                root.setText(project_root(folder))
+        choose.clicked.connect(browse)
+        clear.clicked.connect(root.clear)
+        form.addRow(choose, clear)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, dialog)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(translate("dialog.ok", language))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(translate("qc.cancel", language))
+        dissolve = buttons.addButton(translate("qg.dissolve", language), QDialogButtonBox.ButtonRole.ActionRole)
+        dissolve.clicked.connect(lambda: dialog.done(2))
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        form.addRow(buttons)
+        try:
+            result = dialog.exec()
+            if result not in (QDialog.DialogCode.Accepted, 2):
+                return
+            if result == 2:
+                if not quick_question(self, translate("qg.dissolve", language),
+                                      translate("qg.dissolve_question", language), language):
+                    return
+                target = ""
+            else:
+                target = name.text().strip()
+                if not target:
+                    localized_warning(self, translate("qg.manage", language), translate("qg.invalid_name", language), language)
+                    return
+            try:
+                candidate = change_group(self.quick_commands_data, group, target) if target != group else dict(self.quick_commands_data)
+            except ValueError:
+                localized_warning(self, translate("qg.manage", language), translate("qg.invalid_name", language), language)
+                return
+            roots = dict(candidate.get("group_projects", {}))
+            if target:
+                if root.text():
+                    roots[target] = root.text()
+                else:
+                    roots.pop(target, None)
+            candidate["group_projects"] = roots
+            try:
+                save_quick_commands(self.quick_commands_store_file, candidate)
+            except OSError:
+                localized_warning(self, translate("qg.manage", language), translate("qg.file_error", language), language)
+                return
+            self.quick_commands_data = candidate
+            if self.quick_commands_dock.group_filter == group:
+                self.quick_commands_dock.group_filter = target if target else None
+            self._quick_commands_updated()
+        finally:
+            dialog.deleteLater()
+
+    def save_editor_as_quick_command(self, panel):
+        language = self.ui_language
+        if len(self.quick_commands_data["commands"]) >= MAX_COMMANDS:
+            localized_warning(self, translate("qc.noun", language), translate("qg.limit", language), language)
+            return
+        try:
+            item = command_from_draft(panel.text(), translate("qc.numbered", language).format(number=len(self.quick_commands_data["commands"]) + 1),
+                                      self.quick_commands_dock.group_filter or "", panel.prefix.isChecked())
+        except ValueError:
+            localized_warning(self, translate("qc.noun", language), translate("editor.invalid", language), language)
+            return
+        dialog = QuickCommandDialog(item, panel.tab.shell_type, self,
+                                    shortcut_validator=lambda key: self.validate_quick_command_shortcut(key, item["id"]))
+        try:
+            if dialog.exec() != QDialog.DialogCode.Accepted:
+                return
+            candidate = dialog.result_command(item)
+            try:
+                if not normalize_draft(candidate["command"]).strip():
+                    raise ValueError("Empty command")
+            except ValueError:
+                localized_warning(self, translate("qc.noun", language), translate("editor.invalid", language), language)
+                return
+            settings = {**self.quick_commands_data, "commands": self.quick_commands_data["commands"] + [candidate]}
+            try:
+                save_quick_commands(self.quick_commands_store_file, settings)
+            except OSError:
+                localized_warning(self, translate("qc.noun", language), translate("qg.file_error", language), language)
+                return
+            self.quick_commands_data = settings
+            self._quick_commands_updated()
+        finally:
+            dialog.deleteLater()
+
     def refresh_quick_command_shortcuts(self):
         for old in self.quick_command_shortcuts:
             old.setEnabled(False)
@@ -1371,10 +1501,15 @@ class TerminalWindow(QMainWindow):
         self.show_status(translate("qc.manager", self.ui_language))
 
     def add_quick_command(self):
+        if len(self.quick_commands_data["commands"]) >= MAX_COMMANDS:
+            localized_warning(self, translate("qc.noun", self.ui_language),
+                              translate("qg.limit", self.ui_language), self.ui_language)
+            return
         tab = self.current_terminal()
         shell = tab.shell_type if isinstance(tab, TerminalTab) else self.shell_type
         item = normalized_command({"name": translate("qc.numbered", self.ui_language).format(number=len(self.quick_commands_data["commands"]) + 1),
-                                   "command": "", "confirm": False, "use_precommand": False})
+                                   "command": "", "confirm": False, "use_precommand": False,
+                                   "group": self.quick_commands_dock.group_filter or ""})
         dialog = QuickCommandDialog(item, shell, self,
                                     shortcut_validator=lambda key: self.validate_quick_command_shortcut(key, item["id"]))
         if dialog.exec() == QDialog.DialogCode.Accepted:
@@ -1407,6 +1542,11 @@ class TerminalWindow(QMainWindow):
 
     def duplicate_quick_command(self, command_id):
         from uuid import uuid4
+        # Same limit as the persistent store; never silently truncate a copy.
+        if len(self.quick_commands_data["commands"]) >= 250:
+            localized_warning(self, translate("qc.noun", self.ui_language),
+                              translate("qg.limit", self.ui_language), self.ui_language)
+            return
         item = next((entry for entry in self.quick_commands_data["commands"]
                      if entry["id"] == command_id), None)
         if item is None:
@@ -1437,12 +1577,89 @@ class TerminalWindow(QMainWindow):
 
     def reorder_quick_commands(self, ids):
         commands = self.quick_commands_data["commands"]
-        mapping = {entry["id"]: entry for entry in commands}
-        if set(ids) == set(mapping) and len(ids) == len(commands):
-            self.quick_commands_data["commands"] = [mapping[key] for key in ids]
+        dock = self.quick_commands_dock
+        visible = dock.visible_commands(commands)
+        if len(ids) == len(visible) and set(ids) == {item["id"] for item in visible}:
+            self.quick_commands_data["commands"] = reorder_visible(commands, ids)
             self._quick_commands_updated()
 
+    def move_grouped_quick_command(self, source, group, target, after):
+        dock = self.quick_commands_dock
+        commands = dock.grouped_move_candidate(source, group, target, after)
+        if commands is None or commands == self.quick_commands_data["commands"]:
+            return
+        candidate = {**self.quick_commands_data, "commands": commands}
+        candidate.update(group_preferences(candidate, commands))
+        try:
+            save_quick_commands(self.quick_commands_store_file, candidate)
+        except OSError:
+            localized_warning(self, translate("qg.group", self.ui_language),
+                              translate("qg.file_error", self.ui_language), self.ui_language)
+            return
+        self.quick_commands_data = candidate
+        self._quick_commands_updated()
+
+    def import_quick_group(self):
+        language = self.ui_language
+        path, _ = QFileDialog.getOpenFileName(self, translate("qg.import", language), "", "JSON (*.json)")
+        if not path:
+            return
+        try:
+            commands = self.quick_commands_data["commands"]
+            incoming = import_group(path, commands)
+            if not quick_question(self, translate("qg.import", language),
+                                  translate("qg.import_question", language), language):
+                return
+            candidate = {**self.quick_commands_data, "commands": commands + incoming}
+            # Commit the whole import only after a successful disk write.
+            save_quick_commands(self.quick_commands_store_file, candidate)
+        except (OSError, ValueError, UnicodeError):
+            localized_warning(self, translate("qg.import", language), translate("qg.file_error", language), language)
+            return
+        self.quick_commands_data = candidate
+        self.quick_commands_dock.group_filter = incoming[0].get("group", "")
+        self.quick_commands_dock.search_filter = ""
+        self.refresh_quick_commands()
+        self.refresh_quick_command_shortcuts()
+
+    def export_quick_group(self, group):
+        language = self.ui_language
+        path, _ = QFileDialog.getSaveFileName(self, translate("qg.export", language), "", "JSON (*.json)")
+        if not path:
+            return
+        try:
+            export_group(path, self.quick_commands_data["commands"], group)
+        except (OSError, ValueError, UnicodeError):
+            localized_warning(self, translate("qg.export", language), translate("qg.file_error", language), language)
+
+    def quick_command_to_editor(self, command_id):
+        language = self.ui_language
+        item = next((entry for entry in self.quick_commands_data["commands"]
+                     if entry["id"] == command_id), None)
+        tab = self.current_terminal()
+        if item is None or not isinstance(tab, TerminalTab):
+            return
+        if self.quick_commands_data.get("group_projects") and not self.quick_group_permitted(item, tab):
+            return
+        try:
+            text = normalize_draft(resolved_command(item, tab.shell_type))
+        except DraftError:
+            localized_warning(self, translate("editor.title", language), translate("editor.invalid", language), language)
+            return
+        if not text.strip():
+            return
+        tab.open_command_editor()
+        panel = getattr(tab, "command_editor", None)
+        if panel is None:
+            return
+        if panel.text() or panel.dispatch.pending or panel.autosave_checkbox.isChecked():
+            localized_warning(self, translate("editor.title", language), translate("qg.draft_busy", language), language)
+            return
+        panel.editor.setPlainText(text)
+        panel.prefix.setChecked(bool(item.get("use_precommand")))
+
     def _quick_commands_updated(self):
+        self.quick_commands_data.update(group_preferences(self.quick_commands_data, self.quick_commands_data["commands"]))
         self.refresh_quick_commands()
         self.refresh_quick_command_shortcuts()
         self.persist_quick_commands()
@@ -1455,6 +1672,8 @@ class TerminalWindow(QMainWindow):
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
             self.show_status(translate("qc.no_tab", self.ui_language))
+            return
+        if self.quick_commands_data.get("group_projects") and not self.quick_group_permitted(item, tab):
             return
         command = resolved_command(item, tab.shell_type)
         if not command:
@@ -1470,7 +1689,12 @@ class TerminalWindow(QMainWindow):
         # Besonders source/cd/export müssen in DIESER Shell laufen, damit
         # deren Zustandsänderungen nicht in einem wegwerfbaren Tab landen.
         # Nur die ausdrücklich gespeicherte Option new_tab eröffnet einen Tab.
+        if self.quick_commands_data.get("group_projects") and not self.quick_group_permitted(item, tab):
+            return
         use_new_tab = bool(item.get("new_tab"))
+        if use_new_tab and self.quick_commands_data.get("group_projects", {}).get(item.get("group")):
+            localized_warning(self, translate("qg.group", self.ui_language), translate("qg.bound_new_tab", self.ui_language), self.ui_language)
+            return
         if use_new_tab:
             tab = self.new_tab(shell_type=tab.shell_type, start_directory=
                                str(getattr(tab, "current_working_directory", "") or ""),
@@ -3025,6 +3249,7 @@ class TerminalWindow(QMainWindow):
         directory = tab.refresh_current_working_directory()
         self.statusBar().showMessage(translate("status.folder_saved", getattr(self, "ui_language", "de")).format(path=directory))
         self.save_settings()
+        self.refresh_quick_commands()
 
     def current_terminal(self):
         active = getattr(self, "active_tab_widget", None)
@@ -5387,6 +5612,8 @@ Schnellbefehle (Ansicht → Schnellbefehle → Leiste anzeigen / Buttons verwalt
 - Laufende Programme, Passwortprompts und vorbereitete Eingaben bleiben geschützt. Schnellbefehle werden standardmäßig im aktuellen Tab ausgeführt. Im echten Bash-VT-Terminal wird der Befehl über die originale Readline-Eingabe bestätigt (einschließlich normalem Bash-Befehlsverlauf); cd, source und export bleiben in derselben Shell wirksam. Ein neuer Tab wird nur durch die eigene Button-Einstellung erstellt. Der frühere Sicherheitshinweis zum automatischen neuen Tab und sein Menüeintrag entfallen.
 - Die Leiste ändert ausschließlich das Fensterlayout. PTY-Größenanpassung und VT-Reflow arbeiten unverändert; bereits ausgegebener Text darf bei Änderungen nicht verloren gehen.
 - Konfiguration liegt dauerhaft in ShellDeckTerminal/quick_commands.json und wird bei Updates nicht überschrieben.
+- Beim Bearbeiten eine Gruppe wählen oder einen neuen Gruppennamen eingeben (leer = Ungruppiert). Die Lupe in der Leiste filtert nach Gruppe und Suchtext; „Alle Gruppen“ und eine leere Suche zeigen alles. Der Filter gilt nur für die Anzeige, nicht für Tastenkürzel. Ziehen sortiert nur sichtbare Einträge. Im Filterdialog kann eine ganze Gruppe als JSON exportiert oder hinzugefügt werden; gleiche Gruppennamen werden zusammengeführt. Import führt nichts aus, entfernt Tastenkürzel und verlangt vor Ausführung eine Bestätigung. Maximal 250 Befehle; ungültige Dateien werden abgelehnt. Rechtsklick → In Befehlseditor übernehmen lädt den Befehl ohne Ausführung in den leeren Editor des aktiven Tabs; bei automatischer Speicherung oder vorhandenem Entwurf wird die Übernahme abgelehnt.
+- In der Lupe Gruppenansicht und automatische Projektfilterung getrennt aktivieren. Gruppenüberschrift anklicken zum Ein-/Ausklappen; Befehle direkt ziehen: obere/untere Hälfte eines Befehls = davor/dahinter, Gruppenüberschrift = ans Ende. Gruppenwechsel nur bei gleicher Projektbindung; sonst den Befehl bearbeiten. Ziehen führt nichts aus. Rechtsklick auf eine benannte Überschrift oder Gruppe verwalten in der Lupe: umbenennen, auflösen (Befehle bleiben erhalten), einen lokalen Projektordner zuordnen oder lösen. Automatik zeigt globale und zum aktuellen Ordner passende Gruppen einschließlich Unterordnern. Projektgebundene Befehle und ihre Kürzel werden außerhalb des passenden Ordners oder bei unbekanntem Ordner abgelehnt; kein neuer Tab für diese Befehle. Linux nutzt den lokalen Shell-Ordner, andere Systeme den erfassten Tab-Ordner; kein Sicherheits-Sandboxing. Ordnerbindungen bleiben lokal, nicht im JSON-Export. Im Befehlseditor speichert Als Schnellbefehl speichern eine Kopie ohne Ausführung; Entwurf und Datei bleiben unverändert. Die Gruppenansicht ist standardmäßig aktiv. Befehle ohne Zuordnung erscheinen automatisch in der festen Gruppe „Ungruppiert“; diese bleibt global und kann nicht umbenannt oder aufgelöst werden. Die flache Ansicht bleibt wählbar. Den inneren Rand der geöffneten Schnellbefehlsleiste mit gedrückter linker Maustaste ziehen. Die Breite wird beim Loslassen gespeichert, getrennt für normale und kompakte Ansicht. Beim automatischen Einklappen bleibt die gespeicherte Breite erhalten.
 
 Vorbefehl-Leiste oben rechts
 - Die Vorbefehl-Leiste sitzt rechts in der Menüleiste.

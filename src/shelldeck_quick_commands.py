@@ -10,6 +10,23 @@ import json
 import os
 from pathlib import Path
 from uuid import uuid4
+from shelldeck_quick_groups import group_name, group_preferences
+
+
+# Expanded width in Qt logical pixels; independent values for both density modes.
+MIN_DOCK_WIDTH = 84
+MAX_DOCK_WIDTH = 600
+
+
+def normalized_dock_width(value, compact=False):
+    default = 94 if compact else 150
+    if type(value) is not int:
+        return default
+    return max(MIN_DOCK_WIDTH, min(MAX_DOCK_WIDTH, value))
+
+
+def dock_width_key(compact):
+    return "compact_width" if compact else "expanded_width"
 
 
 # name, POSIX/Linux, macOS, PowerShell, CMD
@@ -71,6 +88,7 @@ def normalized_command(item: dict) -> dict:
         "new_tab": bool(item.get("new_tab", False)),
         "shortcut": str(item.get("shortcut", "") or "").strip()[:80],
         "number_label": bool(item.get("number_label", False)),
+        **({"group": group_name(item.get("group"))} if group_name(item.get("group")) else {}),
     }
 
 
@@ -93,10 +111,13 @@ def normalized_settings(payload: dict | None) -> dict:
         commands.append(item)
     return {
         "schema": 1, "commands": commands,
+        **group_preferences(payload, commands),
         "visible": bool(payload.get("visible", True)),
         "pinned": bool(payload.get("pinned", True)),
         "side": "right" if str(payload.get("side", "left")) == "right" else "left",
         "compact": bool(payload.get("compact", False)),
+        "expanded_width": normalized_dock_width(payload.get("expanded_width")),
+        "compact_width": normalized_dock_width(payload.get("compact_width"), True),
         "shortcut": str(payload.get("shortcut", "F8") or "F8").strip()[:80],
         # Legacy flag retained for config/test compatibility; no menu option.
         "vt_warning_enabled": bool(payload.get("vt_warning_enabled", True)),

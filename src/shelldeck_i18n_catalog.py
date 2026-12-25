@@ -920,4 +920,26 @@ for code, (_, values) in ROWS.items():
         raise ValueError(f"Invalid shortcut translations: {code}")
     values.update(dict(zip(SHORTCUT_KEYS, row)))
 
+from shelldeck_i18n_quick_groups import GROUP_KEYS, GROUP_ROWS
+
+if set(GROUP_ROWS) != set(ROWS):
+    raise ValueError("Invalid quick group language coverage")
+for code, (_, values) in ROWS.items():
+    labels, _ = GROUP_ROWS[code]
+    row = labels.split("|")
+    if len(row) != len(GROUP_KEYS) or values.keys() & set(GROUP_KEYS):
+        raise ValueError(f"Invalid quick group translations: {code}")
+    values.update(dict(zip(GROUP_KEYS, row)))
+
+from shelldeck_i18n_group_management import MANAGEMENT_KEYS, MANAGEMENT_ROWS
+
+if set(MANAGEMENT_ROWS) != set(ROWS):
+    raise ValueError("Invalid group management language coverage")
+for code, (_, values) in ROWS.items():
+    labels, _ = MANAGEMENT_ROWS[code]
+    row = labels.split("|")
+    if len(row) != len(MANAGEMENT_KEYS) or values.keys() & set(MANAGEMENT_KEYS):
+        raise ValueError(f"Invalid group management translations: {code}")
+    values.update(dict(zip(MANAGEMENT_KEYS, row)))
+
 KEYS = tuple(ROWS["de"][1])

@@ -92,10 +92,10 @@ def test_review_ledger_covers_current_inventory_without_claiming_completeness():
     result = scanner.compare_dynamic_review(candidates, review)
     assert not result['new'], result['new']
     assert not result['stale'], result['stale']
-    assert len(result['matched']) == 497
-    assert result['counts'] == {'fragment_reviewed': 52, 'catalog_reviewed': 108,
-                                'action_reviewed': 143, 'nontext_parent': 24,
-                                'traced_helper': 56, 'data_reviewed': 90, 'forwarding_reviewed': 24}
+    assert len(result['matched']) == 507
+    assert result['counts'] == {'fragment_reviewed': 52, 'catalog_reviewed': 109,
+                                'action_reviewed': 143, 'nontext_parent': 25,
+                                'traced_helper': 56, 'data_reviewed': 98, 'forwarding_reviewed': 24}
     assert all(row['literal_fragments'] for row in result['matched'] if row['status'] == 'fragment_reviewed')
     assert all(row['translation_keys'] for row in result['matched'] if row['status'] == 'catalog_reviewed')
     assert all(row['call'] == 'addAction' for row in result['matched'] if row['status'] == 'action_reviewed')

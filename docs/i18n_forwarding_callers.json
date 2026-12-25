@@ -801,6 +801,12 @@
     {
       "file": "src/main.py",
       "scope": "TerminalWindow.add_quick_command",
+      "expression": "localized_warning(self, translate('qc.noun', self.ui_language), translate('qg.limit', self.ui_language), self.ui_language)",
+      "fingerprint": "2cc413425309235af89fe86a8d577b2057f21e8137cce81558c5a2e8e8512eec"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.add_quick_command",
       "expression": "localized_warning(self, translate('qc.noun', self.ui_language), translate('qc.empty', self.ui_language), self.ui_language)",
       "fingerprint": "890b0e976a3350155a5a96ee8f01913d7c388c3450b18a41a98342b3fd0a62c9"
     },
@@ -812,9 +818,51 @@
     },
     {
       "file": "src/main.py",
+      "scope": "TerminalWindow.duplicate_quick_command",
+      "expression": "localized_warning(self, translate('qc.noun', self.ui_language), translate('qg.limit', self.ui_language), self.ui_language)",
+      "fingerprint": "2cc413425309235af89fe86a8d577b2057f21e8137cce81558c5a2e8e8512eec"
+    },
+    {
+      "file": "src/main.py",
       "scope": "TerminalWindow.edit_quick_command",
       "expression": "localized_warning(self, translate('qc.noun', self.ui_language), translate('qc.empty', self.ui_language), self.ui_language)",
       "fingerprint": "890b0e976a3350155a5a96ee8f01913d7c388c3450b18a41a98342b3fd0a62c9"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.export_quick_group",
+      "expression": "localized_warning(self, translate('qg.export', language), translate('qg.file_error', language), language)",
+      "fingerprint": "500b361962b1bf1073a0e3ebc2ccd22857943b64efadb6fdd7e96fac4223c1be"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.import_quick_group",
+      "expression": "localized_warning(self, translate('qg.import', language), translate('qg.file_error', language), language)",
+      "fingerprint": "036b89c52078b860412911902418576adb892d6bb382d1ba9ba9338ffcbeb25d"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.manage_quick_group",
+      "expression": "localized_warning(self, translate('qg.manage', language), translate('qg.invalid_name', language), language)",
+      "fingerprint": "916ae1a90b66dbf617e2ef6d77858b6a92da431c9ccd1f75d5615ef4efc8daa7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.manage_quick_group",
+      "expression": "localized_warning(self, translate('qg.manage', language), translate('qg.invalid_name', language), language)",
+      "fingerprint": "916ae1a90b66dbf617e2ef6d77858b6a92da431c9ccd1f75d5615ef4efc8daa7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.manage_quick_group",
+      "expression": "localized_warning(self, translate('qg.manage', language), translate('qg.file_error', language), language)",
+      "fingerprint": "98f8093c2999232da2f21bcdd4a4aa7da08d62d86060451ba35c6ee122b85ff8"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.move_grouped_quick_command",
+      "expression": "localized_warning(self, translate('qg.group', self.ui_language), translate('qg.file_error', self.ui_language), self.ui_language)",
+      "fingerprint": "00c9ac535bbf50d1da50d3dd33a46300ef54ec7a9509d43e1ef129188b86da84"
     },
     {
       "file": "src/main.py",
@@ -836,9 +884,57 @@
     },
     {
       "file": "src/main.py",
+      "scope": "TerminalWindow.quick_command_to_editor",
+      "expression": "localized_warning(self, translate('editor.title', language), translate('editor.invalid', language), language)",
+      "fingerprint": "45f596a5835d5a19e534a6823e283a5ef45cb85ef0d268423324236cfbaf7ebf"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.quick_command_to_editor",
+      "expression": "localized_warning(self, translate('editor.title', language), translate('qg.draft_busy', language), language)",
+      "fingerprint": "a7a97966c9f442a73090b6d406c5b386fff092f6414b9da3903009b02a4a4a4d"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.quick_group_permitted",
+      "expression": "localized_warning(self, translate('qg.group', self.ui_language), translate('qg.wrong_project', self.ui_language), self.ui_language)",
+      "fingerprint": "5e81f68cbcc88f4dbf6692784460d95a2b125b1791eb2831a9fe4547e7f91721"
+    },
+    {
+      "file": "src/main.py",
       "scope": "TerminalWindow.restore_tabs_from_settings",
       "expression": "localized_warning(self, translate('diag.startup_missing', self.ui_language), translate('diag.startup_missing_body', self.ui_language), self.ui_language)",
       "fingerprint": "d828b4bb19366455630cefe82ae579c57b761a0ce629c2620bf4cdf33ab646e3"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_quick_command",
+      "expression": "localized_warning(self, translate('qg.group', self.ui_language), translate('qg.bound_new_tab', self.ui_language), self.ui_language)",
+      "fingerprint": "7f90c34a66a5404ac24c63c76c9f0f6ac7cd2046c8740f1ceb4a9c6cf52a8cd7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_editor_as_quick_command",
+      "expression": "localized_warning(self, translate('qc.noun', language), translate('qg.limit', language), language)",
+      "fingerprint": "3ba88c82362062254da535f7616bb947e5dfa2cc4129e6f4062837140c2456ed"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_editor_as_quick_command",
+      "expression": "localized_warning(self, translate('qc.noun', language), translate('editor.invalid', language), language)",
+      "fingerprint": "78ddfd25c945ee500296ea06e0fc936db2a5f2e12d7f895d4aea939a02320613"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_editor_as_quick_command",
+      "expression": "localized_warning(self, translate('qc.noun', language), translate('editor.invalid', language), language)",
+      "fingerprint": "78ddfd25c945ee500296ea06e0fc936db2a5f2e12d7f895d4aea939a02320613"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_editor_as_quick_command",
+      "expression": "localized_warning(self, translate('qc.noun', language), translate('qg.file_error', language), language)",
+      "fingerprint": "ba34ae810f4f2d73e8a5797e5ab4fc7ecec217e9be223c4dc9ae8c244f3f1f04"
     },
     {
       "file": "src/main.py",
@@ -1126,6 +1222,18 @@
   "quick_question": [
     {
       "file": "src/main.py",
+      "scope": "TerminalWindow.import_quick_group",
+      "expression": "quick_question(self, translate('qg.import', language), translate('qg.import_question', language), language)",
+      "fingerprint": "60b6b2baf5894d6d5c5028fec45b64268279c5f8d36d82b8b156e717a8ba3c1e"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.manage_quick_group",
+      "expression": "quick_question(self, translate('qg.dissolve', language), translate('qg.dissolve_question', language), language)",
+      "fingerprint": "98b94ac593418fa5e89527669e7e3afbe700698bc73569c26cf62594935ff081"
+    },
+    {
+      "file": "src/main.py",
       "scope": "TerminalWindow.remove_quick_command",
       "expression": "quick_question(self, translate('qc.remove_title', self.ui_language), translate('qc.remove_question', self.ui_language).format(name=item.get('name') or translate('hist.command', self.ui_language)), self.ui_language)",
       "fingerprint": "9ded68110227aa3dd925c00b42228afbd9ee95ed44704adeb029187bd56c7158"
@@ -1149,6 +1257,12 @@
       "scope": "TerminalWindow.edit_quick_command",
       "expression": "QuickCommandDialog(item, shell, self, shortcut_validator=lambda key: self.validate_quick_command_shortcut(key, item['id']))",
       "fingerprint": "00409011e7ef3505510a6bc364e6e050621648411649d7fb50dba73fd77c6468"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.save_editor_as_quick_command",
+      "expression": "QuickCommandDialog(item, panel.tab.shell_type, self, shortcut_validator=lambda key: self.validate_quick_command_shortcut(key, item['id']))",
+      "fingerprint": "5bc731e20a9614cc0d17ad3e869879405b557a8df13afa00638610fd82d6d764"
     }
   ],
   "reset_password_prompt_mode": [

@@ -23,8 +23,8 @@ def test_catalog_records_match_actual_scanned_expressions():
     scanner = _scanner()
     result = scanner.compare_dynamic_review(scanner.scan_tree(ROOT)['candidates'], records())
     assert not result['new'] and not result['stale']
-    assert len(catalog_rows()) == 108
-    assert result['counts']['catalog_reviewed'] == 108
+    assert len(catalog_rows()) == 109
+    assert result['counts']['catalog_reviewed'] == 109
     assert all(row['catalog_keys'] == row['translation_keys']
                for row in result['matched'] if row['status'] == 'catalog_reviewed')
     for row in catalog_rows():
