@@ -4354,7 +4354,7 @@ class ShellDeckTerminalWidget(QWidget):
         self._shelldeck_bash_click_pending = False
         self._bash_click_status("shell_diag.cursor_no_ack")
 
-    def move_bash_grid_cursor(self, model, row, col):
+    def move_bash_grid_cursor(self, model, row, col, *, rtl_target=None):
         """Ctrl+click moves only a verified local Bash Readline input point."""
         from shelldeck_bash_click import (CLICK_KEY, encode_click_request,
                                           posix_readline_idle, visible_bash_click)
@@ -4380,7 +4380,7 @@ class ShellDeckTerminalWidget(QWidget):
             if path.with_name(path.name + "_ready").read_text(encoding="ascii") != "ready":
                 self._bash_click_status("shell_diag.cursor_version")
                 return False
-            candidate = visible_bash_click(model, row, col)
+            candidate = visible_bash_click(model, row, col, rtl_target=rtl_target)
             if candidate is None:
                 self._bash_click_status("shell_diag.cursor_unknown")
                 return False

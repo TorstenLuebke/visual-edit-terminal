@@ -10,13 +10,13 @@ from pathlib import Path
 
 from shelldeck_prompt import PROMPT_ROLE_RGB
 from shelldeck_unicode_cells import (ambiguous_rtl_click, readline_cell_map,
-                                     safe_readline_buffer)
+                                     safe_readline_buffer, rtl_cursor_boundaries, paint_spans)
 
 CLICK_KEY = b"\x18\x0b"
 _PROMPT = re.compile(r"bash-[0-9]+(?:\.[0-9]+)*[#$] ")
 
 
-def visible_bash_click(model, row, col):
+def visible_bash_click(model, row, col, *, rtl_target=None):
     """Return a candidate (buffer, current point, target) or None.
 
     Hard line breaks and blank lines are part of Readline's buffer. Only
@@ -109,10 +109,27 @@ def visible_bash_click(model, row, col):
                 return None
             origin = offset + boundaries[x - left]
         if r == row:
-            if (col - left not in boundaries or not 0 <= col - left <= length
-                    or ambiguous_rtl_click(cells, col - left)):
-                return None
-            target = offset + boundaries[col - left]
+            if rtl_target is not None:
+                # The grid supplies a visual hit from the same shaped layout.
+                # Revalidate the exact span against the current row and the
+                # reconstructed input, not a stale or prompt-crossing span.
+                span, index = rtl_target
+                absolute, width, text = span
+                relative = absolute - left
+                local_span = (relative, width, text)
+                if (relative < 0 or relative + width > length
+                        or not relative <= col - left < relative + width
+                        or paint_spans(cells).get(col - left) != local_span):
+                    return None
+                word = rtl_cursor_boundaries(cells, local_span)
+                if word is None or index not in word.values():
+                    return None
+                target = offset + boundaries[relative] + index
+            else:
+                if (col - left not in boundaries or not 0 <= col - left <= length
+                        or ambiguous_rtl_click(cells, col - left)):
+                    return None
+                target = offset + boundaries[col - left]
         chunks.append(raw[:boundaries[length]])
         offset += boundaries[length]
         if r < last and not soft:

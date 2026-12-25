@@ -39,7 +39,9 @@ from shelldeck_prompt import PROMPT_ROLE_RGB, ENVIRONMENT_ROLE_RGB
 
 import shelldeck_key_encoding as keyenc
 from shelldeck_mouse_protocol import encode_sgr_mouse
-from shelldeck_unicode_cells import paint_spans, selection_span_bounds
+from shelldeck_unicode_cells import (paint_spans, selection_span_bounds, rtl_word_cell,
+                                     selection_drag_started, rtl_cursor_boundaries)
+from shelldeck_rtl_layout import ShapedRun
 import shelldeck_vt_screen as vt
 from shelldeck_vt_feed_control import FeedCounters, terminal_feed_chunks
 
@@ -146,8 +148,12 @@ class TerminalGridView(QWidget):
         # Auswahlzustand (Zeile, Spalte), jeweils inklusive.
         self._sel_anchor = None
         self._sel_head = None
+        self._rtl_drag_anchor = None
+        self._rtl_partial = None
         self._local_mouse_selection = False
         self._selection_explicit = False
+        self._mouse_drag_origin = None
+        self._mouse_dragged = False
         self._editor_mouse_press = False
         self._double_click = None
         self._selection_scroll_timer = QTimer(self)
@@ -577,12 +583,33 @@ class TerminalGridView(QWidget):
 
     def _toggle_cursor_phase(self) -> None:
         self._cursor_visible_phase = not self._cursor_visible_phase
+        self._update_cursor_region()
+
+    def _update_cursor_region(self) -> None:
+        """Invalidate the visual caret, not just its logical terminal cell."""
         if self._model is None:
             return
         cur = self._model.cursor
-        rect = QRect(int(cur["x"] * self._cell_w), int(cur["y"] * self._cell_h),
+        x, y = cur["x"], cur["y"]
+        if 0 <= y < self._model.rows:
+            cells = self._model.row_cells(y)
+            span = paint_spans(cells).get(x)
+            if span is not None and rtl_word_cell(cells[span[0]]["char"]):
+                # The shaped caret can be several cells away from the logical
+                # position. Repaint the row in BOTH blink phases, including
+                # its background, so the narrow caret disappears cleanly.
+                self.update(0, int(y * self._cell_h), self.width(),
+                            int(self._cell_h) + 1)
+                return
+        rect = QRect(int(x * self._cell_w), int(y * self._cell_h),
                      int(self._cell_w) + 1, int(self._cell_h) + 1)
         self.update(rect)
+
+    def _restart_cursor_blink(self) -> None:
+        if self.cursor_blink and self.hasFocus():
+            self._cursor_visible_phase = True
+            self._blink_timer.start()
+            self._update_cursor_region()
 
     # --- Scrollback (Mausrad) --------------------------------------------
     def wheelEvent(self, event) -> None:
@@ -622,7 +649,8 @@ class TerminalGridView(QWidget):
         elif delta < 0:
             self._model.scroll_history("down")
         if self._local_mouse_selection:
-            self._extend_selection(*self._cell_at(event.position().toPoint()))
+            pos = event.position()
+            self._extend_selection(*self._cell_at(pos), pixel_x=pos.x())
         self.update()
         event.accept()
 
@@ -776,6 +804,10 @@ class TerminalGridView(QWidget):
     def _start_selection(self, row, first, last, *, explicit=False):
         self._local_mouse_selection = True
         self._selection_explicit = explicit
+        self._mouse_drag_origin = None
+        self._mouse_dragged = False
+        self._rtl_drag_anchor = None
+        self._rtl_partial = None
         self._sel_anchor = (row, first)
         self._sel_head = (row, last)
         self._sel_anchor_row_id = self._selection_row_id(row)
@@ -812,12 +844,18 @@ class TerminalGridView(QWidget):
             host = self.parentWidget()
             move = getattr(host, "move_bash_grid_cursor", None)
             shell = str(getattr(host, "shell_type", "")).lower()
-            row, col = self._cell_at(event.position().toPoint())
-            if shell == "bash" and callable(move) and move(self._model, row, col):
-                self.clear_selection()
-                self._editor_mouse_press = True
-                event.accept()
-                return
+            pos = event.position()
+            row, col = self._cell_at(pos)
+            if shell == "bash" and callable(move):
+                target = self._rtl_cursor_target(row, col, pos.x())
+                moved = (move(self._model, row, col, rtl_target=target) if target is not None
+                         else move(self._model, row, col))
+                if moved:
+                    self.clear_selection()
+                    self._restart_cursor_blink()
+                    self._editor_mouse_press = True
+                    event.accept()
+                    return
             if shell and shell not in {"bash", "shelldeck"}:
                 status = getattr(getattr(host, "window", None), "show_status", None)
                 if callable(status):
@@ -829,7 +867,8 @@ class TerminalGridView(QWidget):
             event.accept()
             return
         if button == "left" and self._model is not None:
-            row, col = self._cell_at(event.position().toPoint())
+            pos = event.position()
+            row, col = self._cell_at(pos)
             previous = self._double_click
             self._double_click = None
             triple = (previous is not None
@@ -840,6 +879,9 @@ class TerminalGridView(QWidget):
                 self._start_selection(row, 0, self._model.cols - 1, explicit=True)
             else:
                 self._start_selection(row, col, col)
+                self._mouse_drag_origin = (self._sel_anchor_row_id, pos.x())
+                if mods == Qt.KeyboardModifier.NoModifier:
+                    self._begin_rtl_drag(row, col, pos.x())
             event.accept()
             return
         if button == "middle" and self._model is not None:
@@ -879,9 +921,85 @@ class TerminalGridView(QWidget):
         self._double_click = (monotonic(), self._selection_row_id(row), col)
         event.accept()
 
-    def _extend_selection(self, row, col):
+    def _rtl_run(self, cells, span):
+        if span is None or not rtl_word_cell(cells[span[0]]["char"]):
+            return None
+        start, width, text = span
+        return ShapedRun(text, self._font_for_cell(cells[start]), width * self._cell_w, self)
+
+    def _rtl_cursor_target(self, row, col, pixel_x):
+        cells = self._model.row_cells(row)
+        span = paint_spans(cells).get(col)
+        if span is None or not rtl_cursor_boundaries(cells, span):
+            return None
+        run = self._rtl_run(cells, span)
+        if run is None:
+            return None
+        index = run.internal_caret_at(pixel_x - span[0] * self._cell_w)
+        return (span, index) if index is not None else None
+
+    def _rtl_cursor_x(self, cells, spans, row, col):
+        """Paint an internal logical Bash point at its actual visual edge."""
+        if (str(getattr(self.parentWidget(), "shell_type", "")).lower() != "bash"
+                or self._model is None or self._model.in_alternate_screen()
+                or not self._model.bracketed_paste() or self._mouse_tracking_level()):
+            return None
+        span = spans.get(col)
+        if span is None:
+            return None
+        word = rtl_cursor_boundaries(cells, span)
+        index = word.get(col - span[0]) if word else None
+        if index is None:
+            return None
+        run = self._rtl_run(cells, span)
+        edge = run.internal_caret_x(index) if run is not None else None
+        if edge is None:
+            return None
+        from shelldeck_bash_click import visible_bash_click
+        candidate = visible_bash_click(self._model, row, col, rtl_target=(span, index))
+        if candidate is None or candidate[1] != candidate[2]:
+            return None
+        return span[0] * self._cell_w + edge
+
+    def _begin_rtl_drag(self, row, col, pixel_x):
+        cells = self._model.row_cells(row)
+        span = paint_spans(cells).get(col)
+        run = self._rtl_run(cells, span)
+        if run is not None and run.ranges:
+            self._rtl_drag_anchor = (self._selection_row_id(row), span,
+                                     pixel_x - span[0] * self._cell_w,
+                                     self._cell_w, self._font_for_cell(cells[span[0]]).toString())
+
+    def _update_rtl_drag(self, row, col, pixel_x):
+        self._rtl_partial = None
+        anchor = self._rtl_drag_anchor
+        if anchor is None or pixel_x is None or self._selection_row_id(row) != anchor[0]:
+            return
+        cells = self._model.row_cells(row)
+        span = paint_spans(cells).get(col)
+        if (span != anchor[1] or self._cell_w != anchor[3]
+                or self._font_for_cell(cells[span[0]]).toString() != anchor[4]):
+            return
+        run = self._rtl_run(cells, span)
+        result = run.select(anchor[2], pixel_x - span[0] * self._cell_w) if run else None
+        if result is not None and run.selection_rect(*result) is not None:
+            self._rtl_partial = (anchor[0], span, *result)
+
+    def _extend_selection(self, row, col, *, pixel_x=None):
+        head_id = self._selection_row_id(row)
+        origin = self._mouse_drag_origin
+        if origin is not None:
+            if pixel_x is None:
+                self._mouse_dragged = (head_id != origin[0] or col != self._sel_anchor[1])
+            else:
+                self._mouse_dragged = selection_drag_started(
+                    origin[1], pixel_x, self._cell_w, row_changed=head_id != origin[0])
+        if origin is None or self._mouse_dragged:
+            self._update_rtl_drag(row, col, pixel_x)
+        else:
+            self._rtl_partial = None
         self._sel_head = (row, col)
-        self._sel_head_row_id = self._selection_row_id(row)
+        self._sel_head_row_id = head_id
         self._selection_frozen_text = None
         self.update()
 
@@ -896,9 +1014,9 @@ class TerminalGridView(QWidget):
 
     def mouseMoveEvent(self, event) -> None:
         if self._local_mouse_selection and event.buttons() & Qt.MouseButton.LeftButton:
-            pos = event.position().toPoint()
+            pos = event.position()
             row, col = self._cell_at(pos)
-            self._extend_selection(row, col)
+            self._extend_selection(row, col, pixel_x=pos.x())
             self._selection_scroll_column = col
             self._selection_scroll_direction = ("up" if pos.y() < 0 else
                                                 "down" if pos.y() >= self.height() else None)
@@ -926,7 +1044,13 @@ class TerminalGridView(QWidget):
         button = self._button_name(event.button())
         if button == "left" and self._local_mouse_selection:
             self._selection_scroll_timer.stop()
+            # The release may be the only event at the final position. Keep
+            # fractional coordinates and do not alter explicit word/line picks.
+            if self._mouse_drag_origin is not None:
+                pos = event.position()
+                self._extend_selection(*self._cell_at(pos), pixel_x=pos.x())
             self._local_mouse_selection = False
+            self._rtl_drag_anchor = None
             if self.has_selection():
                 self._selection_frozen_text = self._selection_text_visible()
             else:
@@ -1142,6 +1266,9 @@ class TerminalGridView(QWidget):
         if self._model is None:
             return
         self._selection_explicit = True
+        self._mouse_drag_origin = None
+        self._mouse_dragged = False
+        self._rtl_drag_anchor = self._rtl_partial = None
         self._sel_anchor = (0, 0)
         self._sel_head = (self._model.rows - 1, self._model.cols - 1)
         self._sel_anchor_row_id = self._selection_row_id(0)
@@ -1156,6 +1283,9 @@ class TerminalGridView(QWidget):
         if not rows:
             return
         self._selection_explicit = True
+        self._mouse_drag_origin = None
+        self._mouse_dragged = False
+        self._rtl_drag_anchor = self._rtl_partial = None
         self._sel_anchor = (0, 0)
         self._sel_head = (len(rows) - 1, self._model.cols - 1)
         self._sel_anchor_row_id = id(rows[0])
@@ -1166,6 +1296,9 @@ class TerminalGridView(QWidget):
     def clear_selection(self) -> None:
         self._local_mouse_selection = False
         self._selection_explicit = False
+        self._mouse_drag_origin = None
+        self._mouse_dragged = False
+        self._rtl_drag_anchor = self._rtl_partial = None
         self._selection_scroll_timer.stop()
         if self._sel_anchor is not None or self._sel_head is not None:
             self._sel_anchor = None
@@ -1176,10 +1309,15 @@ class TerminalGridView(QWidget):
             self.update()
 
     def has_selection(self) -> bool:
-        return self._sel_anchor is not None and self._sel_head is not None \
-            and (getattr(self, "_selection_explicit", False)
-                 or self._sel_anchor != self._sel_head
-                 or self._sel_anchor_row_id != self._sel_head_row_id)
+        if self._sel_anchor is None or self._sel_head is None:
+            return False
+        if getattr(self, "_selection_explicit", False):
+            return True
+        if getattr(self, "_mouse_drag_origin", None) is not None:
+            return self._mouse_dragged
+        return (getattr(self, "_rtl_partial", None) is not None
+                or self._sel_anchor != self._sel_head
+                or self._sel_anchor_row_id != self._sel_head_row_id)
 
     def _selection_row_id(self, row):
         """Identität der pyte-Verlaufszeile, nicht ihrer Viewport-Position."""
@@ -1220,6 +1358,8 @@ class TerminalGridView(QWidget):
         return ((r0, c0), (r1, c1))
 
     def _normalized_selection(self):
+        if getattr(self, "_rtl_partial", None) is not None:
+            return None
         if not self.has_selection() or self._model is None:
             return None
         # Fast path for ordinary viewport selections.
@@ -1258,6 +1398,16 @@ class TerminalGridView(QWidget):
         if not self.has_selection() or self._model is None:
             return ""
         rows, _ = self._selection_rows()
+        partial = getattr(self, "_rtl_partial", None)
+        if partial is not None:
+            row_id, span, start, end = partial
+            for row in rows:
+                if id(row) == row_id:
+                    cells = self._model.stored_row_cells(row)
+                    if paint_spans(cells).get(span[0]) == span:
+                        return span[2][start:end]
+                    break
+            return ""
         bounds = self._selection_bounds(rows)
         if bounds is None:
             return ""
@@ -1392,6 +1542,7 @@ class TerminalGridView(QWidget):
         # Die Zuordnung der logischen Markierungszeilen ist unabhaengig
         # von der Zelle. Einmal pro Frame ermitteln statt pro Zeichen.
         selection = self._normalized_selection()
+        partial = getattr(self, "_rtl_partial", None)
 
         for y in range(first, last + 1):
             cells = self._model.row_cells(y)
@@ -1404,20 +1555,24 @@ class TerminalGridView(QWidget):
             try:
                 self._paint_cells_in_row(painter, cells, y, cols, cw, ch,
                                          y_px, show_cursor, cur_x, cur_y,
-                                         last_font, last_pen, selection)
+                                         last_font, last_pen, selection,
+                                         partial if partial and self._selection_row_id(y) == partial[0] else None)
             finally:
                 painter.restore()
 
     def _paint_cells_in_row(self, painter, cells, y, cols, cw, ch, y_px,
                             show_cursor, cur_x, cur_y, last_font, last_pen,
-                            selection=None):
+                            selection=None, partial=None):
         """Paint one terminal row, clipping oversized glyphs to their cell."""
         selected_bounds = selection
         spans = paint_spans(cells)
+        runs = {}
+        visual_caret = (self._rtl_cursor_x(cells, spans, y, cur_x)
+                        if show_cursor and y == cur_y else None)
         for x in range(cols):
             cell = cells[x]
             selected = self._cell_inside_selection(x, y, selected_bounds)
-            is_cursor_cell = show_cursor and x == cur_x and y == cur_y
+            is_cursor_cell = visual_caret is None and show_cursor and x == cur_x and y == cur_y
             # Leerzellen mit Standardhintergrund wurden bereits durch den
             # zeilenweisen fillRect geloescht. Kein QColor/QFont/Painter-Aufruf.
             # Sonderhintergruende, inverse Farben und Auswahl bleiben erhalten.
@@ -1440,6 +1595,19 @@ class TerminalGridView(QWidget):
                 painter.fillRect(rect, bg)
 
             span = spans.get(x)
+            run = None
+            if span is not None:
+                if span[0] not in runs:
+                    candidate = self._rtl_run(cells, span)
+                    runs[span[0]] = candidate if candidate is not None and candidate.ranges else None
+                run = runs[span[0]]
+            if run is not None and partial is not None and span == partial[1] and not is_cursor_cell:
+                bounds = run.selection_rect(partial[2], partial[3])
+                if bounds is not None:
+                    left = max(x_px, span[0] * cw + bounds[0])
+                    right = min(x_px + cw, span[0] * cw + bounds[1])
+                    if right > left:
+                        painter.fillRect(QRectF(left, y_px, right - left, ch), self.selection_bg)
             char = span[2] if span else cell["char"]
             if char and char != " ":
                 glyph_font = self._font_for_cell(cell)
@@ -1466,15 +1634,27 @@ class TerminalGridView(QWidget):
                     # to that cell so backgrounds, selection and cursor remain
                     # independent. Fit fallback fonts to the available span.
                     start, width, _ = span
-                    advance = QFontMetricsF(glyph_font).horizontalAdvance(char)
-                    available = width * cw
-                    scale = min(1.0, available / advance) if advance > 0 else 1.0
+                    if run is not None:
+                        scale = run.scale
+                    else:
+                        advance = QFontMetricsF(glyph_font).horizontalAdvance(char)
+                        available = width * cw
+                        scale = min(1.0, available / advance) if advance > 0 else 1.0
                     painter.translate(start * cw, y_px + self._ascent)
                     painter.scale(scale, 1.0)
-                    painter.drawText(0, 0, char)
+                    if run is not None:
+                        run.draw(painter)
+                    else:
+                        painter.drawText(0, 0, char)
                 else:
                     painter.drawText(int(x_px), int(y_px + self._ascent), char)
                 if needs_clip:
                     painter.restore()
+        if visual_caret is not None:
+            # Keep the insertion boundary visible without inverting an
+            # unrelated logical cell or a different shaped glyph.
+            width = min(2.0, cw / 3)
+            painter.fillRect(QRectF(visual_caret - width / 2, y_px, width, ch),
+                             self.default_fg)
 
 __all__ = ["TerminalGridView"]

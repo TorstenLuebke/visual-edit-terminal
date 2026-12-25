@@ -161,6 +161,160 @@ class GridBashPrecommands(unittest.TestCase):
         os.write(self.master, b'\r')
         self.wait_for('سلام دنیا ABCXDEF\r\n'.encode('utf-8'))
 
+    def test_internal_rtl_readline_exact_target(self):
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        from shelldeck_bash_click import visible_bash_click
+        from shelldeck_unicode_cells import paint_spans
+        from test_shelldeck_bash_click_21626 import Model
+        line = "printf '%s\\n' 'بتثن'"
+        os.write(self.master, line.encode('utf-8'))
+        self.wait_for(line.encode('utf-8'))
+        start = 10 + line.index('ب')
+        model = Model(line, cols=80)
+        span = paint_spans(model.row_cells(0))[start]
+        target = line.index('ب') + 2
+        candidate = visible_bash_click(model, 0, start, rtl_target=(span, 2))
+        self.assertEqual(candidate, (line, len(line), target))
+        self.verify_readline_point(line, len(line)-1, target, expected='rejected')
+        self.verify_readline_point(*candidate)
+        os.write(self.master, 'ب'.encode('utf-8'))
+        edited = line[:target] + 'ب' + line[target:]
+        self.verify_readline_point(edited, target+1, target+1)
+        os.write(self.master, b'\r')
+        self.wait_for('بتبثن\r\n'.encode('utf-8'))
+
+    def test_internal_rtl_phrase_readline_exact_target(self):
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        from shelldeck_bash_click import visible_bash_click
+        from shelldeck_unicode_cells import paint_spans
+        from test_shelldeck_bash_click_21626 import Model
+        line = "printf '%s\\n' 'بتثن بتثن'"
+        os.write(self.master, line.encode('utf-8'))
+        self.wait_for(line.encode('utf-8'))
+        start = 10 + line.index('ب')
+        model = Model(line, cols=80)
+        span = paint_spans(model.row_cells(0))[start]
+        target = line.index('ب') + 7
+        candidate = visible_bash_click(model, 0, start, rtl_target=(span, 7))
+        self.assertEqual(candidate, (line, len(line), target))
+        self.verify_readline_point(line, len(line)-1, target, expected='rejected')
+        self.verify_readline_point(*candidate)
+        os.write(self.master, 'ب'.encode('utf-8'))
+        edited = line[:target] + 'ب' + line[target:]
+        self.verify_readline_point(edited, target+1, target+1)
+        os.write(self.master, b'\r')
+        self.wait_for('بتثن بتبثن\r\n'.encode('utf-8'))
+
+    def _check_rtl_space_readline_target(self, index, expected_output):
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        from shelldeck_bash_click import visible_bash_click
+        from shelldeck_unicode_cells import paint_spans
+        from test_shelldeck_bash_click_21626 import Model
+        line = "printf '%s\\n' 'بتثن بتثن'"
+        os.write(self.master, line.encode('utf-8'))
+        self.wait_for(line.encode('utf-8'))
+        start = 10 + line.index('ب')
+        model = Model(line, cols=80)
+        span = paint_spans(model.row_cells(0))[start]
+        target = line.index('ب') + index
+        candidate = visible_bash_click(model, 0, start+4, rtl_target=(span, index))
+        self.assertEqual(candidate, (line, len(line), target))
+        self.verify_readline_point(line, len(line)-1, target, expected='rejected')
+        self.verify_readline_point(*candidate)
+        os.write(self.master, b'X')
+        edited = line[:target] + 'X' + line[target:]
+        self.verify_readline_point(edited, target, target, expected='rejected')
+        self.verify_readline_point(edited, target+1, target+1)
+        os.write(self.master, b'\r')
+        self.wait_for((expected_output+'\r\n').encode('utf-8'))
+
+    def test_rtl_space_before_readline_target(self):
+        self._check_rtl_space_readline_target(4, 'بتثنX بتثن')
+
+    def test_rtl_space_after_readline_target(self):
+        self._check_rtl_space_readline_target(5, 'بتثن Xبتثن')
+
+    def _check_rtl_keyboard_spaces(self, count):
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        phrase = 'بتثن' + ' '*count + 'بتثن'
+        line = "printf '%s\\n' '" + phrase + "'"
+        os.write(self.master, line.encode('utf-8'))
+        self.wait_for(line.encode('utf-8'))
+        before = line.index(phrase) + 4
+        after = before + count
+        self.verify_readline_point(line, len(line), after)
+        # Bash moves through the actual characters, including each blank.
+        for point in range(after-1, before-1, -1):
+            os.write(self.master, b'\x1b[D')
+            self.verify_readline_point(line, point, point)
+        for point in range(before+1, after+1):
+            os.write(self.master, b'\x1b[C')
+            self.verify_readline_point(line, point, point)
+        os.write(self.master, b'\x1b[D')
+        target = after-1
+        self.verify_readline_point(line, target, target)
+        os.write(self.master, b'X')
+        edited = line[:target] + 'X' + line[target:]
+        self.verify_readline_point(edited, target+1, target+1)
+        os.write(self.master, b'\r')
+        expected = phrase[:4+count-1] + 'X' + phrase[4+count-1:]
+        self.wait_for((expected+'\r\n').encode('utf-8'))
+
+    def test_arrow_keys_single_rtl_space(self):
+        self._check_rtl_keyboard_spaces(1)
+
+    def test_arrow_keys_two_rtl_spaces(self):
+        self._check_rtl_keyboard_spaces(2)
+
+    def _check_complex_rtl_target(self, index, inserted):
+        if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
+            self.skipTest("Bash 4.4 or later required")
+        from shelldeck_bash_click import visible_bash_click
+        from shelldeck_unicode_cells import paint_spans
+        from test_shelldeck_bash_click_21626 import Model
+        phrase = 'بتثن ۱۲۳ بتثن'
+        line = "printf '%s\\n' '" + phrase + "'"
+        os.write(self.master, line.encode('utf-8'))
+        self.wait_for(line.encode('utf-8'))
+        start = 10 + line.index(phrase)
+        model = Model(line, cols=80)
+        span = paint_spans(model.row_cells(0))[start]
+        target = line.index(phrase) + index
+        candidate = visible_bash_click(model, 0, start, rtl_target=(span, index))
+        self.assertEqual(candidate, (line, len(line), target))
+        self.assertIsNone(visible_bash_click(model, 0, start, rtl_target=(span, 0)))
+        self.assertIsNone(visible_bash_click(model, 0, start, rtl_target=(span, len(phrase))))
+        self.verify_readline_point(line, len(line)-1, target, expected='rejected')
+        self.verify_readline_point(*candidate)
+        os.write(self.master, inserted.encode('utf-8'))
+        edited = line[:target] + inserted + line[target:]
+        self.verify_readline_point(edited, target, target, expected='rejected')
+        self.verify_readline_point(edited, target+1, target+1)
+        os.write(self.master, b'\r')
+        self.wait_for((phrase[:index] + inserted + phrase[index:] + '\r\n').encode('utf-8'))
+
+    def test_complex_rtl_number_readline_target(self):
+        self._check_complex_rtl_target(6, '۴')
+
+    def test_complex_rtl_word_readline_target(self):
+        self._check_complex_rtl_target(11, 'ب')
+
+    def test_complex_rtl_first_space_before(self):
+        self._check_complex_rtl_target(4, 'ب')
+
+    def test_complex_rtl_first_space_after(self):
+        self._check_complex_rtl_target(5, '۴')
+
+    def test_complex_rtl_second_space_before(self):
+        self._check_complex_rtl_target(8, '۴')
+
+    def test_complex_rtl_second_space_after(self):
+        self._check_complex_rtl_target(9, 'ب')
+
     def test_numeric_rtl_readline_exact_ltr_target(self):
         if self.prefix.with_name('grid_bash_click_ready').read_text() != "ready":
             self.skipTest("Bash 4.4 or later required")

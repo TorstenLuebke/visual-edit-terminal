@@ -142,6 +142,112 @@ def _safe_arabic_cell(text):
                     for c in text))
 
 
+def rtl_word_boundaries(cells, span):
+    """Internal logical cell boundaries of a single safe Arabic-script word.
+
+    No whitespace, numbers, mixed direction or invisible controls are allowed.
+    The span must be exactly the one used by the renderer.
+    """
+    start, width, text = span
+    if width < 2 or not 0 <= start < start + width <= len(cells):
+        return None
+    if paint_spans(cells).get(start) != span:
+        return None
+    word = cells[start:start + width]
+    if not all(not c.get('continuation') and _safe_arabic_cell(c['char']) for c in word):
+        return None
+    offsets = {0: 0}
+    for i, cell in enumerate(word, 1):
+        offsets[i] = offsets[i-1] + len(cell['char'])
+    return offsets if offsets[width] == len(text) else None
+
+
+def rtl_phrase_boundaries(cells, span):
+    """Internal boundaries in an exact, plain RTL phrase.
+
+    This is only the logical half of the check. The grid must also prove a
+    strictly reversed, complete Qt glyph layout before requesting a point.
+    Both sides of single spaces are included; outer edges, numeric/punctuation
+    runs and controls are excluded.
+    """
+    start, width, text = span
+    if width < 2 or not 0 <= start < start + width <= len(cells):
+        return None
+    if paint_spans(cells).get(start) != span:
+        return None
+    run = cells[start:start + width]
+    parts = [c['char'] for c in run]
+    if (any(c.get('continuation') for c in run)
+            or ''.join(parts) != text
+            or not _safe_arabic_cell(parts[0]) or not _safe_arabic_cell(parts[-1])
+            or any(t != ' ' and not _safe_arabic_cell(t) for t in parts)
+            or any(a == b == ' ' for a, b in zip(parts, parts[1:]))):
+        return None
+    offsets = {}
+    point = 0
+    for i, part in enumerate(parts[:-1], 1):
+        point += len(part)
+        offsets[i] = point
+    return offsets
+
+
+def rtl_caret_kind(text):
+    """Classify a single safe terminal cell for a bounded shaped phrase."""
+    if _safe_arabic_cell(text):
+        return 'word'
+    if _decimal_cell(text) or text in ('\u066b', '\u066c'):
+        return 'number'
+    if text in (' ', '،', '؛', '؟'):
+        return 'separator'
+    return None
+
+
+def rtl_space_boundary(parts, kinds, index):
+    """Return the ordinary space adjacent to this logical boundary, if safe.
+
+    Only a single blank bounded by words/numbers qualifies. In particular,
+    blanks next to punctuation and outer/unknown edges stay blocked.
+    """
+    for space in (index - 1, index):
+        if (0 < space < len(parts) - 1 and parts[space] == ' '
+                and kinds[space - 1] in ('word', 'number')
+                and kinds[space + 1] in ('word', 'number')):
+            return space
+    return None
+
+
+def rtl_cursor_boundaries(cells, span):
+    """Logical candidates in the exact painted run; not proof of visual order.
+
+    Plain phrases retain their space boundaries. Complex phrases permit only
+    internal word/number boundaries and both edges of an isolated space.
+    Direct direction changes and punctuation remain blocked.
+    The Qt layout must independently prove the visual position.
+    """
+    plain = rtl_phrase_boundaries(cells, span)
+    if plain is not None:
+        return plain
+    start, width, text = span
+    if width < 2 or not 0 <= start < start + width <= len(cells):
+        return None
+    if paint_spans(cells).get(start) != span:
+        return None
+    run = cells[start:start + width]
+    parts = [c['char'] for c in run]
+    kinds = [rtl_caret_kind(t) for t in parts]
+    if (any(c.get('continuation') for c in run) or ''.join(parts) != text
+            or None in kinds or kinds[0] != 'word' or kinds[-1] != 'word'):
+        return None
+    offsets = {}
+    point = 0
+    for i, (part, kind, next_kind) in enumerate(zip(parts, kinds, kinds[1:]), 1):
+        point += len(part)
+        if ((kind == next_kind and kind in ('word', 'number'))
+                or rtl_space_boundary(parts, kinds, i) is not None):
+            offsets[i] = point
+    return offsets or None
+
+
 def ambiguous_rtl_click(cells, column):
     """The visual positions inside a shaped RTL phrase are not logical cells."""
     span = paint_spans(cells).get(column)
@@ -227,3 +333,15 @@ def readline_cell_map(cells, *, allow_rtl=False):
         offset += len(text)
         boundaries[i] = offset
     return ''.join(pieces), boundaries
+
+
+def selection_drag_started(origin_x, current_x, cell_pixels, *, row_changed=False):
+    """A short horizontal drag can select one cell; a stationary click cannot.
+
+    Use a small threshold relative to the cell, not a whole-cell or desktop
+    drag-and-drop threshold (which can exceed the width of a terminal glyph).
+    """
+    from math import isfinite
+    if not all(isfinite(x) for x in (origin_x, current_x, cell_pixels)) or cell_pixels <= 0:
+        return False
+    return row_changed or abs(current_x - origin_x) >= min(1.0, cell_pixels / 4)

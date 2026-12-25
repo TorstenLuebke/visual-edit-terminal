@@ -1,11 +1,20 @@
 # ShellDeck – aktueller Projektstand vom 24.12.2026
 
-Quellbasis: `visual-edit-terminal_GIT_ZIP_20261224-173247.zip`,
+Aktuelle gesicherte Quellbasis: `visual-edit-terminal_GIT_ZIP_20261224-195200.zip`,
+HEAD `fb699e2f9a2a66882d2aa86e25f6fded2c3712f3`, Worktree mit untracked,
+435/435 SHA-256-Dateinachweise korrekt, keine dokumentierten Ausschlüsse.
+Version 2.16.89 einschließlich Patch 021. GitDesk-Anwenderanzeige: keine
+lokalen Änderungen, Ahead/Behind 0/0. Letzte bestätigte Manifestabnahme:
+35 Testdateien, 785 bestanden, 0 fehlgeschlagen, 0 Testfehler, 0 übersprungen,
+12,57 s; gemischte Unicode-Cursorpositionierung außerhalb der RTL-Zahlenphrase
+praktisch bestätigt. Der Export enthält keine Git-Historie.
+
+Historische Quellbasis: `visual-edit-terminal_GIT_ZIP_20261224-173247.zip`,
 HEAD `8c82badb990043d33c205983ac2d9eb8a089f0ca`, Worktree mit untracked,
 420 SHA-256-Dateinachweise korrekt, keine dokumentierten Ausschlüsse.
 Version im Export: 2.16.80. Der Export enthält keine Git-Historie.
 
-Letzte bestätigte Anwenderabnahme: 2.16.80, 77 Manifest-Testdateien,
+Historische i18n-Schlussabnahme: 2.16.80, 77 Manifest-Testdateien,
 2186 bestanden, 0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 126,88 s.
 Patchinstallation und SHA-256-Integrität bestanden (Anwenderbericht).
 Vorherige Anwenderabnahme: 2.16.79, 62 Manifest-Testdateien,
@@ -471,6 +480,502 @@ Nächste globale Patchnummer 022, nächste Version 2.16.90. Restaufwand für Zie
 vor nativer Abnahme grob 4–8 Patches in 2–4 Serien; unsicher, weil Schriftlayout,
 visuelle Auswahl und shellabhängige Protokolle nicht vollständig geprüft sind.
 Ziel 3 bleibt nachgeordnet.
+
+
+## Terminalentwicklung 2.16.90 – Serie 022–023 (geliefert, lokale Abnahme offen)
+
+Gesicherter Ausgangsstand: neuer Git-ZIP vom 24.12.2026, HEAD
+`fb699e2f9a2a66882d2aa86e25f6fded2c3712f3`, Version 2.16.89, Patch 021
+enthalten, 435/435 SHA-256-Dateinachweise korrekt. Anwenderbestätigung:
+785/785 Manifesttests (35 Dateien), 12,57 s, gemischte Unicode-Eingabe mit
+persischer Zahlenphrase und Cursorbewegung außerhalb der Phrase erfolgreich.
+
+022: Qt-Schriftlayout mit UTF-16-/Python-Indexzuordnung für einzelne
+zusammenhängende RTL-Schriftläufe. Nur vollständig und eindeutig
+zuordenbare, visuell zusammenhängende Graphemgruppen dürfen beim normalen
+Mausziehen innerhalb eines einzelnen Laufs teilweise ausgewählt werden.
+Zeichen mit kombinierenden Marken bleiben zusammen. Bei nicht eindeutigen
+Grenzen, nicht zusammenhängenden logischen Teilstücken oder einem Zug über
+die Phrase hinaus gilt die bisherige Ganzphrasenauswahl. Doppelklick und
+Mehrzeilenauswahl bleiben unverändert. Zeichenlayout und Auswahl verwenden
+für zuordenbare Läufe dieselbe Qt-Geometrie. Bei nicht zuordenbarem Layout
+wird der bisherige Zeichenpfad verwendet. Textpuffer, Clipboard-Reihenfolge,
+Bash-Protokoll, Prozessdaten und Sicherheitsgrenzen bleiben erhalten.
+Maus-Cursorbewegung innerhalb geformter RTL-Phrasen weiterhin gesperrt.
+Bei späterer Änderung des Schriftlayouts kann eine bereits eingefrorene
+Kopierauswahl erhalten bleiben, auch wenn sie nicht erneut visualisierbar ist.
+023: Hilfe in allen 22 Sprachen, zwei betroffene i18n-Quellnachweise nach
+Prüfung aktualisiert, Projektstand, Version 2.16.90.
+
+Entwicklungsprüfung mit 36 Manifestdateien, Python 3.13.5 ohne Qt/pyte:
+695 bestanden, 107 übersprungen, 11 zusätzliche Subtests bestanden,
+0 fehlgeschlagen, 16,41 s. 11 forkpty-Deprecation-Warnungen. Neue Tests:
+16 reine Index-/Geometrieprüfungen, 1 Qt-/VT-Integrationstest (hier nicht
+ausführbar). Keine zusätzliche Laufzeitabhängigkeit. Native Qt-Prüfung,
+PySide6-Bindings, tatsächliche Schriftformen, Teilauswahl und Highlight
+unter der Anwenderinstallation ausdrücklich noch nicht bestätigt.
+Praktische Prüfung: normale Maus-Teilauswahl innerhalb `بتثن`, kopieren und
+mit Ausgangstext vergleichen; auch umgekehrte Zugrichtung, kombinierte
+Zeichen, Zahlenphrasen, Doppelklick und Auswahl über Phrasengrenzen prüfen.
+
+Ziel 2 bleibt aktiv. Offene Aufgaben: Qt-Layoutabnahme, genaue RTL-Auswahl
+bei weiteren Schriftformen/über mehrere Läufe, sichere visuelle RTL-
+Cursorpositionierung, weitere Shells, praktische Abnahme aller Zoomoptionen,
+abschließende Regression und native Plattformabnahmen. Schätzung vor nativer
+Abnahme 3–7 Patches in 2–3 Serien; abhängig von Qt-Layout-Nachweis und
+Shell-Protokollen. Nächste globale Patchnummer 024, nächste Version 2.16.91.
+Ziel 3 bleibt nachgeordnet.
+
+
+
+## Terminalentwicklung 2.16.91 – Serie 024–025 (geliefert, lokale Abnahme offen)
+
+Bestätigter Ausgangsstand 2.16.90 (022–023), aus gesichertem Export 2.16.89
+und angewendeter Serie rekonstruiert. Lokale Anwenderprüfung: 36 Manifestdateien,
+802 bestanden, 0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 13,21 s,
+Patchinstallation und SHA-256-Integrität bestanden. Praktische Einzelzeichen-
+Auswahl ausdrücklich nicht bestanden: selbst in lateinischer Schrift wurden
+mindestens zwei Zeichen markiert. RTL-Teilauswahl damit ebenfalls nicht abgenommen.
+
+024: Normaler Mauszug innerhalb einer Terminalzelle wird jetzt durch eine
+kleine horizontale Bewegungsdistanz vom einfachen Klick unterschieden.
+Zugrichtung, Zeilenidentität und genaue QPointF-Koordinaten werden berücksichtigt;
+auch die endgültige Position beim Loslassen wird ausgewertet. Rückkehr zum
+Ausgangspunkt hebt den Zug auf; Doppelklick, Dreifachklick, Mehrzeilenauswahl,
+CJK-Spans, logische Kopierreihenfolge und bisherige RTL-Fallbacks bleiben erhalten.
+Strg-Mauscursor, Shell-Protokolle, Eingabepuffer und Sicherheitsgrenzen bleiben
+unverändert. Neue Tests: 9 reine Bewegungsprüfungen, 15 Qt-/VT-Mausereignistests
+(Einzelzeichen in beiden Richtungen, Release-Endpunkt, Umlaute, CJK, arabische
+Teilauswahl und Clipboard, einfacher Klick und Rückkehr). Kein neuer Runtime-
+Import außerhalb der Standardbibliothek und vorhandenen Komponenten.
+025: Hilfe in allen 22 Sprachen ergänzt, betroffenen i18n-Quellnachweis nach
+Prüfung aktualisiert, Projektstand, Version 2.16.91.
+
+Manifestprüfung mit 37 Dateien hier: Python 3.13.5, 704 bestanden, 122 übersprungen,
+0 fehlgeschlagen, 11 zusätzliche Subtests, 24,94 s, 11 forkpty-Warnungen. Qt/pyte
+fehlen; alle 15 neuen Qt-/VT-Mausereignistests sind hier nicht ausgeführt.
+Praktische Prüfung: normale Auswahl innerhalb eines lateinischen Zeichens
+(z. B. r in printf), dann Umlaute, CJK, einfache RTL-Zeile `بتثن`, beide
+Ziehrichtungen und Kopieren nach Kate. Ein Klick ohne Zug markiert nichts.
+Bei komplexen RTL-Läufen bleibt die sichere Ganzphrasenauswahl möglich.
+
+Ziel 2 bleibt aktiv. Vor weiterer RTL-Cursorimplementierung muss die
+Einzelzeichenauswahl lokal bestätigt werden. Offene Aufgaben: genauere
+RTL-Auswahl und -Cursorzuordnung, vollständige bidirektionale Darstellung,
+weitere Shells, praktische Abnahme der Zoomoptionen, Abschlussregression und
+native Plattformabnahmen. Schätzung nach erfolgreicher Korrekturabnahme:
+3–7 funktionale Patches in 2–3 Serien vor nativen Plattformabnahmen;
+zusätzliche Korrektur bei erneutem Auswahlfehler nicht ausgeschlossen.
+Nächste globale Patchnummer 026, nächste Version 2.16.92.
+
+
+## Terminalentwicklung 2.16.92 – Serie 026–027 (geliefert, lokale Abnahme offen)
+
+Bestätigter Ausgangsstand 2.16.91 (024–025): 37 Manifestdateien, 826 bestandene
+Tests, 0 Fehler/Fehlschläge/Skip, 15,62 s; Patchinstallation und SHA-256-Integrität
+bestanden. Screenshot bestätigt Einzelmarkierung des lateinischen D. Die
+buchstabengenaue RTL-Teilauswahl ist automatisiert lokal geprüft, aber noch nicht
+separat praktisch bestätigt. Quellbasis aus gesichertem Export 2.16.89 (021) und
+Serien 022–025 rekonstruiert.
+
+026: Erste interne RTL-Cursorzuordnung für einzelne arabische/persische Wörter
+mit monoton umgekehrten, vollständig validierten Qt-Schriftintervallen. Nur
+interne Graphem- und Zellgrenzen, keine Außenkanten, mehrdeutigen Positionen,
+Zahlenphrasen oder mehrteiligen Läufe. Visualisierung einer validierbaren
+internen Einfügestelle durch schmalen Cursor. Keine Änderung des Shell-Hooks,
+der Prozess-/Vordergrundprüfungen, der exakten Readline-Pufferprüfung oder
+der Mausprotokolle. Bestehende Standardpfade für Klicks außerhalb der RTL-Läufe
+bleiben erhalten. 21 zusätzliche Tests, darunter 1 echte Bash-/PTY-Prüfung
+mit exakter Einfügeposition und 1 Qt-/VT-Integrationstest.
+027: Ergänzte Hilfe in 22 Sprachen, drei betroffene i18n-Quellnachweise
+nachgeführt; keine neuen oder entfallenen erfassten Oberflächenfundstellen.
+Projektstand und Version 2.16.92.
+
+Entwicklungsprüfung: 38 Manifestdateien, 724 bestanden, 123 übersprungen,
+0 fehlgeschlagen, 11 zusätzliche Untertests, 18,55 s; 12 forkpty-Warnungen.
+Python 3.13, Qt/pyte fehlen; die neue grafische Integration ist nicht lokal
+in der Entwicklungsumgebung ausgeführt. Praktische Prüfung unter Linux:
+bei einer nicht abgeschickten Eingabe `echo "بتثن"` zwischen zwei Zeichen
+im Wort per Strg+Klick positionieren und ein arabisches Zeichen einfügen;
+Einfügepunkt und tatsächliche Ausgabe überprüfen. Mehrdeutige Schriftformen
+weiterhin ablehnen. Keine native Windows-/macOS-Abnahme.
+
+Ziel 2 bleibt aktiv: weitere RTL-Läufe, praktische RTL-Einzelzeichenauswahl,
+weitere Shells, Zoomoptionen und Abschlussregression offen. Schätzung: etwa
+3–7 funktionale Patches in 2–3 Serien vor nativen Plattformabnahmen; abhängig
+von den grafischen Ergebnissen. Nächste Patchnummer 028, Version 2.16.93.
+
+
+## Terminalentwicklung 2.16.93 – Serie 028–029 (lokale Abnahme offen)
+
+Anwendernachweis für 2.16.92: Patches 026–027 installiert, 38 Manifestdateien,
+846 bestanden, 1 fehlgeschlagen, 0 Testfehler/Skip, 17,70 s. Programmstart
+2.16.92 und sichtbare Markierung im arabischen Wort bestätigt; exakte
+Einfügeposition innerhalb des Wortes noch nicht separat nachgewiesen.
+Der Screenshot enthält keine Fehlerdetails. Der vollständige lokale
+JSON-Prüfbericht bleibt zur eindeutigen Zuordnung erforderlich.
+
+028: Korrektur eines konkreten Testaufbauproblems im neuen Qt-/VT-Cursortest:
+Kindwidget nach Schriftwechsel ausdrücklich anhand der Zellmetriken auf
+mindestens 80 Spalten und 5 Zeilen dimensionieren; Raster, Prompt-Zeile und
+Endposition vor der eigentlichen Prüfung verifizieren. Alle bisherigen
+fachlichen Assertions bleiben erhalten. Keine Änderung der Programmlogik,
+Shell-Sicherheitsprüfungen, Benutzertexte oder Hilfe.
+029: Projektstand und Versionsdatei aktualisiert.
+
+Entwicklungsprüfung der 38 unveränderten Manifestdateipfade unter Python 3.13:
+724 bestanden, 123 übersprungen, 0 fehlgeschlagen, 11 zusätzliche Subtests,
+20,19 s, 12 forkpty-Warnungen. PySide6 und pyte fehlen; die geänderte
+Qt-Integration ist daher hier nicht ausführbar. Der gefundene Testaufbaufehler
+ist eine plausible, aber nicht bestätigte Ursache des lokalen Fehlschlags.
+Keine lokale Gesamtfreigabe behaupten; neuen Bericht bei erneutem Fehlschlag
+prüfen. Ziel 2 bleibt aktiv. Weitere RTL-Läufe, weitere Shells, Zoomoptionen,
+praktische RTL-Auswahl und -Cursorabnahme sowie Abschlussregression offen.
+Vor nativen Plattformabnahmen grob 3–7 funktionale Patches in 2–3 Serien,
+zuzüglich gegebenenfalls nötiger Fehlerkorrektur nach dem Prüfbericht.
+Nächste globale Patchnummer 030, nächste Version 2.16.94.
+
+
+## Terminalentwicklung 2.16.94 – Serie 030–031 (geliefert, lokale Abnahme offen)
+
+Bestätigte Anwenderabnahme 2.16.93: Patches 028–029 installiert,
+SHA-256-Integritätsprüfung bestanden; 38 Manifestdateien, 847 bestanden,
+0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 15,95 s. Der frühere
+Fehlschlag ist im aktuellen Lauf nicht wieder aufgetreten. Die lokale
+Qt-Integration ist automatisch bestanden; die praktische Einfügeposition
+in RTL-Wörtern wurde nicht erneut separat bestätigt.
+
+Quellbasis: geprüfter Git-ZIP vom 24.12.2026 (435/435 SHA-256-Nachweise)
+plus erfolgreich angewendete Serien 022–029; rekonstruiert 2.16.93.
+030: einfache arabische/persische Phrasen mit einzelnen Leerzeichen für
+visuelle Cursorziele innerhalb der Wörter unterstützen. Nur lückenlos
+zugeordnete, streng umgekehrte Qt-Schriftintervalle und überprüfbare
+logische Zellgrenzen sind zulässig; Wortgrenzen, Leerzeichen, numerische
+und interpunktierte Phrasen, Mehrdeutigkeiten, Schutz laufender Programme
+und die vollständige Readline-Buffer-/Punktprüfung bleiben unverändert
+gesperrt bzw. erhalten. Nicht zulässige Grenzen nehmen am Abstandstest
+teil, damit ein Klick auf sie nicht zu einer anderen erlaubten Grenze springt.
+Bestehende Tests der Wortgrenzen und neuen Phrasenanforderungen präzisiert;
+zusätzliche Layout-, Zell-, Qt- und echte Bash-/PTY-Prüfung. Hilfe in allen
+22 Sprachen ergänzt, keine neuen Oberflächenschlüssel oder Abhängigkeiten.
+031: Projektstand und Version 2.16.94.
+
+Entwicklungsprüfung: 39 Manifestdateien, 752 bestanden, 124 übersprungen,
+0 fehlgeschlagen, 11 zusätzliche Untertests, 20,86 s, 13 forkpty-Warnungen.
+Python 3.13.5, 357 Python-Dateien mit 3.12-Grammatik geprüft. Qt/pyte fehlen;
+insbesondere der neue grafische Phrasentest ist hier nicht ausgeführt.
+Echter Bash-/PTY-Phrasentest bestanden. Native Windows-/macOS-Abnahme offen.
+Praktische Prüfung: `echo "بتثن بتثن"` ohne Enter eingeben und Strg+Klick
+zwischen zwei Buchstaben eines Wortes; schmaler Cursor, exakte Einfügung
+und anschließend ausdrücklich gewünschte Ausgabe prüfen. Zwischen den
+Wörtern darf kein falscher Cursorpunkt angenommen werden.
+
+Ziel 2 bleibt aktiv. Weitere komplexe RTL-Zuordnung (Zahlen, Satzzeichen),
+praktische RTL-Teilauswahl, weitere Shells, Zoomoptionen und Abschlussregression
+offen. Grob 4–8 funktionale Patches in 2–4 Serien vor nativen Plattformabnahmen;
+abhängig von der Qt-Phrasenabnahme und der Machbarkeit weiterer Shell-Adapter.
+Nächste globale Patchnummer 032, nächste Version 2.16.95.
+
+
+## Terminalentwicklung 2.16.95 – Serie 032–033 (geliefert, lokale Abnahme offen)
+
+Bestätigte Anwenderabnahme 2.16.94: Patches 030–031 installiert,
+SHA-256-Integritätsprüfung bestanden; 39 Manifestdateien, 876 bestanden,
+0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 16,59 s.
+Praktisch bestätigt: Cursor innerhalb beider Wörter einer einfachen
+RTL-Phrase positionierbar. Der Klick zwischen den Wörtern wurde bisher
+absichtlich abgelehnt; Anwender wünscht auch dort die Cursorpositionierung.
+
+Quellbasis: Git-ZIP vom 24.12.2026 (435/435 SHA-256-Nachweise korrekt),
+mit den nachweislich installierten Serien 022–031 unabhängig rekonstruiert;
+440 Projektdateien plus Exportmanifest. Ausgangsversion 2.16.94.
+032: In vollständig validierten, streng umgekehrt angeordneten einfachen
+arabischen/persischen Phrasen sind jetzt beide logischen Grenzen eines
+inneren einzelnen Leerzeichens als visuelle Cursorziele zugelassen.
+Die jeweils nächstgelegene eindeutige Schriftgrenze gewinnt. Gleichabstand
+(z. B. exakte Leerzeichenmitte), äußere Phrasengrenzen, uneindeutige Layouts,
+Zahlen-/Satzzeichenphrasen und nicht verifizierte Klicks bleiben gesperrt.
+Vollständige Readline-Buffer-/Punktprüfung bleibt unverändert. Zwei neue
+echte Bash-/PTY-Tests prüfen exakte Einfügung vor/nach Leerzeichen und
+Ablehnung falscher Punkte; zwei zusätzliche Qt-Parameterfälle prüfen
+beide Seiten, Halbflächen und Mittelpunkt sowie die visuelle Cursoranzeige.
+Bestehende Tests an die ausdrücklich erweiterte Anforderung angepasst;
+Negativprüfungen bleiben erhalten. Hilfe in allen 22 Sprachen aktualisiert,
+keine neuen Bibliotheken. 033: Projektstand und Version 2.16.95.
+
+Entwicklungsprüfung: 39 Manifestdateien, 754 bestanden, 126 übersprungen,
+0 fehlgeschlagen, 11 zusätzliche Untertests, 24,27 s, 15 forkpty-Warnungen.
+Python 3.13.5, 357 Python-Dateien mit 3.12-Grammatik geprüft. Qt/pyte fehlen;
+beide neuen Bash-/PTY-Tests bestanden, die zusätzlichen grafischen Fälle
+sind nicht ausgeführt. Native Windows-/macOS-Abnahme offen.
+Praktische Prüfung: `echo "بتثن بتثن"` ohne Enter eingeben, Schrift vergrößern,
+Strg+Klick leicht links bzw. rechts von der Mitte des sichtbaren Leerzeichens;
+schmalen Cursor und exakte Einfügung kontrollieren. Exakter Gleichabstand
+wird weiterhin nicht geraten. Keine Befehlsausführung durch Mausklick.
+
+Ziel 2 bleibt aktiv. Weitere komplexe RTL-Zuordnung (Zahlen, Satzzeichen),
+praktische RTL-Teilauswahl, weitere Shells, Zoomoptionen und Abschlussregression
+offen. Grob 3–7 funktionale Patches in 2–3 Serien vor nativen Plattformabnahmen;
+abhängig von der lokalen Qt-Abnahme und den weiteren Shell-Adaptern.
+Nächste globale Patchnummer 034, nächste Version 2.16.96.
+
+
+## Terminalentwicklung 2.16.96 – Serie 034–035 (geliefert, lokale Abnahme offen)
+
+Bestätigte Anwenderabnahme 2.16.95 / 032–033 am 25.12.2026:
+39 Testdateien, 880 bestanden, 0 fehlgeschlagen, 0 Testfehler,
+0 übersprungen, 16,67 s; Patchinstallation und SHA-256-Integrität bestanden.
+Anwenderbilder bestätigen sichtbare Einfügegrenzen zwischen und innerhalb
+zweier arabischer Wörter sowie den Blockcursor in lateinischem Text.
+Anwender meldet mehrfache Klickversuche, fehlendes Blinken des schmalen
+RTL-Cursors und umgekehrt erscheinende Pfeiltasten innerhalb von RTL-Text.
+
+034: Der Blinktimer invalidierte nur die logische Terminalzelle, obwohl der
+geformte RTL-Cursor an einer anderen visuellen Position liegt. Beide
+Blinkphasen invalidieren jetzt die betroffene Zeile, falls die logische
+Position in einem RTL-Schriftlauf liegt. Der normale Zellpfad bleibt erhalten.
+Nach angenommenem Bash-Mauscursorauftrag beginnt die sichtbare Phase erneut,
+sofern Fokus und aktiviertes Blinken vorliegen. Für das exakte Zentrum eines
+nachweislich einfachen Leerzeichens wird nun die visuell rechte Grenze
+gewählt; alle anderen Gleichstände, äußeren und unklaren Grenzen bleiben
+wie bisher gesperrt. Der vollständige Bash-Puffer-/Positionsabgleich,
+Vordergrundprozessschutz und das Tastaturprotokoll bleiben unverändert.
+Pfeiltasten folgen weiterhin der logischen Bash-Zeichenreihenfolge, die
+innerhalb eines RTL-Laufs visuell umgekehrt erscheint. Der schmale Cursor
+markiert die Einfügegrenze, der Blockcursor bleibt außerhalb erhalten.
+Hilfe in 22 Sprachen aktualisiert, keine neuen Laufzeitabhängigkeiten.
+
+Lokale Entwicklungsprüfung (Python 3.13, ohne PySide6/pyte): alle 40
+Manifestdateien auf dem funktionalen Zwischenstand: 769 bestanden,
+127 übersprungen, 11 zusätzliche Untertests bestanden, keine Fehlschläge,
+23,57 s. Neue Tests prüfen beide Blinkphasen, den unveränderten ASCII-Pfad,
+Fokus/Blinkeinstellung, weiterhin abgewiesene komplexe Phrasen und (lokal
+noch ausstehend) die tatsächliche grafische Invalidierungsregion. Zwei
+bisherige Testfälle prüfen jetzt die ausdrücklich geänderte Mittelpunktsregel.
+035: Projektstand und Version 2.16.96. Praktische Qt-Abnahme erforderlich.
+
+Praktische Prüfung: `echo "بتثن بتثن"` ohne Enter eingeben. Bei verschiedenen
+Schriftgrößen per Strg+Klick beide Seiten und die Mitte des Zwischenraums
+anwählen. Der schmale Cursor soll sichtbar blinken; auch innerhalb der Wörter
+prüfen. Bei `echo` bleibt der normale Blockcursor. Die Pfeiltastenbelegung
+wird nicht umgekehrt; die sichere logische Einfügeposition ist zu prüfen.
+
+Ziel 2 bleibt aktiv: komplexe RTL-Zahlenphrasen und vollständige Bidi-Zuordnung,
+praktische RTL-Teilauswahl, weitere Shells, Zoomoptionen, Abschlussregression
+und native Plattformabnahmen offen. Grobe Restschätzung 3–7 funktionale
+Patches in 2–3 Serien vor nativen Plattformabnahmen, abhängig von der
+praktischen Qt-Abnahme und den weiteren Shell-Adaptern.
+Nächste globale Patchnummer 036, nächste Version 2.16.97.
+
+
+## Terminalentwicklung 2.16.97 – Serie 036–037 (geliefert, lokale Abnahme offen)
+
+Bestätigte Anwenderabnahme 2.16.96 / 034–035 (25.12.2026):
+40 Manifestdateien, 896 bestanden, 0 fehlgeschlagen, 0 Testfehler,
+0 übersprungen, 19,87 s; Patchinstallation und SHA-256-Integrität bestanden.
+Anwender bestätigt die praktische Prüfung auf ganzer Linie: RTL-Blinken,
+Mauspositionierung innerhalb und zwischen einfachen RTL-Wörtern. Die
+logische Bash-Pfeiltastensteuerung bleibt unverändert.
+
+036: Für bereits vom Renderer unterstützte, begrenzte RTL-Zahlenphrasen
+und Phrasen mit arabischen Satzzeichen werden interne Grenzen innerhalb
+von Wörtern und Zahlen als Kandidaten zugelassen. Die tatsächliche
+Qt-Glyphgeometrie muss lückenlos und eindeutig sein; die numerischen
+Teilabschnitte müssen visuell vorwärts, die RTL-Abschnitte rückwärts
+angeordnet sein. An allen übrigen Grenzen (einschließlich Richtungswechsel,
+Satzzeichen außerhalb von Zahlen und Leerzeichen in komplexen Phrasen),
+bei nicht eindeutiger Geometrie und Gleichständen bleibt die Sperre erhalten.
+Das Treffen einer gesperrten Grenze wird nicht auf eine andere legale
+Grenze umgedeutet. Einfache RTL-Phrasen behalten die vorhandene Regel
+für Leerzeichen. Das exakte Readline-Puffer-/Positionsprotokoll und
+Vordergrundprozessschutz bleiben unverändert. Kein neuer Laufzeitbedarf.
+Hilfe in 22 Sprachen aktualisiert. Der ältere Negativtest unterscheidet
+nun verifizierbare Wortgrenzen von weiterhin gesperrten Übergängen.
+Zwei echte Bash-/PTY-Tests prüfen exakte Wort- und Zifferneinfügung,
+einschließlich Ablehnung veralteter Cursorpositionen vor der Ausführung.
+Neue Tests für synthetische visuelle Geometrie sowie vier Qt-Varianten
+(westliche, persische, arabisch-indische Ziffern und native Dezimaltrennung).
+
+037: Versionsanhebung und Fortschreibung. Ausgangsstand aus 435 SHA-256-
+geprüften Exportdateien vom 24.12.2026 und Patches 022–035 rekonstruiert.
+Die lokale Prüfumgebung hat Python 3.13.5, Bash 5.2.37, kein PySide6 und
+kein pyte; die Qt-Tests und native Plattformabnahmen bleiben offen.
+Prüfergebnis der finalen Manifestserie: 41 Testdateien, 788 bestanden, 131 übersprungen,
+0 fehlgeschlagen, 11 zusätzliche Untertests bestanden, 23,26 s.
+
+Praktische Abnahme: `echo "بتثن ۱۲۳ بتثن"` ohne Enter eingeben, mit
+Strg+Klick innerhalb eines Wortes und zwischen den Ziffern positionieren,
+gezielt ein Zeichen bzw. eine Ziffer einsetzen. Zahlenrichtung beachten,
+mit Enter und Vergleich der logischen Ausgabe die tatsächliche Position
+prüfen. Richtungsübergänge bleiben blockiert. Mit westlichen und
+arabisch-indischen Ziffern sowie persischen Dezimalzahlen wiederholen.
+Ziel 2 bleibt aktiv: vollständige Bidi-Zuordnung einschließlich komplexer
+Übergänge, praktische RTL-Teilauswahl, weitere Shells, Zoomoptionen,
+Abschlussregression und native Plattformabnahmen offen. Grob 3–7 weitere
+funktionale Patches in 2–3 Serien vor nativen Plattformabnahmen; abhängig
+von Qt-Abnahme, sicheren Übergängen und Aufwand der Shell-Adapter.
+Nächste globale Patchnummer 038, nächste Version 2.16.98.
+
+
+## Terminalentwicklung 2.16.98 – Serie 038–039 (geliefert, lokale Abnahme offen)
+
+Bestätigter Anwenderbericht 2.16.97 / 036–037 vom 25.12.2026: Patch
+installiert; 41 Manifestdateien, 915 bestanden, 4 fehlgeschlagen,
+0 Testfehler, 0 übersprungen, 18,19 s. Alle vier Fehlschläge betreffen
+`test_qt_numeric_and_word_cursor_same_visual_edge` (westliche,
+persische, arabisch-indische Ziffern und persische Dezimaltrennung).
+Der Fehler tritt vor der tatsächlichen Klickprüfung auf: Mindestens
+eine erwartete visuelle Einfügegrenze ist nicht verfügbar (None).
+Die genaue Qt6-Geometrie der Anwenderinstallation ist noch unbekannt.
+
+038: Bei fehlender eindeutiger Zuordnung durch die bisherigen
+Qt-Edge-Paare wird für die bereits begrenzte RTL-Phrasengrammatik ein
+zusätzlicher, bedarfsgesteuerter Prüfweg genutzt. CursorOnCharacter
+misst die visuellen Zeichenintervalle; die bisherige Richtungsfolge,
+vollständige Abdeckung und eine von Qt gemeldete Einfügegrenze müssen
+für jede zulässige Position bestätigt sein. Richtungsübergänge und
+mehrdeutige Positionen bleiben gesperrt. Kein Überspringen der
+Readline-Puffer-/Positionsprüfung, kein neuer Laufzeitbedarf. Die
+Textauswahl und Zeichenzeichnung bleiben unverändert. Vier zusätzliche
+Regressionsfälle prüfen ungleich breite Zeichen, fehlende/mehrdeutige
+Edge-Paare, falsche Ziffernrichtung und fehlende unabhängige Bestätigung.
+Die bisherigen vier Qt-Tests behalten ihre fachlichen Anforderungen;
+bei erneutem Fehlschlag liefern sie die konkrete Schriftgeometrie.
+Die bereits in allen 22 Sprachen dokumentierte Bedienung und ihre
+Sicherheitsgrenzen ändern sich nicht; keine neuen Oberflächentexte.
+
+039: Abnahmestand, späteren Erweiterungsvorschlag und Version fortschreiben.
+Ausgangsstand aus 435 SHA-256-geprüften Exportdateien und Patches
+022–037 rekonstruiert, alle 443 Projektdateien stimmen mit der
+Arbeitsbasis überein. Prüfung hier mit Python 3.13.5/Bash 5.2.37:
+41 Manifestdateien, 792 bestanden, 131 übersprungen, 0 fehlgeschlagen,
+11 zusätzliche Untertests bestanden, 23,03 s. PySide6 und pyte fehlen;
+keine bestätigte Qt6-Abnahme der vier beim Anwender fehlgeschlagenen
+Tests. Separater Diagnoseversuch mit installierter nativer Qt5-Bibliothek:
+visuelle Wiederherstellung für vier Zahlenschreibweisen bestanden;
+kein Ersatz für die PySide6-/Qt6-Integrationstests. Bei erneutem Fehler
+vollständigen Manifestbericht mit neuer Geometriediagnose auswerten.
+Ziel 2 bleibt aktiv. Geschätzt weitere 3–7 funktionale Einzelpatches in
+2–3 Serien vor nativen Plattformabnahmen, abhängig von Qt6-Abnahme,
+komplexen Bidi-Übergängen, weiteren Shells und Abschlussregression.
+Nächste globale Patchnummer 040, nächste Version 2.16.99.
+
+## Terminalentwicklung 2.16.99 – Serie 040–041 (geliefert, lokale Abnahme offen)
+
+Bestätigter Anwenderstand 2.16.98 / 038–039 vom 25.12.2026:
+Patchinstallation und SHA-256-Integrität bestanden, 41 Manifestdateien,
+923 bestanden, 0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 17,95 s.
+Die vier zuvor fehlgeschlagenen Qt6-Tests sind damit bestanden. Praktisch
+gezeigt: Cursor innerhalb der Zahlen; Anwender meldet aber weiterhin
+nicht erreichbare Leerzeichen in komplexen RTL-Zahlenphrasen. Weitere
+nicht getestete Positionen nicht als abgenommen bewerten.
+
+040: Die beiden Grenzen eines einzelnen Leerzeichens zwischen sicheren
+Wort-/Zahlengruppen werden als getrennte logische Einfügepunkte mit
+expliziter RTL-Affinität auf die rechte bzw. linke sichtbare Leerzeichengrenze
+abgebildet. Bei exakt mittigem Klick wird die rechte Grenze gewählt.
+Die vollständige geometrische Abdeckung und erwartete Richtungsfolge
+bleiben Voraussetzung; bei der Qt-Wiederherstellung werden die visuellen
+Leerzeichenintervalle durch CursorOnCharacter bestätigt. Die unabhängige
+cursorToX-Bestätigung an bisherigen Nicht-Leerzeichen-Grenzen bleibt
+unverändert erforderlich. Direkte Richtungswechsel, Satzzeichengrenzen
+außerhalb von Zahlen, unklare Geometrien und äußere Grenzen bleiben
+weiterhin geschützt. Readline-Puffer-/Positionsprüfung unverändert.
+Keine Änderung an Rendering, Kopieren oder Tastaturbelegung. Vier neue
+Bash-/PTY-Tests prüfen die Einfügung auf beiden Seiten beider Leerzeichen,
+drei weitere Tests prüfen einzelne Ziffern. Bestehende Tests prüfen jetzt
+auch die erweiterten zulässigen Positionen, beide Zieh-/Klickseiten,
+Mittelpunkte, exakte Einfügepositionen und weiterhin gesperrte Positionen.
+Hilfe in 22 Sprachen nachgeführt, keine neuen Oberflächentexte.
+
+041: Abnahme dokumentiert und version.txt auf 2.16.99 angehoben. Ausgangsstand
+unabhängig aus 435 SHA-256-geprüften Exportdateien und Patches 022–039
+rekonstruiert; alle 443 Dateien entsprechen der Arbeitsbasis. Manifestlauf
+mit Python 3.13.5/Bash 5.2.37: 41 Dateien, 799 bestanden, 131 übersprungen,
+0 fehlgeschlagen, 11 zusätzliche Untertests, 23,08 s. Alle vier neuen
+Bash-Tests bestanden. Native Qt5-Diagnose für vier Zahlenschreibweisen
+prüft beide Seiten und Mittelpunkte; PySide6 und pyte fehlen hier weiterhin,
+Qt6-Integration und praktische Bedienung sind nicht abgenommen.
+Python-3.12-Grammatikprüfung: 359 Python-Dateien bestanden.
+Ziel 2 bleibt aktiv. Weitere 3–6 funktionale Einzelpatches in 2–3 Serien
+vor nativen Plattformabnahmen geschätzt: komplexe Restgrenzen, weitere
+Shells, praktische RTL-Teilauswahl und Zoomoptionen, Abschlussregression.
+Die tatsächliche Abnahme kann weitere Korrekturen erfordern. Der spätere
+Tab-Aktivitäts-/Vorschaublock bleibt unverändert offen.
+Nächste globale Patchnummer 042; nächste Version voraussichtlich 2.16.100.
+
+## Terminalentwicklung 2.16.100 – Serie 042–043 (geliefert, lokale Abnahme offen)
+
+Bestätigter Anwenderstand 2.16.99 / 040–041 vom 25.12.2026:
+Patchinstallation und SHA-256-Integrität bestanden, 41 Manifestdateien,
+930 bestanden, 0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 19,14 s.
+Anwender bestätigt links und rechts erreichbare Leerzeichengrenzen und
+präzisiert anschließend: Auch ein mittiger Klick wählt eine der beiden
+Einfügepositionen korrekt. Bei einem einzelnen Leerzeichen existiert kein
+zusätzlicher logischer Einfügepunkt in der Mitte. Kein weiterer Fehler an
+dieser Stelle nachgewiesen; keine Änderung an der Cursor- oder Zeichenlogik.
+
+042: Bestehende Qt-Integrationstests zusätzlich mit ganzzahlig gerundeten
+Mauskoordinaten beiderseits des Leerzeichenmittelpunkts prüfen; vier neue
+reine Geometrietests mit unterschiedlichen Zahlenschreibweisen, Skalierungen
+und gerundeten Koordinaten. Zwei neue echte Bash-/PTY-Tests prüfen die
+Pfeiltastenbewegung durch ein bzw. zwei aufeinanderfolgende Leerzeichen
+zwischen RTL-Wörtern, anhand des vollständigen Readline-Puffers und seiner
+exakten logischen Position. Bei zwei Leerzeichen ist die Position zwischen
+beiden im Bash-Puffer nachgewiesen; die grafische Zuordnung mehrerer
+Leerzeichen in einer RTL-Phrase bleibt separat zu prüfen (Tabellenschutz).
+Keine bestehenden Tests entfernt oder abgeschwächt. Keine funktionalen
+Änderungen, keine neuen Benutzertexte oder Änderungen der Hilfe erforderlich.
+
+043: bestätigte Abnahme dokumentiert, version.txt auf 2.16.100 angehoben.
+Manifestlauf (41 Dateien, Python 3.13): 805 bestanden, 131 übersprungen,
+0 fehlgeschlagen, 11 zusätzliche Untertests, 20,44 s. Alle sechs neuen
+Testfälle bestanden; die erweiterten Qt6-Testvarianten sind mangels PySide6
+und pyte nicht ausgeführt. Lokale Qt6-Abnahme und praktische Prüfung von
+Mehrfachleerzeichen offen. Ziel 2 bleibt aktiv. Noch etwa 3–6 funktionale
+Einzelpatches in 2–3 Serien vor nativen Plattformabnahmen: übrige komplexe
+RTL-Grenzen, Shell-Adapter, praktische RTL-Teilauswahl und Zoomoptionen,
+Abschlussregression. Die aktuelle Serie sichert das bestätigte Verhalten,
+verändert aber den funktionalen Restumfang nicht. Spätere Tab-Aktivitäts-
+und Vorschaufunktionen unverändert eingeplant.
+Nächste globale Patchnummer 044; nächste Version voraussichtlich 2.16.101.
+
+### Späterer Entwicklungsblock: Tab-Aktivitätsanzeige und Live-Vorschau
+
+Anwendervorschlag vom 25.12.2026, noch nicht implementiert. In die
+spätere erweiterte Maus-/Terminalbedienung aufnehmen; Ziel 2 und der
+vereinbarte Befehlseditor bleiben zunächst vorrangig.
+
+- Aktivitätsanzeige in jeder Registerkarte, auch bei inaktiven Tabs:
+  laufende Aufgabe animiert; Eingabebereitschaft, erfolgreich/fehlerhaft
+  abgeschlossene Aufgabe, neue Ausgabe und beendeter Prozess unterscheidbar.
+  Unbekannter Zustand explizit kennzeichnen, keine Erfolgsmeldung ohne
+  verlässlichen Rückgabecode. Nicht ausschließlich anhand von Ausgabe oder
+  CPU-Aktivität entscheiden; stille Aufgaben und wartende Programme
+  berücksichtigen. Keine Behauptung, alle Hintergrundjobs einer Shell
+  erkennen zu können. Abschlussstatus beim Tabwechsel optional quittieren.
+- Optionaler Mouseover: nach kurzer Verzögerung eine lesbare Miniatur des
+  aktuellen Terminalinhalts des betreffenden Tabs (kein Tabwechsel, keine
+  Fokus- oder Größenänderung der laufenden Sitzung); nur während Mouseover
+  und bei Änderungen aktualisieren. Laufzeit/Status/Rückgabecode nur bei
+  zuverlässigen Daten anzeigen. Keine Speicherung oder externe Übertragung
+  von Vorschauinhalten, Passwortschutz und Datenschutz berücksichtigen.
+- Ressourcenschonend: gemeinsame Animation statt Timer pro Tab, kleine
+  Aktualisierungsbereiche, ereignisgesteuerte Zustände soweit verfügbar;
+  höchstens eine aktive Vorschau, gedrosselt (z. B. 2–4 Aktualisierungen/s),
+  keine permanente Erfassung inaktiver Tabs, sofortiger Stopp beim Verlassen.
+  Funktionen separat deaktivierbar, reduzierte Animation berücksichtigen.
+- Plattform-/Backendgrenzen von PTY, ConPTY, QProcess und Shell-Integration
+  prüfen; eingebettetes Terminal-Widget in VisualEdit berücksichtigen.
+  Keine zusätzlichen Pflichtabhängigkeiten ohne Freigabe. Hilfe und UI in
+  allen 22 Sprachen. Tests für stumme Prozesse, Statuswechsel, schnelle
+  Tabwechsel, abgedockte Tabs, Beendigung, Fensterfokus und deaktivierte
+  Funktionen; Leistung mit und ohne Vorschau bei vielen Tabs vergleichen.
+  Kein messbarer Mehrbedarf im deaktivierten Zustand als Entwicklungsziel;
+  tatsächliche CPU-/Speicher-/Antwortzeitmessungen statt pauschaler Garantie.
+- Grobe Aufwandsschätzung: 4–7 Einzelpatches in 2–3 Serien, abhängig von
+  der vorhandenen verlässlichen Prozessstatusinformation und der nativen
+  plattformübergreifenden Abnahme; nicht Teil der Restschätzung von Ziel 2.
 
 
 # Historischer Einrichtungsstand (23.12.2026)
