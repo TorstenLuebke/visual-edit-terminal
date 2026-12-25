@@ -56,7 +56,7 @@ def test_basics_complete_and_searchable(base, code):
     new_shortcuts = localized['tastenkurzel'].body.splitlines()
     for old, new in zip(old_shortcuts[:14], new_shortcuts[:14]):
         assert new.startswith(old.split(':', 1)[0] + ': ')
-    assert len(set(new_shortcuts)) == 16
+    assert len(set(new_shortcuts)) == 17
 
 
 def test_catalog_is_static_offline_data():

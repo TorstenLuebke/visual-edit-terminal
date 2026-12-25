@@ -223,6 +223,7 @@ class TerminalWindow(QMainWindow):
         self._direction_scope = WindowDirectionScope(self, self.ui_language)
         self.quick_commands_data = load_quick_commands(self.quick_commands_store_file)
         self.quick_command_shortcuts = []
+        self.shortcut_preferences = {}
         self.load_history()
         self.load_command_history()
 
@@ -744,8 +745,6 @@ class TerminalWindow(QMainWindow):
         self.update_terminal_engine_ui()
         self.update_qprocess_bash_ui()
         self.refresh_quick_commands()
-        self.refresh_quick_command_shortcuts()
-
         self.shortcut_stop = QShortcut("Ctrl+C", self)
         self.shortcut_stop.activated.connect(self.interrupt_current_command)
 
@@ -763,6 +762,13 @@ class TerminalWindow(QMainWindow):
 
         self.shortcut_pure_terminal = QShortcut("Ctrl+Shift+E", self)
         self.shortcut_pure_terminal.activated.connect(self.toggle_current_pure_terminal_mode)
+
+        from shelldeck_shortcut_manager import ShortcutManager
+        self.shortcut_manager = ShortcutManager(self, settings_menu, {
+            "new": new_tab_action, "close": close_tab_action, "rename": rename_tab_action,
+            "history": history_search_action, "editor": self.command_editor_action,
+        })
+        self.refresh_quick_command_shortcuts()
 
     def normalize_color_scheme_name(self, value):
         text = str(value or "Dunkel").strip()
@@ -1302,8 +1308,9 @@ class TerminalWindow(QMainWindow):
                 return translate("qc.duplicate_short", self.ui_language).format(
                     name=entry.get("name") or translate("hist.command", self.ui_language))
         # Alle bekannten Fensteraktionen, auch die anderer Untermenüs.
+        managed = getattr(getattr(self, "shortcut_manager", None), "actions", {}).values()
         for action in self.findChildren(QAction):
-            if not action.isEnabled():
+            if not action.isEnabled() and action not in managed:
                 continue
             sequences = list(action.shortcuts())
             if action.shortcut() and not action.shortcut().isEmpty():
@@ -4234,6 +4241,7 @@ class TerminalWindow(QMainWindow):
         from shelldeck_qprocess_bash_batch import batch_mode_from_settings
         self.qprocess_bash_mode = batch_mode_from_settings(settings)
         self.terminal_zoom_preferences = zoom_preferences(settings.get("terminal_zoom"))
+        self.shortcut_preferences = settings.get("window_shortcuts", {})
         monitor = getattr(self, "tab_monitor", None)
         if monitor is not None:
             monitor.set_preferences(settings.get("tab_monitor"))
@@ -4342,6 +4350,7 @@ class TerminalWindow(QMainWindow):
         settings = {
             "font": self.terminal_font.toString(),
             "terminal_zoom": zoom_preferences(getattr(self, "terminal_zoom_preferences", None)),
+            "window_shortcuts": getattr(self, "shortcut_preferences", {}),
             "tab_monitor": getattr(getattr(self, "tab_monitor", None), "prefs", {}),
             **theme_settings,
             "theme_config": self.theme_config,
@@ -5452,6 +5461,7 @@ Einstellungen-Menü
 - Fehlende Backend-Pakete installieren: richtet optionale Backend-Abhängigkeiten ein.
 - Terminalschrift: Ctrl+Mausrad (macOS: Cmd), Ctrl+Plus/Minus oder Ctrl+0 zum Zurücksetzen ändern standardmäßig nur den aktuellen Tab vorübergehend. Ohne Modifikator scrollt das Mausrad wie bisher. Im VT-Alternativbildschirm und bei aktiver Anwendungs-Maussteuerung bleiben die Eingaben beim Terminalprogramm. Eine neue globale Schriftwahl setzt den lokalen Zoom zurück.
 - Unter Einstellungen → Standardeinstellungen → Terminalschriftzoom lassen sich Zoom, Schrittweite, alle Tabs, Wiederherstellung beim Neustart und Größenanzeige einstellen. Die globale Schrift bleibt unverändert. Im VT werden breite Zeichen über zwei Zellen gezeichnet; arabische und persische Wörter werden zusammen geformt. Bei unklarer Zuordnung, insbesondere RTL-Eingaben, bleibt der Bash-Mauscursor gesperrt. Gleich formatierte arabische und persische Wörter mit einem einzelnen Leerzeichen werden als Phrase geformt. Die visuelle Textauswahl bleibt eingeschränkt. Strg+C verwirft in Bash die noch nicht ausgeführte Eingabe. Die alte Zeile kann mit ^C sichtbar bleiben; ein neuer Prompt zeigt den Abbruch an. Ein Klick auf die aktuelle Cursorposition wird ebenfalls geprüft. Beim Markieren im VT werden breite Zeichen und zusammenhängend geformte RTL-Phrasen vollständig ausgewählt und in ihrer ursprünglichen logischen Reihenfolge kopiert. Eine buchstabengenaue Auswahl innerhalb solcher Phrasen ist noch nicht verfügbar. In gemischten Bash-Eingaben mit arabischen oder persischen Buchstaben ist ein Mausklick in eindeutig zuordenbaren Bereichen außerhalb der geformten RTL-Phrase möglich. Klicks innerhalb der Phrase bleiben gesperrt. Zahlen zwischen RTL-Wörtern und geeignete arabische Satzzeichen mit folgendem Leerzeichen können in derselben Phrase dargestellt werden. Solche Phrasen werden als Ganzes kopiert; Mausklicks zur Cursorbewegung innerhalb der Phrase bleiben gesperrt. Bei unterstützten RTL-Zahlenphrasen ist die Bash-Cursorbewegung per Mausklick außerhalb der Phrase möglich; innerhalb bleibt sie gesperrt. Ausnahme: Beim normalen Ziehen innerhalb einer einzelnen RTL-Phrase können eindeutig zugeordnete Schriftzeichengruppen einzeln markiert werden. Bei mehrdeutiger Zuordnung oder beim Verlassen der Phrase bleibt die Ganzphrasenauswahl; die Maus-Cursorbewegung innerhalb bleibt gesperrt. Ein einzelnes Zeichen markieren: mit der linken Maustaste innerhalb seiner sichtbaren Fläche kurz ziehen und loslassen. Ein einfacher Klick markiert nichts. Weitere Ausnahme: Strg+Klick (macOS: Cmd+Klick) kann in einem einzelnen arabischen oder persischen Wort zwischen eindeutig zugeordneten Schriftzeichengruppen positionieren. Dort zeigt ein schmaler Cursor die Einfügestelle. Wortgrenzen, Zahlenphrasen und unklare Positionen bleiben gesperrt. Diese Ausnahme gilt auch innerhalb einzelner Wörter einer rein arabischen oder persischen Phrase mit einfachen Leerzeichen, wenn das gesamte Schriftlayout eindeutig ist. Bei solchen einfachen RTL-Phrasen sind jetzt auch die beiden Seiten eines einzelnen Leerzeichens per Strg+Klick (macOS: Cmd) erreichbar. Es gilt die nächstgelegene eindeutige Schriftgrenze. Genau in der Mitte eines eindeutig zugeordneten Leerzeichens wird dessen rechte sichtbare Grenze gewählt. In komplexen Phrasen sind jetzt eindeutige Grenzen innerhalb von Wörtern und Zahlen erreichbar; Richtungswechsel, Satzzeichengrenzen außerhalb von Zahlen und mehrdeutige Positionen bleiben gesperrt. Auch ein eindeutig zugeordnetes einzelnes Leerzeichen zwischen Wörtern und Zahlen ist auf beiden Seiten erreichbar. In seiner Mitte gilt die rechte sichtbare Grenze. Der schmale RTL-Cursor blinkt wie der Blockcursor; die Pfeiltasten folgen weiterhin der logischen Bash-Zeichenreihenfolge, die bei RTL visuell umgekehrt erscheinen kann.
+- Unter Einstellungen → Tastenkürzel die Fensteraktionen einzeln belegen. — deaktiviert das Kürzel. Neue Belegungen sind auf Ctrl+PgUp/PgDown und Ctrl+Shift+F1–F12 begrenzt; bekannte System- und Schnellbefehlskonflikte werden abgelehnt. Standardbelegung wiederherstellen und OK speichern; Abbrechen ändert nichts. Vorheriger/Nächster Tab (Ansicht) wechselt zyklisch im aktiven Bereich des Hauptfensters, zunächst ohne Kürzel. F1, F8, Strg+C und weitere feste Terminalkürzel bleiben unverändert. Erkannte Passwort-/Interaktionsprompts und VT-Vollbildprogramme haben bei den verwalteten Kürzeln Vorrang. Keine globalen Systemkürzel.
 
 KI-Menü und Ollama
 - Das KI-Menü ist standardmäßig ausblendbar und wird über Einstellungen → Standardeinstellungen → KI-Menü / Ollama aktivieren gesteuert.
@@ -5635,6 +5645,7 @@ Tastenkürzel
 - Ctrl+Enter: neue Zeile im Eingabefeld einfügen.
 - Pfeil hoch: vorherigen Befehl aus der History laden, Cursor ans Ende setzen.
 - Pfeil runter: nächsten Befehl aus der History laden, Cursor ans Ende setzen.
+- Die obige Liste nennt Standardbelegungen. Die verwalteten Kürzel können unter Einstellungen → Tastenkürzel geändert oder deaktiviert werden.
 
 Modulare Dateien
 - src/main.py enthält aktuell die Hauptoberfläche und Terminal-Logik.
@@ -5751,6 +5762,9 @@ Hinweise
         if callable(refresh_direction):
             refresh_direction()
         update_labels(self._language_targets, self.ui_language)
+        manager = getattr(self, "shortcut_manager", None)
+        if manager is not None:
+            manager.refresh_language()
         monitor = getattr(self, "tab_monitor", None)
         if monitor is not None:
             monitor.refresh_language()

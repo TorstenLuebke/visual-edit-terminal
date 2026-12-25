@@ -909,4 +909,15 @@ for code, (_, values) in ROWS.items():
         raise ValueError(f"Invalid tab monitor translations: {code}")
     values.update(dict(zip(TAB_KEYS, row)))
 
+from shelldeck_i18n_shortcuts import SHORTCUT_KEYS, SHORTCUT_ROWS
+
+if set(SHORTCUT_ROWS) != set(ROWS):
+    raise ValueError("Invalid shortcut language coverage")
+for code, (_, values) in ROWS.items():
+    labels, help_text = SHORTCUT_ROWS[code]
+    row = labels.split("|") + [help_text]
+    if len(row) != len(SHORTCUT_KEYS) or values.keys() & set(SHORTCUT_KEYS):
+        raise ValueError(f"Invalid shortcut translations: {code}")
+    values.update(dict(zip(SHORTCUT_KEYS, row)))
+
 KEYS = tuple(ROWS["de"][1])

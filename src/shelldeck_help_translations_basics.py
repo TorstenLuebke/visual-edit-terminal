@@ -589,7 +589,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- 删除配置文件：移除已保存的配置文件。\n'
                           '- 配置文件适合反复使用的单个标签页，例如项目终端、Python REPL、Node 控制台、SQL 客户端或 Ollama 聊天。\n'
                           '- Ollama 配置文件还会记住所用模型。')}),
- 'tastenkurzel': ('369e4bd01707fa33f22b9642c78c2eed2cb5acf37d11a62f9a31e7a08bcdc9d1',
+ 'tastenkurzel': ('bf7dab644982cec7cd476b04a13105fc7ee63bf86c9c24bb73b04455f60b562c',
                   {'en': ('Keyboard shortcuts',
                           '- F8: Open or close the quick command bar. More settings under View → Quick '
                           'commands.\n'
@@ -607,7 +607,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: Execute command or send input to active client.\n'
                           '- Ctrl+Enter: Insert new line in input field.\n'
                           '- Up arrow: load previous command from history, move cursor to end.\n'
-                          '- Down arrow: load next command from history, move cursor to end.'),
+                          '- Down arrow: load next command from history, move cursor to end.' '\n- The list above shows defaults. Managed shortcuts can be changed or disabled in Settings → Keyboard shortcuts.'),
                    'ar': ('اختصارات لوحة المفاتيح',
                           '- F8: فتح شريط الأوامر السريعة أو إغلاقه. إعدادات أخرى ضمن عرض ← الأوامر السريعة.\n'
                           '- F1: فتح المساعدة أو عرضها مجددًا في نافذة مستقلة دون قفل الطرفية.\n'
@@ -624,7 +624,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: تنفيذ الأمر أو إرسال الإدخال إلى العميل النشط.\n'
                           '- Ctrl+Enter: إدراج سطر جديد في حقل الإدخال.\n'
                           '- السهم لأعلى: تحميل الأمر السابق من السجل ووضع المؤشر في النهاية.\n'
-                          '- السهم لأسفل: تحميل الأمر التالي من السجل ووضع المؤشر في النهاية.'),
+                          '- السهم لأسفل: تحميل الأمر التالي من السجل ووضع المؤشر في النهاية.' '\n- تعرض القائمة أعلاه الاختصارات الافتراضية. يمكن تعديل الاختصارات المُدارة أو تعطيلها من الإعدادات ← اختصارات لوحة المفاتيح.'),
                    'br': ('Atalhos de teclado',
                           '- F8: Abrir ou fechar a barra de comandos rápidos. Mais configurações em Exibir → '
                           'Comandos rápidos.\n'
@@ -645,7 +645,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Seta para cima: carregar comando anterior do histórico e mover o cursor ao '
                           'final.\n'
                           '- Seta para baixo: carregar próximo comando do histórico e mover o cursor ao '
-                          'final.'),
+                          'final.' '\n- A lista acima mostra os padrões. Os atalhos gerenciados podem ser alterados ou desativados em Configurações → Atalhos de teclado.'),
                    'cs': ('Klávesové zkratky',
                           '- F8: Otevřít či zavřít panel rychlých příkazů. Další nastavení v Zobrazení → '
                           'Rychlé příkazy.\n'
@@ -664,7 +664,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: Spustit příkaz nebo odeslat vstup aktivnímu klientovi.\n'
                           '- Ctrl+Enter: Vložit nový řádek do vstupního pole.\n'
                           '- Šipka nahoru: načíst předchozí příkaz z historie, přesunout kurzor na konec.\n'
-                          '- Šipka dolů: načíst další příkaz z historie, přesunout kurzor na konec.'),
+                          '- Šipka dolů: načíst další příkaz z historie, přesunout kurzor na konec.' '\n- Výše jsou výchozí zkratky. Spravované zkratky lze změnit nebo vypnout v Nastavení → Klávesové zkratky.'),
                    'el': ('Συντομεύσεις πληκτρολογίου',
                           '- F8: Άνοιγμα ή κλείσιμο της γραμμής γρήγορων εντολών. Περισσότερες ρυθμίσεις στην '
                           'Προβολή → Γρήγορες εντολές.\n'
@@ -683,7 +683,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: Εκτέλεση εντολής ή αποστολή εισόδου στον ενεργό πελάτη.\n'
                           '- Ctrl+Enter: Εισαγωγή νέας γραμμής στο πεδίο εισαγωγής.\n'
                           '- Βέλος πάνω: φόρτωση προηγούμενης εντολής από το ιστορικό, δρομέας στο τέλος.\n'
-                          '- Βέλος κάτω: φόρτωση επόμενης εντολής από το ιστορικό, δρομέας στο τέλος.'),
+                          '- Βέλος κάτω: φόρτωση επόμενης εντολής από το ιστορικό, δρομέας στο τέλος.' '\n- Η παραπάνω λίστα δείχνει τις προεπιλογές. Αλλάξτε ή απενεργοποιήστε τις διαχειριζόμενες συντομεύσεις στις Ρυθμίσεις → Συντομεύσεις πληκτρολογίου.'),
                    'es': ('Atajos de teclado',
                           '- F8: Abrir o cerrar la barra de comandos rápidos. Más ajustes en Vista → Comandos '
                           'rápidos.\n'
@@ -704,7 +704,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Flecha arriba: cargar el comando anterior del historial y situar el cursor al '
                           'final.\n'
                           '- Flecha abajo: cargar el siguiente comando del historial y situar el cursor al '
-                          'final.'),
+                          'final.' '\n- La lista anterior muestra los valores predeterminados. Cambia o desactiva los atajos gestionados en Ajustes → Atajos de teclado.'),
                    'fa': ('میانبرهای صفحه\u200cکلید',
                           '- F8: باز یا بسته کردن نوار فرمان\u200cهای سریع. تنظیمات بیشتر در نما ← '
                           'فرمان\u200cهای سریع.\n'
@@ -722,7 +722,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: اجرای فرمان یا ارسال ورودی به کلاینت فعال.\n'
                           '- Ctrl+Enter: درج خط جدید در کادر ورودی.\n'
                           '- جهت بالا: بارگذاری فرمان قبلی از تاریخچه و انتقال مکان\u200cنما به انتها.\n'
-                          '- جهت پایین: بارگذاری فرمان بعدی از تاریخچه و انتقال مکان\u200cنما به انتها.'),
+                          '- جهت پایین: بارگذاری فرمان بعدی از تاریخچه و انتقال مکان\u200cنما به انتها.' '\n- فهرست بالا میانبرهای پیش\u200cفرض را نشان می\u200cدهد. میانبرهای مدیریت\u200cشده در تنظیمات ← میانبرهای صفحه\u200cکلید قابل تغییر یا غیرفعال\u200cسازی هستند.'),
                    'fr': ('Raccourcis clavier',
                           '- F8: Ouvrir ou fermer la barre de commandes rapides. Autres réglages dans '
                           'Affichage → Commandes rapides.\n'
@@ -744,7 +744,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           "- Flèche haut : charger la commande précédente de l'historique et placer le curseur "
                           'à la fin.\n'
                           "- Flèche bas : charger la commande suivante de l'historique et placer le curseur à "
-                          'la fin.'),
+                          'la fin.' '\n- La liste ci-dessus présente les valeurs par défaut. Modifiez ou désactivez les raccourcis gérés dans Paramètres → Raccourcis clavier.'),
                    'hi': ('कीबोर्ड शॉर्टकट',
                           '- F8: त्वरित कमांड बार खोलें या बंद करें। और सेटिंग दृश्य → त्वरित कमांड में हैं।\n'
                           '- F1: टर्मिनल को रोके बिना स्वतंत्र विंडो में सहायता खोलें या फिर दिखाएँ।\n'
@@ -761,7 +761,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: कमांड चलाएँ या सक्रिय क्लाइंट को इनपुट भेजें।\n'
                           '- Ctrl+Enter: इनपुट फ़ील्ड में नई पंक्ति जोड़ें।\n'
                           '- ऊपर तीर: इतिहास से पिछला कमांड लाएँ और कर्सर अंत में रखें।\n'
-                          '- नीचे तीर: इतिहास से अगला कमांड लाएँ और कर्सर अंत में रखें।'),
+                          '- नीचे तीर: इतिहास से अगला कमांड लाएँ और कर्सर अंत में रखें।' '\n- ऊपर डिफ़ॉल्ट शॉर्टकट हैं। प्रबंधित शॉर्टकट सेटिंग्स → कीबोर्ड शॉर्टकट में बदल या बंद कर सकते हैं।'),
                    'it': ('Scorciatoie da tastiera',
                           '- F8: Aprire o chiudere la barra dei comandi rapidi. Altre impostazioni in '
                           'Visualizza → Comandi rapidi.\n'
@@ -783,7 +783,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Freccia su: caricare il comando precedente dalla cronologia e portare il cursore '
                           'alla fine.\n'
                           '- Freccia giù: caricare il comando successivo dalla cronologia e portare il cursore '
-                          'alla fine.'),
+                          'alla fine.' '\n- L’elenco precedente mostra i predefiniti. Modifica o disattiva le scorciatoie gestite in Impostazioni → Scorciatoie da tastiera.'),
                    'ja': ('キーボードショートカット',
                           '- F8: クイックコマンドバーを開閉します。その他の設定は「表示 → クイックコマンド」にあります。\n'
                           '- F1: 端末をロックせず、独立したウィンドウでヘルプを開くか再表示します。\n'
@@ -800,7 +800,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: コマンドを実行するか、有効なクライアントに入力を送信します。\n'
                           '- Ctrl+Enter: 入力欄に改行を挿入します。\n'
                           '- 上矢印：履歴から前のコマンドを読み込み、カーソルを末尾に移動します。\n'
-                          '- 下矢印：履歴から次のコマンドを読み込み、カーソルを末尾に移動します。'),
+                          '- 下矢印：履歴から次のコマンドを読み込み、カーソルを末尾に移動します。' '\n- 上の一覧は既定の割り当てです。管理対象のショートカットは設定 → キーボードショートカットで変更または無効化できます。'),
                    'ko': ('키보드 단축키',
                           '- F8: 빠른 명령 표시줄을 열거나 닫습니다. 추가 설정은 보기 → 빠른 명령에 있습니다.\n'
                           '- F1: 터미널을 잠그지 않고 독립 창에서 도움말을 열거나 다시 표시합니다.\n'
@@ -817,7 +817,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: 명령 실행 또는 활성 클라이언트에 입력 전송.\n'
                           '- Ctrl+Enter: 입력란에 새 줄 삽입.\n'
                           '- 위쪽 화살표: 기록에서 이전 명령을 불러오고 커서를 끝으로 이동합니다.\n'
-                          '- 아래쪽 화살표: 기록에서 다음 명령을 불러오고 커서를 끝으로 이동합니다.'),
+                          '- 아래쪽 화살표: 기록에서 다음 명령을 불러오고 커서를 끝으로 이동합니다.' '\n- 위 목록은 기본값입니다. 관리 대상 단축키는 설정 → 키보드 단축키에서 변경하거나 끌 수 있습니다.'),
                    'nl': ('Sneltoetsen',
                           '- F8: De snelopdrachtenbalk openen of sluiten. Meer instellingen onder Weergave → '
                           'Snelopdrachten.\n'
@@ -838,7 +838,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Pijl omhoog: vorige opdracht uit geschiedenis laden en cursor aan het einde '
                           'zetten.\n'
                           '- Pijl omlaag: volgende opdracht uit geschiedenis laden en cursor aan het einde '
-                          'zetten.'),
+                          'zetten.' '\n- De lijst hierboven toont de standaardwaarden. Beheerde sneltoetsen kunnen worden gewijzigd of uitgeschakeld onder Instellingen → Sneltoetsen.'),
                    'pl': ('Skróty klawiaturowe',
                           '- F8: Otwórz lub zamknij pasek szybkich poleceń. Więcej ustawień w Widok → Szybkie '
                           'polecenia.\n'
@@ -858,7 +858,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Ctrl+Enter: Wstaw nowy wiersz w polu wprowadzania.\n'
                           '- Strzałka w górę: załaduj poprzednie polecenie z historii, przesuń kursor na '
                           'koniec.\n'
-                          '- Strzałka w dół: załaduj następne polecenie z historii, przesuń kursor na koniec.'),
+                          '- Strzałka w dół: załaduj następne polecenie z historii, przesuń kursor na koniec.' '\n- Powyższa lista pokazuje ustawienia domyślne. Zarządzane skróty można zmienić lub wyłączyć w Ustawienia → Skróty klawiaturowe.'),
                    'ru': ('Горячие клавиши',
                           '- F8: Открыть или закрыть панель быстрых команд. Дополнительные настройки в меню '
                           'Вид → Быстрые команды.\n'
@@ -879,7 +879,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Стрелка вверх: загрузить предыдущую команду из истории и переместить курсор в '
                           'конец.\n'
                           '- Стрелка вниз: загрузить следующую команду из истории и переместить курсор в '
-                          'конец.'),
+                          'конец.' '\n- Выше приведены значения по умолчанию. Управляемые сочетания можно изменить или отключить в Настройки → Сочетания клавиш.'),
                    'sv': ('Kortkommandon',
                           '- F8: Öppna eller stäng snabbkommandofältet. Fler inställningar under Visa → '
                           'Snabbkommandon.\n'
@@ -899,7 +899,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Ctrl+Enter: Infoga ny rad i inmatningsfältet.\n'
                           '- Pil upp: läs in föregående kommando ur historiken och flytta markören till '
                           'slutet.\n'
-                          '- Pil ned: läs in nästa kommando ur historiken och flytta markören till slutet.'),
+                          '- Pil ned: läs in nästa kommando ur historiken och flytta markören till slutet.' '\n- Listan ovan visar standardvärden. Hanterade kortkommandon kan ändras eller stängas av under Inställningar → Kortkommandon.'),
                    'th': ('แป้นพิมพ์ลัด',
                           '- F8: เปิดหรือปิดแถบคำสั่งด่วน การตั้งค่าเพิ่มเติมอยู่ใน มุมมอง → คำสั่งด่วน\n'
                           '- F1: เปิดหรือแสดงวิธีใช้อีกครั้งในหน้าต่างแยก (โดยไม่ล็อกเทอร์มินัล)\n'
@@ -916,7 +916,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: เรียกใช้คำสั่งหรือส่งข้อมูลให้ไคลเอนต์ที่ใช้งาน\n'
                           '- Ctrl+Enter: แทรกบรรทัดใหม่ในช่องป้อนข้อมูล\n'
                           '- ลูกศรขึ้น: โหลดคำสั่งก่อนหน้าจากประวัติและย้ายเคอร์เซอร์ไปท้ายคำสั่ง\n'
-                          '- ลูกศรลง: โหลดคำสั่งถัดไปจากประวัติและย้ายเคอร์เซอร์ไปท้ายคำสั่ง'),
+                          '- ลูกศรลง: โหลดคำสั่งถัดไปจากประวัติและย้ายเคอร์เซอร์ไปท้ายคำสั่ง' '\n- รายการข้างต้นแสดงค่าเริ่มต้น เปลี่ยนหรือปิดแป้นลัดที่จัดการได้ใน การตั้งค่า → แป้นพิมพ์ลัด'),
                    'tr': ('Klavye kısayolları',
                           '- F8: Hızlı komut çubuğunu aç veya kapat. Diğer ayarlar Görünüm → Hızlı komutlar '
                           'altında.\n'
@@ -935,7 +935,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: Komutu çalıştır veya etkin istemciye girdi gönder.\n'
                           '- Ctrl+Enter: Giriş alanına yeni satır ekle.\n'
                           '- Yukarı ok: geçmişten önceki komutu yükle, imleci sona taşı.\n'
-                          '- Aşağı ok: geçmişten sonraki komutu yükle, imleci sona taşı.'),
+                          '- Aşağı ok: geçmişten sonraki komutu yükle, imleci sona taşı.' '\n- Yukarıdaki liste varsayılanları gösterir. Yönetilen kısayollar Ayarlar → Klavye kısayolları bölümünde değiştirilebilir veya kapatılabilir.'),
                    'uk': ('Клавіатурні скорочення',
                           '- F8: Відкрити або закрити панель швидких команд. Інші налаштування в меню Вигляд → '
                           'Швидкі команди.\n'
@@ -955,7 +955,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Стрілка вгору: завантажити попередню команду з історії та перемістити курсор у '
                           'кінець.\n'
                           '- Стрілка вниз: завантажити наступну команду з історії та перемістити курсор у '
-                          'кінець.'),
+                          'кінець.' '\n- Вище наведено типові значення. Керовані скорочення можна змінити або вимкнути в Налаштування → Клавіатурні скорочення.'),
                    'vi': ('Phím tắt',
                           '- F8: Mở hoặc đóng thanh lệnh nhanh. Cài đặt khác nằm trong Xem → Lệnh nhanh.\n'
                           '- F1: Mở hoặc hiển thị lại trợ giúp trong cửa sổ độc lập (không khóa terminal).\n'
@@ -972,7 +972,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: Chạy lệnh hoặc gửi dữ liệu nhập đến máy khách đang hoạt động.\n'
                           '- Ctrl+Enter: Chèn dòng mới trong trường nhập.\n'
                           '- Mũi tên lên: tải lệnh trước từ lịch sử và đưa con trỏ về cuối.\n'
-                          '- Mũi tên xuống: tải lệnh tiếp theo từ lịch sử và đưa con trỏ về cuối.'),
+                          '- Mũi tên xuống: tải lệnh tiếp theo từ lịch sử và đưa con trỏ về cuối.' '\n- Danh sách trên là mặc định. Đổi hoặc tắt các phím tắt được quản lý trong Cài đặt → Phím tắt.'),
                    'zh': ('键盘快捷键',
                           '- F8: 打开或关闭快捷命令栏。更多设置位于“视图 → 快捷命令”。\n'
                           '- F1: 在独立窗口中打开或重新显示帮助（不锁定终端）。\n'
@@ -989,7 +989,7 @@ BASIC_CHAPTERS = {'grundbedienung': ('14222d04a13254dbbefb89e01fb91b7b1ef3564375
                           '- Enter: 执行命令或向活动客户端发送输入。\n'
                           '- Ctrl+Enter: 在输入框中插入新行。\n'
                           '- 上方向键：从历史记录加载上一条命令，将光标移至末尾。\n'
-                          '- 下方向键：从历史记录加载下一条命令，将光标移至末尾。')}),
+                          '- 下方向键：从历史记录加载下一条命令，将光标移至末尾。' '\n- 以上列表为默认值。可在设置 → 键盘快捷键中修改或禁用受管理的快捷键。')}),
  'ubersicht': ('5ea586c1f992eb329e1e48dd0c824fa0fa9e17b2b6fbe676139a00d37c6b3dbf',
                {'en': ('Overview',
                        '- ShellDeck Terminal is a tab-based terminal interface with multiple shell backends, '

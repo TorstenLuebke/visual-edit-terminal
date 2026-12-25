@@ -1,6 +1,46 @@
 # ShellDeck – aktueller Projektstand vom 25.12.2026
 
-## Aktueller Arbeitsauftrag (Vorrang vor der nachfolgenden Historie)
+## Aktueller Arbeitsauftrag – Abschluss Patch 080 (Ziel 4)
+
+- Lokale Installation von Patch 079 / Version 2.16.108 am 25.12.2026 bestätigt: SHA-256-Integrität bestanden, 52 Manifestdateien, 1147 bestandene Tests einschließlich erfasster Untertests, 0 Fehlschläge, 0 Testfehler, 0 übersprungen, 34,13 s. Grundlage: Anwender-Screenshot des PatchZipEinspielers.
+- Ursache der zuvor sichtbaren xterm-Sequenzreste geklärt: Der Zuordnungsdialog zeigte Befehlseditor, Vorheriger Tab und Nächster Tab standardmäßig unbelegt. Nach individueller Zuweisung bestätigt der Anwender die Funktion einschließlich Neustart. Keine weiteren Korrekturen der Tastaturweiterleitung erforderlich; die drei Standardbelegungen bleiben absichtlich leer. Kein Nachweis, dass Patch 077 für die Behebung ursächlich erforderlich war; die zusätzlichen Absicherungen und Tests bleiben erhalten.
+- Ziel 4 im bestätigten Ubuntu-/Bash-Hauptfensterumfang abgeschlossen; Ziel 4a/4b zuvor funktional abgeschlossen. Noch nicht ausdrücklich manuell bestätigte Sonderfälle (Konfliktdialoge, Deaktivierung und Standardwiederherstellung, interaktive Eingabeschutzfälle, Mausmarkierung/Scrollen bei Fokusverlust), abgedockte Fenster, weitere native Shells und Windows/macOS bleiben für die Gesamtprüfung dokumentiert. Auch die zurückgestellte CPU-/RAM-Messung, Live-Vorschau-Sonderfälle und Tab-Einstellungswiederherstellung aus Ziel 4a/4b bleiben offen. Keine vollständige native Abnahme behaupten.
+- Patch 080 ändert ausschließlich diese Projektstanddatei und die technische Abnahmeanleitung `docs/tastenkuerzel_216107.md`; keine Funktionsänderung, keine Versionsanhebung und keine erneute Manifestprüfung vorgesehen. Nach Einspielen Commit und Push in GitDesk durchführen und vollständigen aktuellen Git-ZIP-Export mit Referenzdateien sichern. Commit/Push nicht als bereits ausgeführt behandeln.
+- Nächster aktiver Abschnitt nach Sicherung: Ziel 5, erweiterte Schnellbefehlsverwaltung. Vorhandene Schnellbefehle, Profile, Vorbefehle, Tastenzuweisungen und Konfliktschutz inventarisieren; Erweiterungen auf Basis des neuen Exports, mit Erhalt der Ausführung im aktiven Tab und der bestehenden Sicherheitsmechanismen, 22 Sprachen, Hilfe und Regressionstests. Anschließend Ziel 6 (Gesamtprüfung). Restaufwand Ziel 4 im bestätigten Umfang: 0 funktionale Patches; offene Restprüfungen bleiben bestehen. Nächste globale Patchnummer **081**, nächste funktionale Zielversion **2.16.109**.
+
+## Historischer Arbeitsauftrag – Patch 079 (Ziel 4)
+
+- Lokale Installation 077–078 / 2.16.108 bestätigt: SHA-256-Integrität bestanden, 51 Manifestdateien, 1137 bestandene Tests, 0 Fehlschläge/Testfehler/Übersprünge, 34,62 s. Bericht `manifest_test_1acc9406731c48e0bb1eca989314f10a.json`.
+- Im Anwenderbild weiterhin Sequenzreste im Bash-Puffer. Keine sichtbare Bestätigung der gespeicherten oder aktuell wirksamen Tastenzuweisungen. Unbelegte Kürzel werden absichtlich weitergegeben; keine weitere Änderung der Eingabelogik auf Verdacht.
+- Patch 079: separates, manuell aufrufbares, schreibgeschütztes Diagnosewerkzeug für die gespeicherten Fensterkürzel; keine Terminalinhalte, keine übrigen Einstellungswerte. Die Normalisierung verwendet die produktive Richtlinie, nicht jedoch die erst zur Laufzeit verfügbare Konfliktprüfung des Qt-Managers. Zehn zusätzliche Testfälle; gezielter Lauf 35 bestanden, 31 Qt-/pyte-abhängige Fälle übersprungen. Keine Änderung der Oberfläche, Hilfe oder Version.
+- Nächste Schritte: tatsächliche Zuweisung im Dialog und Ansicht-Menü kontrollieren, Diagnoseausgabe abgleichen; bei gespeicherter, sichtbarer Zuordnung und fortbestehendem Fehler den echten Ereignisweg bzw. aktiven Schutzstatus untersuchen. Restaufwand 0–2 mögliche Funktionspatches plus Abschlusspatch; nächste Patchnummer 080. Kein Commit vor praktischer Abnahme.
+
+## Historischer Arbeitsauftrag – Serie 077–078 (Ziel 4)
+
+- Patch 076 lokal installiert, SHA-256-Integrität bestanden: 1113 bestandene Tests einschließlich erfasster Untertests, 0 Fehlschläge, 0 Testfehler, 0 übersprungen, 30,69 s; 51 Manifestdateien. Bericht `manifest_test_ce256633afa647508a401940f3a147a0.json`.
+- Praktisch weiterhin sichtbare xterm-Sequenzreste im Bash-Puffer. Konkrete gespeicherte Zuordnung nicht im Screenshot nachgewiesen; daher keine bestätigte Ursache behaupten. Die bisherige Qt-Regression mit isoliertem Grid ist bestanden, umfasst aber nicht den produktiven Tab-Ereignisfilter.
+- Lieferung 2.16.108 / 077–078: zugewiesene, aktive Fensteraktionen im Hauptfenster direkt im produktiven Terminal-Ereignisfilter behandeln (ShortcutOverride beanspruchen, KeyPress einmal auslösen); unbelegte/deaktivierte Kürzel sowie geschützte Eingaben weiter an regulären Terminalpfad. Kein Wechsel der Standardbelegung, kein globaler Hook, keine neue Abhängigkeit. Abgedockte Fenster bleiben separat offen.
+- 24 neue Qt-Regressionsfälle mit produktivem Ereignisfilter, VT-Grid und kontrollierten Eingabezuständen. Gezielter Lauf: 294 bestanden, 31 übersprungen (fehlendes Qt/pyte). Neue Qt-Fälle hier nicht ausgeführt; keine praktische Fehlerbehebung behaupten. Bestehende lokalisierte Hilfe in 22 Sprachen weiterhin gültig (Bedienung unverändert); deutschsprachige technische Abnahmeanleitung ergänzt.
+- Nächste Schritte: Belegung explizit setzen und nach OK im Ansicht-Menü prüfen; fokussiertes Terminal mit neuen Tasten testen, Schutz bei interaktiven Programmen prüfen. Kein Commit vor praktischer Abnahme. Restaufwand 0–2 mögliche Funktionskorrekturen plus Abschlusspatch; nächste Patchnummer 079.
+
+## Historischer Arbeitsauftrag – Patch 076 (Ziel 4)
+
+- Lokale Installation 071–075 / Version 2.16.107 bestätigt: 51 Manifestdateien, 1107 bestandene Tests einschließlich erfasster Untertests, 0 Fehlschläge, 0 Testfehler, 0 übersprungen, 28,77 s, SHA-256-Integrität bestanden.
+- Praktischer Befund: Ctrl+PgUp/PgDown und Ctrl+Shift+F10 hinterlassen Steuersequenzreste im Bash-Eingabepuffer. Ob die drei standardmäßig unbelegten Aktionen vorher ausdrücklich zugewiesen und gespeichert wurden, ist nicht nachgewiesen. Keine voreilige Fehlerursache oder Funktionsabnahme behaupten.
+- Patch 076 ergänzt echte Qt-Tastaturereignis-Regressionen mit fokussiertem VT-Widget (unbelegt: erwartete PTY-Bytes; belegt: Fensteraktion, keine PTY-Bytes), Qt-freie Codierungsprüfungen und präzisierte Abnahmeanleitung. Keine produktive Änderung, keine Änderung der Standardbelegung oder integrierten Hilfe (die Zuordnung ist dort bereits beschrieben), keine Versionsanhebung.
+- Nächste Schritte: Belegung unter Einstellungen → Tastenkürzel explizit setzen, mit OK speichern, Menü und Tastatur vergleichen. Bei verbleibendem Fehler die konkrete Zuordnung und Ereignisweiterleitung prüfen. Qt6-Abnahme der neuen Tests offen. Restaufwand 0–3 funktionale Korrekturen und ein Abschlusspatch, abhängig vom Befund. Nächste Patchnummer 077; kein Commit vor praktischer Abnahme.
+
+## Historischer Arbeitsauftrag – Serie 071–075 (Ziel 4)
+
+- Quellbasis: aktueller vollständiger Git-Export `visual-edit-terminal_GIT_ZIP_20261225-102536.zip`, HEAD `f501fbc8fe692cfd2e13bd39d97f295fc33a1461`, 458/458 SHA-256-Dateiprüfsummen, Version 2.16.106, Patch 070 enthalten.
+- Letzte bestätigte lokale Abnahme: 068–069 mit 1054 Tests, 0 Fehlern/Übersprüngen; 070 ist reine Abschlussdokumentation. Tab-Aktivität und Vorschau im bestätigten Umfang abgeschlossen, Leistungsmessung ausdrücklich zurückgestellt.
+- Neue Lieferung **2.16.107 / 071–075** (Installation/Abnahme noch offen): zentrale fensterlokale Tastenkürzelverwaltung für sieben Aktionen, zyklische Navigation im aktiven Hauptfensterbereich, individuelle Belegung/Deaktivierung, Rücksetzen, Konfliktschutz einschließlich Schnellbefehlen und bekannter Systembelegungen. Neue Kürzel zunächst nicht zugewiesen. Bewusst begrenzte Auswahl neuer Kombinationen; feste bisherige Kürzel unverändert. Erkannte sensible Eingaben und VT-Anwendungen erhalten Vorrang gegenüber verwalteten Kürzeln.
+- Bestehende Mausfunktionen (Wort-/Zeilenmarkierung, Scrollen bei Ziehauswahl, Unicode-Auswahl) wiederverwendet; Auswahl-Scrolltimer bei Fokusverlust/Mausgriffverlust/Ausblenden abgesichert. Terminal-Widget bleibt eigenständig und der neue Manager ist optional für eingebettete Hosts.
+- UI und Hilfe in allen 22 Sprachen ergänzt, Inventur/Nachweise und Regressionstests fortgeschrieben. Keine neue Pflichtabhängigkeit. Anleitung: `docs/tastenkuerzel_216107.md`.
+- Gesamtregression vor Versionsanhebung: 51 Manifestdateien, 957 bestandene Tests und 11 Untertests, 0 Fehlschläge, 150 übersprungen, 33,00 s; PySide6/pyte fehlen in der Prüfumgebung. Python-3.12-Grammatik: 376 Dateien. Erster Lauf vom Werkzeugzeitlimit beendet, vollständiger Wiederholungslauf bestanden. Keine lokale GUI-/Plattformabnahme oder CPU/RAM-Messung behauptet.
+- Nächste Schritte: praktische Abnahme der sieben Zuordnungen, Konfliktschutz, Neustart, Rücksetzung, Maus und Terminal-Eingabepriorität; gegebenenfalls 1–3 funktionale Korrekturen und ein Abschlusspatch. Weitere frei belegbare/feste Kürzel und abgedockte Fenster nicht als vollständig umgesetzt betrachten. Danach Ziel 5 (Schnellbefehle) und Ziel 6 (Gesamtprüfung). Kein neuer Commit vor bestätigter Abnahme. Nächste Patchnummer **076**.
+
+## Historischer Arbeitsauftrag zur Serie 070
 
 - Bestätigte lokale Abnahme **2.16.106 / 068–069**, 25.12.2026:
   Patchinstallation und SHA-256-Integrität bestanden, 48 Manifestdateien,

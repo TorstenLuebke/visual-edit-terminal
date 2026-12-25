@@ -5482,6 +5482,36 @@ class ShellDeckTerminalWidget(QWidget):
         output_area = getattr(self, "output_area", None)
         input_line = getattr(self, "input_line", None)
 
+        # Route assigned window shortcuts at the terminal's own event filter.
+        # Claim ShortcutOverride first so Qt cannot also trigger the QAction.
+        # On protected input, claim only the override and let KeyPress reach
+        # the ordinary terminal handler. Unassigned keys are never claimed.
+        kind = event.type()
+        if kind in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress):
+            manager = getattr(getattr(self, "window", None), "shortcut_manager", None)
+            grid = getattr(self, "terminal_grid", None)
+            model = getattr(grid, "_model", None)
+            protected = (getattr(self, "password_prompt_active", False)
+                         or getattr(self, "interaction_prompt_active", False)
+                         or getattr(self, "client_mode_active", False)
+                         or (source is grid and model is not None and
+                             (model.in_alternate_screen() or
+                              (grid._mouse_tracking_level() and not grid._shelldeck_line_editor_active()))))
+            if manager is not None:
+                if protected and kind == QEvent.Type.ShortcutOverride and manager.matches(event):
+                    event.accept()
+                    return True
+                terminal_sources = (grid, output_area, input_line,
+                                    output_area.viewport() if output_area is not None else None,
+                                    input_line.viewport() if input_line is not None else None)
+                if not protected and source in terminal_sources:
+                    action = manager.terminal_action(source, event)
+                    if action is not None:
+                        event.accept()
+                        if kind == QEvent.Type.KeyPress and (not event.isAutoRepeat() or action.autoRepeat()):
+                            action.trigger()
+                        return True
+
         if self._handle_terminal_zoom_event(source, event):
             return True
 

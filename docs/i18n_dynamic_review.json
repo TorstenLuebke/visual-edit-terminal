@@ -32,7 +32,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/shelldeck_version.py",
@@ -60,12 +60,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -93,12 +93,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -126,12 +126,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -159,12 +159,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -192,12 +192,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -225,12 +225,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -258,12 +258,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -291,12 +291,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -324,12 +324,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -357,12 +357,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -390,12 +390,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -423,12 +423,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -456,12 +456,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -489,12 +489,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -522,12 +522,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -555,12 +555,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -588,12 +588,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -621,12 +621,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -654,12 +654,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -687,12 +687,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -720,12 +720,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -753,12 +753,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -786,12 +786,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -819,12 +819,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -852,12 +852,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -885,12 +885,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -918,12 +918,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -951,12 +951,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -984,12 +984,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1017,12 +1017,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1050,12 +1050,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1083,12 +1083,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1116,12 +1116,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1149,12 +1149,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1182,12 +1182,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1215,12 +1215,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1248,12 +1248,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1281,12 +1281,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1314,12 +1314,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1347,12 +1347,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1380,12 +1380,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1413,12 +1413,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1446,12 +1446,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1479,12 +1479,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1512,12 +1512,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1545,12 +1545,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1578,12 +1578,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1611,12 +1611,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1644,12 +1644,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1677,12 +1677,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1710,12 +1710,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1743,12 +1743,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1776,12 +1776,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1809,12 +1809,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1842,12 +1842,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1875,12 +1875,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1908,12 +1908,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1941,12 +1941,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -1968,12 +1968,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -1994,12 +1994,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -2025,12 +2025,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -2459,7 +2459,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/main.py",
@@ -2521,7 +2521,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/main.py",
@@ -2743,7 +2743,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -2771,7 +2771,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -2799,7 +2799,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -2827,7 +2827,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -2885,7 +2885,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -2913,7 +2913,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -2992,7 +2992,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3037,7 +3037,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3112,7 +3112,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/main.py",
@@ -3174,7 +3174,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3202,7 +3202,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3230,7 +3230,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3258,7 +3258,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3286,7 +3286,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3314,7 +3314,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3383,7 +3383,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_profiles.py",
@@ -3799,7 +3799,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3827,7 +3827,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3855,7 +3855,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3883,7 +3883,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       }
     ]
   },
@@ -3942,7 +3942,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_workspaces.py",
@@ -5290,7 +5290,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/main.py",
@@ -5334,7 +5334,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/main.py",
@@ -5377,7 +5377,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.save_settings",
-        "fingerprint": "8d4184c1753fbef19540303c889e085dcb2bbdc122ccffeea32659387275ebf2"
+        "fingerprint": "f2a51902e185b5db2c594fd01dd2236de02065392c8cce0f3be38eacf9003f77"
       }
     ]
   },
@@ -5932,7 +5932,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.save_settings",
-        "fingerprint": "8d4184c1753fbef19540303c889e085dcb2bbdc122ccffeea32659387275ebf2"
+        "fingerprint": "f2a51902e185b5db2c594fd01dd2236de02065392c8cce0f3be38eacf9003f77"
       },
       {
         "file": "src/main.py",
@@ -7616,7 +7616,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.validate_quick_command_shortcut",
-        "fingerprint": "8a22c89bb07c6e196f1d4374260efc8300a1bd4b4ffed181afdf810d8b3aee93"
+        "fingerprint": "e1eda0f1ff6a8eeac0329ff5e25654d05bc72af547dcf8ee4380e7b1d31cab17"
       },
       {
         "file": "src/shelldeck_quick_shortcuts.py",
@@ -8513,7 +8513,7 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.validate_quick_command_shortcut",
-        "fingerprint": "8a22c89bb07c6e196f1d4374260efc8300a1bd4b4ffed181afdf810d8b3aee93"
+        "fingerprint": "e1eda0f1ff6a8eeac0329ff5e25654d05bc72af547dcf8ee4380e7b1d31cab17"
       },
       {
         "file": "src/shelldeck_quick_shortcuts.py",
@@ -11656,7 +11656,7 @@
       {
         "file": "src/shelldeck_terminal_widget.py",
         "scope": "ShellDeckTerminalWidget.eventFilter",
-        "fingerprint": "1bb18b6be2fcbcdb20d3f544dd2621328e8f94abd425980eb0a148b843e7fb9b"
+        "fingerprint": "e7da9f7d22bbdec63e4c9afb57ba01e21bddb0cdcc9633bdd8e4d65b547e4f01"
       },
       {
         "file": "src/shelldeck_terminal_widget.py",
@@ -12204,12 +12204,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -12280,12 +12280,12 @@
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.__init__",
-        "fingerprint": "0a5ebe1a374b03cf262f4c6e9f4aaa7d7c6ee17f29f435b70057e7f9f36f711d"
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
       },
       {
         "file": "src/main.py",
         "scope": "TerminalWindow.refresh_language_labels",
-        "fingerprint": "b58a74cf10c4293e70c6f1f8fedcea504a1ab02e29a9c11ec7c4b4ff0431abf7"
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
       },
       {
         "file": "src/shelldeck_i18n.py",
@@ -12492,5 +12492,94 @@
         "fingerprint": "a4463ed269c39db6c277225c6be59b708daa44ff2f5d059f1c03e9a28d137a4e"
       }
     ]
+  },
+  {
+    "file": "src/shelldeck_shortcut_manager.py",
+    "line": 90,
+    "column": 30,
+    "call": "addItem",
+    "argument": "0",
+    "kind": "expression",
+    "scope": "ShortcutManager.show_dialog",
+    "expression": "QKeySequence(choice).toString(QKeySequence.SequenceFormat.NativeText) if choice else '—'",
+    "fingerprint": "ad82d3e117fe416610d22190afde325cbeb31fa086303a3ab9e9feb8b50da7d0",
+    "translation_keys": [],
+    "literal_fragments": [
+      "—"
+    ],
+    "status": "data_reviewed",
+    "note": "Native Qt-Tastendarstellung aus begrenzter technischer Auswahlliste; Gedankenstrich steht laut lokalisierter Anleitung für deaktiviert."
+  },
+  {
+    "file": "src/shelldeck_shortcut_manager.py",
+    "line": 92,
+    "column": 24,
+    "call": "addRow",
+    "argument": "0",
+    "kind": "expression",
+    "scope": "ShortcutManager.show_dialog",
+    "expression": "QLabel(action.text().replace('&', ''), dialog)",
+    "fingerprint": "d18a9d4a507d01cde3a89fa9470b1abaef72bbb6ac331ac77f9007b77d1dfe3c",
+    "translation_keys": [],
+    "literal_fragments": [],
+    "status": "nontext_parent",
+    "note": "QFormLayout erhält ein QLabel-Widget, kein zusätzliches Textargument."
+  },
+  {
+    "file": "src/shelldeck_shortcut_manager.py",
+    "line": 92,
+    "column": 31,
+    "call": "QLabel",
+    "argument": "0",
+    "kind": "expression",
+    "scope": "ShortcutManager.show_dialog",
+    "expression": "action.text().replace('&', '')",
+    "fingerprint": "83243c9cea29187922fa60810eb0d861213070111719ec4c4214516735fff6fe",
+    "translation_keys": [],
+    "literal_fragments": [],
+    "status": "traced_helper",
+    "note": "Bereits lokalisierte Beschriftungen der sieben Fensteraktionen, aus den expliziten Hauptfenster- und ShortcutManager-Aktionen; nur Mnemonik entfernt.",
+    "sources": [
+      {
+        "file": "src/shelldeck_shortcut_manager.py",
+        "scope": "ShortcutManager.show_dialog",
+        "fingerprint": "fce75d61affb9ff2738e80a743113c2834b5b3975477d23979775567d6ffb958"
+      },
+      {
+        "file": "src/shelldeck_shortcut_manager.py",
+        "scope": "ShortcutManager.__init__",
+        "fingerprint": "c194a149573ee5e7393097a962c364e848d74554f8f7853357700b9d3fe9d784"
+      },
+      {
+        "file": "src/shelldeck_shortcut_manager.py",
+        "scope": "ShortcutManager.refresh_language",
+        "fingerprint": "960ae94b6aa23a09ad412e9114258b9acbde4d150dde1e33a38e097f0399c1b5"
+      },
+      {
+        "file": "src/main.py",
+        "scope": "TerminalWindow.__init__",
+        "fingerprint": "4a1a1563f9e11826ae495a6ffd2b5a25b2343c419f2b17ffe6fe9966bb7559f4"
+      },
+      {
+        "file": "src/main.py",
+        "scope": "TerminalWindow.refresh_language_labels",
+        "fingerprint": "0c5378a6bf9c6a5092ac9be9c7c3cd1249ec6f28f9ed4cbede8cab190e152332"
+      }
+    ]
+  },
+  {
+    "file": "src/shelldeck_shortcut_manager.py",
+    "line": 100,
+    "column": 23,
+    "call": "QLabel",
+    "argument": "0",
+    "kind": "expression",
+    "scope": "ShortcutManager.show_dialog",
+    "expression": "dialog",
+    "fingerprint": "7e5de23bf71ac85517dbe945023a60ba543e2da6bb889aa362c3f8bb75dd4d36",
+    "translation_keys": [],
+    "literal_fragments": [],
+    "status": "nontext_parent",
+    "note": "QLabel erhält nur das Qt-Elternobjekt, keinen Text."
   }
 ]

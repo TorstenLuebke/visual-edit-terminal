@@ -23,7 +23,7 @@ from time import monotonic
 from functools import lru_cache
 from typing import Dict, Optional
 
-from PySide6.QtCore import Qt, QRect, QRectF, QSize, QTimer, Signal
+from PySide6.QtCore import Qt, QRect, QRectF, QSize, QTimer, Signal, QEvent
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter
 from PySide6.QtWidgets import (
     QApplication, QFileDialog, QMenu, QWidget,
@@ -576,6 +576,7 @@ class TerminalGridView(QWidget):
 
     def focusOutEvent(self, event) -> None:
         self.trace_event("grid_focus_out")
+        self._finish_local_drag()
         super().focusOutEvent(event)
         self._blink_timer.stop()
         self._cursor_visible_phase = True
@@ -1003,9 +1004,31 @@ class TerminalGridView(QWidget):
         self._selection_frozen_text = None
         self.update()
 
+    def _finish_local_drag(self):
+        """Stop selection autoscroll even when Qt loses the mouse release."""
+        if not getattr(self, "_local_mouse_selection", False):
+            return
+        self._selection_scroll_timer.stop()
+        self._selection_scroll_direction = None
+        self._local_mouse_selection = False
+        self._rtl_drag_anchor = None
+        if self.has_selection():
+            self._selection_frozen_text = self._selection_text_visible()
+        else:
+            self.clear_selection()
+
+    def event(self, event):
+        if event.type() in (QEvent.Type.UngrabMouse, QEvent.Type.Hide):
+            self._finish_local_drag()
+        return super().event(event)
+
     def _scroll_selection(self):
         if not self._local_mouse_selection or self._model is None:
             self._selection_scroll_timer.stop()
+            return
+        if (not self.isVisible() or
+                not QApplication.mouseButtons() & Qt.MouseButton.LeftButton):
+            self._finish_local_drag()
             return
         direction = self._selection_scroll_direction
         if direction and self._model.scroll_history(direction):
@@ -1049,12 +1072,7 @@ class TerminalGridView(QWidget):
             if self._mouse_drag_origin is not None:
                 pos = event.position()
                 self._extend_selection(*self._cell_at(pos), pixel_x=pos.x())
-            self._local_mouse_selection = False
-            self._rtl_drag_anchor = None
-            if self.has_selection():
-                self._selection_frozen_text = self._selection_text_visible()
-            else:
-                self.clear_selection()
+            self._finish_local_drag()
             event.accept()
             return
         if button == "left" and self._editor_mouse_press:
