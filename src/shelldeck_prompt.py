@@ -55,6 +55,7 @@ def bash_prompt_script(colors: dict, *, precommand_file: str | None = None,
             "  local __shelldeck_before_text\n"
             "  __shelldeck_before_text=$(< \"$__shelldeck_grid_precommand_file\")\n"
             "  [[ -n $__shelldeck_before_text ]] || return 0\n"
+            "  if declare -F __sd_activity_running >/dev/null; then __sd_activity_running; fi\n"
             "  eval \"$__shelldeck_before_text\"\n"
             "}\n"
             # The macro first invokes the command in the *current* Bash, then
@@ -148,12 +149,17 @@ def bash_prompt_script(colors: dict, *, precommand_file: str | None = None,
         "PROMPT_COMMAND=__shelldeck_update_prompt\n"
         "__shelldeck_update_prompt\n"
     )
+    activity = ""
+    if precommand_file is not None and include_prompt:
+        from shelldeck_tab_activity import bash_activity_script
+        activity = bash_activity_script(str(Path(precommand_file).with_name("tab_activity")))
     return (
         (prompt_setup if include_prompt else "# ShellDeck: PTY-Bash ohne eigene Promptfarben\n")
         + "cls() { command clear \"$@\"; }\n"
         + before_enter
         + quick_dispatch
         + click_dispatch
+        + activity
     )
 
 

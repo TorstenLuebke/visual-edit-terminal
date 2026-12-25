@@ -898,4 +898,15 @@ for code, (_, values) in ROWS.items():
     values.update(dict(zip(EDITOR_KEYS, row)))
     values["help.language_body"] += "\n\n" + help_text
 
+from shelldeck_i18n_tab_monitor import TAB_KEYS, TAB_ROWS
+
+if set(TAB_ROWS) != set(ROWS):
+    raise ValueError("Invalid tab monitor language coverage")
+for code, (_, values) in ROWS.items():
+    labels, _ = TAB_ROWS[code]
+    row = labels.split("|")
+    if len(row) != len(TAB_KEYS) or values.keys() & set(TAB_KEYS):
+        raise ValueError(f"Invalid tab monitor translations: {code}")
+    values.update(dict(zip(TAB_KEYS, row)))
+
 KEYS = tuple(ROWS["de"][1])

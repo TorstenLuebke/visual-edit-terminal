@@ -346,6 +346,8 @@ class TerminalWindow(QMainWindow):
         self.command_editor_action = QAction(translate("editor.title", self.ui_language), self)
         self.command_editor_action.triggered.connect(self.open_current_command_editor)
         self.view_menu.addAction(self.command_editor_action)
+        from shelldeck_tab_monitor import TabMonitor
+        self.tab_monitor = TabMonitor(self, self.view_menu)
         self.view_menu.addSeparator()
 
         self.view_single_action = QAction("Einzelansicht", self)
@@ -1716,6 +1718,9 @@ class TerminalWindow(QMainWindow):
         plus_button.setFixedSize(28, 24)
         plus_button.clicked.connect(lambda checked=False, w=tab_widget: self.new_tab(target_tab_widget=w))
         tab_widget.setCornerWidget(plus_button, Qt.Corner.TopRightCorner)
+        monitor = getattr(self, "tab_monitor", None)
+        if monitor is not None:
+            monitor.attach(tab_widget)
         return tab_widget
 
     def main_terminal_tab_widgets(self):
@@ -2186,7 +2191,7 @@ class TerminalWindow(QMainWindow):
         # override focus assigned to a child while the window is hidden.
         QTimer.singleShot(0, self.focus_active_terminal)
 
-    def new_tab(self, shell_type=None, title=None, start_directory=None, command_history=None, target_tab_widget=None, restore_command="", venv_path="", terminal_engine=None, startup_capture=False, terminal_view_mode=None):
+    def new_tab(self, shell_type=None, title=None, start_directory=None, command_history=None, target_tab_widget=None, restore_command="", venv_path="", terminal_engine=None, startup_capture=False, terminal_view_mode=None, tab_activity_enabled=False):
         effective_start_directory = start_directory
         if effective_start_directory is None:
             current_tab = self.current_terminal()
@@ -2216,6 +2221,7 @@ class TerminalWindow(QMainWindow):
             terminal_engine=effective_engine,
             startup_capture=startup_capture,
         )
+        tab._tab_activity_enabled = tab_activity_enabled is True
         target = target_tab_widget or getattr(self, "active_tab_widget", None) or self.tab_widget
         if target not in self.terminal_tab_widgets() or (not target.isVisible() and not self.is_detached_tab_widget(target)):
             target = self.tab_widget
@@ -2856,6 +2862,7 @@ class TerminalWindow(QMainWindow):
                 terminal_engine=item.get("terminal_engine", self.terminal_engine),
                 terminal_view_mode=terminal_view_mode,
                 target_tab_widget=self.target_widget_for_saved_tab(item),
+                tab_activity_enabled=item.get("tab_activity_enabled") is True,
             )
             if isinstance(tab, TerminalTab):
                 if self.ai_features_enabled and (ollama_model or client_kind == "ollama_api"):
@@ -3060,6 +3067,9 @@ class TerminalWindow(QMainWindow):
         if isinstance(clicked_tab, TerminalTab):
             menu.addAction(translate("editor.title", language),
                            lambda: self.open_tab_command_editor(tab_widget, clicked_tab))
+            monitor = getattr(self, "tab_monitor", None)
+            if monitor is not None:
+                monitor.add_activity_action(menu, clicked_tab)
             menu.addSeparator()
         new_tab_action = QAction(translate("file.new", language), menu)
         new_tab_action.triggered.connect(self.new_tab)
@@ -3500,6 +3510,7 @@ class TerminalWindow(QMainWindow):
                 terminal_engine=item.get("terminal_engine", self.terminal_engine),
                 terminal_view_mode=terminal_view_mode,
                 target_tab_widget=self.target_widget_for_saved_tab(item),
+                tab_activity_enabled=item.get("tab_activity_enabled") is True,
                 startup_capture=(restore_index == capture_index),
             )
             if (isinstance(tab, TerminalTab) and
@@ -3550,6 +3561,7 @@ class TerminalWindow(QMainWindow):
         item = {
             "shell_type": tab.shell_type,
             "terminal_engine": tab.actual_terminal_engine(),
+            "tab_activity_enabled": getattr(tab, "_tab_activity_enabled", False) is True,
             "title": tab.custom_title,
             "working_directory": str(getattr(tab, "current_working_directory", "") or tab.refresh_current_working_directory()),
             "command_history": list(tab.command_history)[-self.max_history_size:],
@@ -4222,6 +4234,9 @@ class TerminalWindow(QMainWindow):
         from shelldeck_qprocess_bash_batch import batch_mode_from_settings
         self.qprocess_bash_mode = batch_mode_from_settings(settings)
         self.terminal_zoom_preferences = zoom_preferences(settings.get("terminal_zoom"))
+        monitor = getattr(self, "tab_monitor", None)
+        if monitor is not None:
+            monitor.set_preferences(settings.get("tab_monitor"))
         font_text = str(settings.get("font", "")).strip()
         if font_text:
             font = QFont()
@@ -4327,6 +4342,7 @@ class TerminalWindow(QMainWindow):
         settings = {
             "font": self.terminal_font.toString(),
             "terminal_zoom": zoom_preferences(getattr(self, "terminal_zoom_preferences", None)),
+            "tab_monitor": getattr(getattr(self, "tab_monitor", None), "prefs", {}),
             **theme_settings,
             "theme_config": self.theme_config,
             "window_opacity": self.window_opacity,
@@ -5424,6 +5440,7 @@ Ansicht-Menü
 - Aktuellen Tab entkoppeln: verschiebt den Tab in ein separates Fenster.
 - Aktuellen Tab wieder ins Hauptfenster koppeln: holt einen entkoppelten Tab zurück.
 - Befehlseditor: Ansicht → Befehlseditor oder Rechtsklick im Terminal bzw. auf einen Tab. Enter erzeugt eine neue Zeile; Übernehmen bereitet Eingaben ohne Ausführung vor. Ausführen benötigt eine ausdrückliche Bestätigung und eine freie lokale Bash mit ShellDeck-Prompt, PTY und VT; Bash nach dem Update neu starten. Der aktivierte Vorbefehl kann auf Wunsch als erster Teil desselben Blocks ausgeführt werden. Nach Übernehmen gilt bei manuellem Enter die normale Vorbefehlseinstellung. Im klassischen Eingabefeld ist nur Übernehmen möglich; bei anderen Shells Entwurf kopieren oder als UTF-8-Datei speichern. Automatisch speichern neben Speichern ist zunächst aus. Beim Aktivieren eine Datei wählen; Änderungen werden automatisch gespeichert. Bei Dateikonflikt oder Fehler stoppt die Funktion. Beim Laden oder Verwerfen wird sie ausgeschaltet; die Datei bleibt erhalten. Nach Neustart den Entwurf manuell laden. Beim Schließen eines Tabs, Wechseln des Workspace oder Beenden wird vor Verlust eines ungespeicherten Entwurfs gewarnt. Während der kurzen Übergabe keine weiteren Terminaleingaben; Strg+C bricht ab. Ein abgebrochener Transfer kann vorbereiteten Text hinterlassen; vor Enter prüfen. Keine Passwörter in Entwürfen speichern. Zeilenenden werden zu LF normalisiert; Dateien bis 256 KiB, Übergabe bis 64 KiB. Das Kontextmenü im Entwurf verwendet die gewählte ShellDeck-Sprache; Löschen entfernt nur den markierten Text.
+- Tab-Aktivitätsanzeige: per Rechtsklick auf den gewünschten Tab im Kontextmenü einzeln einschalten oder ausschalten. Neue Tabs und bisherige Tabs ohne gespeicherte Einzelauswahl sind inaktiv. Die Auswahl bleibt beim Wiederherstellen der Tabs und Workspaces erhalten. Die Tab-Miniaturvorschau wird weiterhin separat im Menü Ansicht eingeschaltet (standardmäßig aus). Die animierte Anzeige meldet laufende Vordergrundbefehle auch ohne Ausgabe; ein Haken oder Kreuz zeigt den bekannten Bash-Rückgabecode an, ein gelber Punkt neue Ausgabe in einem nicht sichtbaren Tab. Beim Anzeigen des Tabs werden Abschluss und neue Ausgabe quittiert. Der Statuskanal benötigt eine neu gestartete lokale PTY-Bash mit ShellDeck-Prompt; bei anderen Shells ist der Status eingeschränkt oder unbekannt. Hintergrundjobs nach Rückkehr zum Prompt werden nicht verfolgt. Die Vorschau erscheint nach 500 ms über einer Registerkarte und zeigt bis zu 24 Zeilen mit je 100 Zeichen des Terminalbereichs als Textminiatur, ohne Tabwechsel oder Eingabe. Sie wird höchstens viermal pro Sekunde geprüft und bei Änderungen aktualisiert. Keine Aufzeichnungen; beim Verlassen verschwindet sie. Bei vertraulichen Ausgaben die Vorschau deaktivieren.
 
 Einstellungen-Menü
 - Standardeinstellungen bündelt die dauerhaft gespeicherten App-Vorgaben: Schriftart, Farbschema und Design, Standardbefehl und Startordner, History und Scrollback, Vorbefehl, Profil-/Workspace-Übernahme, Systemintegration, KI-Menü sowie Shell, Engine, Terminalmodus und Startansicht für neue Tabs.
@@ -5734,6 +5751,9 @@ Hinweise
         if callable(refresh_direction):
             refresh_direction()
         update_labels(self._language_targets, self.ui_language)
+        monitor = getattr(self, "tab_monitor", None)
+        if monitor is not None:
+            monitor.refresh_language()
         refresh_toolbar = getattr(self, "refresh_toolbar_language", None)
         if callable(refresh_toolbar):
             refresh_toolbar()
@@ -6139,6 +6159,9 @@ Hinweise
             self._help_window.close()
         self.persist_quick_commands()
         self._closing_app = True
+        monitor = getattr(self, "tab_monitor", None)
+        if monitor is not None:
+            monitor.shutdown()
         self.carry_over_workspace_on_exit()
         self.carry_over_profiles_on_exit_confirmed()
         self.save_command_history()

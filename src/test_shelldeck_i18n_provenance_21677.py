@@ -42,9 +42,9 @@ def test_reviewed_producers_match_actual_source():
     scanner = _scanner()
     records = json.loads((ROOT / 'docs/i18n_dynamic_review.json').read_text(encoding='utf-8'))
     evidence = [row for row in records if row.get('sources')]
-    assert len(evidence) == 344
-    assert sum(row['status'] == 'traced_helper' for row in evidence) == 36
-    assert sum(row['status'] == 'data_reviewed' for row in evidence) == 33
+    assert len(evidence) == 347
+    assert sum(row['status'] == 'traced_helper' for row in evidence) == 38
+    assert sum(row['status'] == 'data_reviewed' for row in evidence) == 34
     assert all(any(ref['file'] == row['file'] and ref['scope'] == row['scope']
                    for ref in row['sources']) for row in evidence)
     assert not scanner.review_source_changes(ROOT, records)

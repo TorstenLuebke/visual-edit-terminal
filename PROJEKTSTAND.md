@@ -2,6 +2,126 @@
 
 ## Aktueller Arbeitsauftrag (Vorrang vor der nachfolgenden Historie)
 
+- Bestätigte lokale Abnahme **2.16.106 / 068–069**, 25.12.2026:
+  Patchinstallation und SHA-256-Integrität bestanden, 48 Manifestdateien,
+  1054 bestandene Tests einschließlich erfasster Untertests, 0 Fehlschläge,
+  0 Testfehler, 0 übersprungen, 27,73 s. Screenshot-Prüfbericht:
+  `manifest_test_d9a1182712ac4eed98a3ff8afe163589.json`.
+- Anwenderauftrag: Leistungsmessung ausdrücklich auf später verschieben,
+  jetzt committen und nächsten Punkt bearbeiten. Ziel 4a/4b im bisher
+  bestätigten Ubuntu-/Bash-Funktionsumfang abschließen. Individuelle,
+  standardmäßig inaktive Tab-Aktivitätsanzeige, laufende Aufgaben und
+  Fehlerstatus sowie Hover-Vorschau sind praktisch bestätigt. Keine vollständige
+  manuelle Abnahme der Live-Aktualisierung, Einstellungswiederherstellung,
+  abgedockten Tabs oder weiterer Shells behaupten. Diese Restprüfungen bleiben
+  offen; auch kein Nachweis unveränderter CPU-/RAM-Last. Die Messanleitung
+  `docs/tab_monitor_leistungsmessung_216106.md` bleibt gültig.
+- Patch 070 ist reine Abschlussdokumentation, Version 2.16.106 unverändert.
+  Nach Anwendung Commit und Push vorgesehen; danach aktuellen vollständigen
+  Git-ZIP-Export mit Referenzdateien sichern. Kein Commit/Push als ausgeführt
+  behauptet. Kein neuer Funktionscode, keine Änderung an Hilfe oder Tests.
+- Nächster aktiver Abschnitt nach Sicherung: verbleibende erweiterte
+  Tastatur- und Mausbedienung (Ziel 4, ohne erneute Entwicklung abgenommener
+  Tab-Funktionen). Vorhandene Tastenkürzel, Mausaktionen, Einstellungen und
+  Konflikte inventarisieren, sichere Erweiterungen im bestehenden Widget
+  und Hauptfenster bündeln; Shell-Eingabe, Passwort- und Prozessschutz,
+  Terminal-Mausprotokolle und VisualEdit-Einbettung erhalten. UI und Hilfe
+  in allen 22 Sprachen fortschreiben. Danach Ziel 5 (Schnellbefehlsverwaltung)
+  und Ziel 6 (Gesamtprüfung). Nächste globale Patchnummer **071**,
+  nächste funktionale Zielversion **2.16.107**. Ziel 4a/4b: derzeit kein
+  weiterer Funktionspatch erforderlich, sofern spätere Restprüfungen keine
+  Befunde ergeben.
+
+## Historischer Arbeitsauftrag zur Serie 068–069
+
+- Bestätigte lokale Abnahme **2.16.105 / 065–067**, 25.12.2026:
+  Installation und SHA-256-Integrität bestanden, 47 Manifestdateien,
+  1042 bestandene Tests einschließlich Untertests, 0 Fehlschläge,
+  0 Testfehler, 0 übersprungen, 28,61 s. Screenshot und Anwenderbestätigung
+  zeigen einen animierten Bash-Tab bei ansonsten ausgeblendeten Statussymbolen.
+  Einzelauswahl im gewünschten Umfang bestätigt; Wiederherstellung und
+  abgedockte Fenster nicht ausdrücklich praktisch abgenommen.
+- Lieferung **2.16.106 / 068–069**: optionales, separates Linux-Diagnosewerkzeug
+  für CPU-Zeit und residenten Speicher des ShellDeck-GUI-Prozesses (keine
+  Änderung der Terminal-/Tablogik, keine automatische Ausführung, kein
+  Erfassen von Terminalinhalten, keine neue Pflichtabhängigkeit).
+  Vergleich mit ausgeschalteten Funktionen, individueller Aktivitätsanzeige,
+  zusätzlicher Hover-Vorschau und wiederholter Baseline. Anleitung:
+  `docs/tab_monitor_leistungsmessung_216106.md`. Lokale Messung steht aus;
+  Kindprozesse, GPU und Latenz sind nicht Teil dieses Messwerkzeugs.
+- Gezielter Prüflauf: 37 bestanden, 4 Qt-abhängige Tests übersprungen;
+  darin 12 neue Diagnosetests. Linux-Livemessung an einem Testprozess
+  erfolgreich; kein Nachweis der realen ShellDeck-GUI-Leistung.
+  Integrierte Hilfe und GUI unverändert, technische Prüfanleitung ergänzt.
+- Ziel 4a/4b: praktische Bestätigung der Einzelauswahl übernommen, Restabnahmen
+  und GUI-Ressourcenvergleich offen. Danach Abschluss dokumentieren; weitere
+  Tastatur-/Mausfunktionen und native Plattformabnahmen separat. Geschätzt
+  1 Abschlusspatch, bei Befunden zusätzliche Korrekturen. Nächste Patchnummer 070.
+  Kein Commit empfohlen, bis die vereinbarte Restabnahme erfolgt ist.
+
+## Historischer Arbeitsauftrag zur Serie 065–067
+
+- Anwenderabnahme 2.16.104 / 060–064: Installation und SHA-256-Integrität
+  bestanden, 47 Manifestdateien, 1035 erfolgreiche Tests einschließlich
+  Untertests, 0 Fehlschläge/Fehler/Übersprünge, 28,44 s. Screenshots zeigen
+  animierten laufenden Blockufer-Tab, Textvorschau und Fehlerstatus (1).
+  Anwender wünscht ausdrücklich Einzelauswahl: alle Tabs zunächst inaktiv,
+  Aktivierung im Kontextmenü des jeweiligen Tabs statt globaler Aktivierung.
+- Lieferung 2.16.105 / 065–067: Tab-Aktivitätsanzeige pro Tab (Opt-in),
+  unabhängig von der globalen Miniaturvorschau. Altes globales Aktivitäts-Flag
+  aktiviert keine Tabs. Neue und duplizierte Tabs sind standardmäßig aus;
+  ausdrücklich gespeicherte Einzelauswahl wird beim Wiederherstellen von
+  Tabs und Workspaces übernommen. Keine Statusabfragen für deaktivierte Tabs
+  durch den gemeinsamen Anzeigetimer; Timer stoppt ohne ausgewählte Tabs.
+  Lokale Bash-Statusintegration und Vorschau-Statusabfrage bleiben unverändert.
+  Integrierte Hilfe in 22 Sprachen aktualisiert, sieben zusätzliche Testfälle.
+- Gezielter Prüflauf: 206 bestanden, 5 übersprungen (10,47 s). Vollständiger
+  Manifestlauf: 895 bestanden, 146 übersprungen, 11 Untertests bestanden,
+  ein Fehler im unveränderten PTY-Maustest beim Warten auf Prozessende
+  (44,06 s); isolierte Wiederholung dieses Tests bestanden (2,88 s).
+  Keine vollständige grüne Gesamtregression behauptet. PySide6 und pyte
+  fehlen im Container, praktische Qt6-Abnahme und Leistungsmessung offen.
+- 4a/4b weiterhin aktiv, nächste Patchnummer 068. Restaufwand geschätzt
+  1–3 Patches für etwaige Abnahmekorrekturen und Leistungsmessung/Abschluss;
+  weitere Tastatur-/Mausfunktionen und native Plattformabnahmen separat.
+  Kein Commit vor bestätigter praktischer Abnahme.
+
+## Historischer Arbeitsauftrag zur Serie 060–064
+
+- Neuer Git-Export vom 25.12.2026, 09:33:28: Version 2.16.103, Patch 059
+  enthalten, 451/451 SHA-256-Dateiprüfsummen korrekt. Export-HEAD
+  `55a780730a26e1d8d4716c3e486eee10355f9c89`; kein unabhängiger Remote-Abgleich.
+- Ziel 3 bleibt im vereinbarten Ubuntu-/Bash-Umfang abgeschlossen. Aktiver
+  Abschnitt: Ziel 4, zunächst 4a/4b. Lieferung 2.16.104, Patches 060–064:
+  lokale Bash-Aktivitätsmeldungen mit Rückgabecode, animierte Tab-Symbole,
+  ungelesene Ausgabe und Quittierung beim Betrachten, optionale Live-Textminiatur
+  per Mouseover; separat aktivierbar im Ansicht-Menü, standardmäßig aus.
+  22 Sprachen einschließlich integrierter Hilfe. Keine neue Pflichtabhängigkeit.
+- Bash 4.4+ mit ShellDeck-eigener Prompt-Integration: PS0 signalisiert einen
+  angenommenen Befehl, PROMPT_COMMAND erfasst dessen Rückgabecode. Statusdatei
+  enthält keine Befehlsinhalte. Andere Backends melden nur belegbare Zustände;
+  unbekannte Zustände bleiben unbekannt. Hintergrundjobs nach Rückkehr zum
+  Prompt und externe Shells ohne Integration werden nicht vollständig erfasst.
+- Ein gemeinsamer Status-/Animationstimer (250 ms) nur bei aktiver Anzeige;
+  eine Vorschau nach 500 ms Hover, Prüfung höchstens viermal/s, nur bei
+  Änderungen neuer Inhalt. Textminiatur max. 24 Zeilen à 100 Zeichen statt
+  Bildschirmfoto, kein dauerhaftes Mitschneiden, kein Tabwechsel. Die lokale
+  Bash-Statusintegration bleibt auch bei abgeschalteter Anzeige geladen.
+- Prüfung im Entwicklungscontainer mit Python 3.13: 47 Manifestdateien,
+  891 bestanden, 144 übersprungen, 11 Untertests bestanden, keine Fehlschläge
+  (40,08 s). Neue Testdatei: 20 bestanden, 2 Qt-Tests übersprungen (2,85 s).
+  Echte Bash-PTY-Prüfungen für stille Prozesse, Rückgabecode, Abbruch,
+  Vorbefehl und Editorübergabe bestanden. PySide6/pyte fehlen; Qt6-Smoke-Test,
+  Mausinteraktion, abgedockte Fenster und reale CPU-/RAM-Vergleiche vor Ort
+  erforderlich. Statusdatei-Mikrobenchmark (20 Tabs × 500 Runden) ca. 0,127 s
+  CPU insgesamt; kein GUI-Leistungsnachweis.
+- 4a/4b zur lokalen Abnahme geliefert, nicht abgeschlossen. Weitere Tastatur-
+  und Mausbedienung sowie native Plattform-/Shell-Abnahmen bleiben offen.
+  Kein Anwendercommit vor bestätigter Abnahme. Nächste Patchnummer 065,
+  nächste funktionale Version 2.16.105.
+
+## Historischer Arbeitsauftrag zur Serie 059
+
 - Bestätigte lokale Abschlussabnahme: **2.16.103 / 055–058**, 25.12.2026.
   Patchinstallation und SHA-256-Integrität bestanden. 46 Manifest-Testdateien,
   1013 bestandene Tests einschließlich erfasster Untertests, 0 fehlgeschlagen,
@@ -1157,9 +1277,8 @@ Plattformabnahmen zusätzlich; keine bereits erfüllten Ziele vortäuschen.
 
 ### Späterer Entwicklungsblock: Tab-Aktivitätsanzeige und Live-Vorschau
 
-Anwendervorschlag vom 25.12.2026, noch nicht implementiert. In die
-spätere erweiterte Maus-/Terminalbedienung aufnehmen; Ziel 2 und der
-vereinbarte Befehlseditor bleiben zunächst vorrangig.
+Historischer Anwendervorschlag vom 25.12.2026. Erste Umsetzung in
+2.16.104 / 060–064 geliefert; aktueller Stand und offene Abnahmen siehe oben.
 
 - Aktivitätsanzeige in jeder Registerkarte, auch bei inaktiven Tabs:
   laufende Aufgabe animiert; Eingabebereitschaft, erfolgreich/fehlerhaft

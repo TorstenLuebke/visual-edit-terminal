@@ -3,7 +3,7 @@
 Source digests pin the German revision; technical commands and paths are preserved.
 """
 
-SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a4633949bf0ae1efe81b63dd9855ed',
+SETTINGS_CHAPTERS = {'ansicht-menu': ('15ca787b90986209fb24dbc904203d76ec6762defa3c038b437c305a1a4bd661',
  {'en': ('View menu',
          '- Show pre-command bar: shows or hides the upper pre-command field.\n'
          '- Show recent commands: shows or hides the entire command table of the current tab.\n'
@@ -29,7 +29,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'terminal input during the short transfer; Ctrl+C cancels. An interrupted transfer may leave '
          'prepared text; check before Enter. Do not save passwords in drafts. Line endings normalize to LF; '
          'files up to 256 KiB, transfers up to 64 KiB. The draft context menu uses the selected ShellDeck '
-         'language; Delete removes only the selected text.'),
+         'language; Delete removes only the selected text.'
+         '\n- Tab activity indicator: right-click the desired tab to enable or disable it individually in its context menu. New tabs and existing tabs without a saved individual choice are inactive. The choice is retained when restoring tabs and workspaces. The tab thumbnail preview is still enabled separately in View (off by default). The animation indicates foreground commands even without output; a check or cross shows the known Bash exit status, a yellow dot indicates new output in a hidden tab. Viewing the tab acknowledges completion and new output. The status channel requires a restarted local PTY Bash with the ShellDeck prompt; other shells have limited or unknown status. Background jobs after the prompt returns are not tracked. Hover for 500 ms to see a text thumbnail of up to 24 lines of 100 characters each from the terminal area, without switching tabs or sending input. It is checked at most four times per second and updated on change. No recordings; it disappears on leaving. Disable previews for confidential output.'),
   'ar': ('قائمة العرض',
          '- إظهار شريط الأمر المسبق: يظهر حقل الأمر المسبق العلوي أو يخفيه.\n'
          '- إظهار الأوامر الأخيرة: يظهر جدول أوامر علامة التبويب الحالية بالكامل أو يخفيه.\n'
@@ -54,7 +55,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'غير محفوظة عند إغلاق علامة أو تغيير مساحة العمل أو الخروج. لا ترسل إدخالًا إضافيًا أثناء النقل '
          'القصير؛ Ctrl+C يلغي. قد يبقى نص مهيأ بعد الإلغاء؛ افحصه قبل Enter. لا تحفظ كلمات مرور في المسودات. '
          'تُوحّد نهايات الأسطر إلى LF؛ الملفات حتى 256 KiB والنقل حتى 64 KiB. تستخدم قائمة سياق المسودة لغة '
-         'ShellDeck المحددة؛ يحذف أمر الحذف النص المحدد فقط.'),
+         'ShellDeck المحددة؛ يحذف أمر الحذف النص المحدد فقط.'
+         '\n- مؤشر نشاط التبويب: انقر بزر الفأرة الأيمن على التبويب المطلوب لتفعيله أو تعطيله بشكل فردي من قائمة السياق. التبويبات الجديدة والحالية التي لا تحتوي على اختيار فردي محفوظ غير نشطة. يُحفظ الاختيار عند استعادة التبويبات ومساحات العمل. تُفعّل المعاينة المصغرة بشكل مستقل من قائمة عرض (معطلة افتراضيًا). يشير الرسم المتحرك إلى أوامر المقدمة حتى دون مخرجات؛ تعرض علامة الصح أو التقاطع نتيجة Bash المعروفة، وتشير النقطة الصفراء إلى مخرجات جديدة في تبويب مخفي. عرض التبويب يؤكد الاطلاع على النتيجة والمخرجات. تتطلب قناة الحالة إعادة تشغيل Bash المحلية مع PTY وموجه ShellDeck؛ حالة الأصداف الأخرى محدودة أو مجهولة. لا تُتبع مهام الخلفية بعد عودة الموجه. مرر المؤشر فوق التبويب لمدة 500 مللي ثانية لعرض معاينة نصية حتى 24 سطرًا و100 حرف في السطر دون تبديل التبويب أو إرسال إدخال. يتم الفحص أربع مرات في الثانية كحد أقصى والتحديث عند التغيير. لا تسجيل؛ تختفي عند المغادرة. عطّل المعاينة عند وجود مخرجات سرية.'),
   'br': ('Menu Exibir',
          '- Mostrar barra de comando prévio: mostra ou oculta o campo superior de comando prévio.\n'
          '- Mostrar comandos recentes: mostra ou oculta toda a tabela de comandos da aba atual.\n'
@@ -81,7 +83,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'digite no terminal durante a breve transferência; Ctrl+C cancela. Uma transferência interrompida '
          'pode deixar texto preparado; confira antes de Enter. Não salve senhas em rascunhos. Fins de linha '
          'normalizados para LF; arquivos até 256 KiB e transferência até 64 KiB. O menu de contexto do '
-         'rascunho usa o idioma selecionado no ShellDeck; Excluir remove apenas o texto selecionado.'),
+         'rascunho usa o idioma selecionado no ShellDeck; Excluir remove apenas o texto selecionado.'
+         '\n- Indicador de atividade da aba: clique com o botão direito na aba desejada para ativar ou desativar individualmente no menu de contexto. Abas novas e existentes sem escolha individual salva ficam inativas. A escolha é mantida ao restaurar abas e espaços de trabalho. A miniatura continua sendo ativada separadamente em Exibir (desativada por padrão). A animação indica comandos em primeiro plano mesmo sem saída; um visto ou uma cruz indica o resultado conhecido do Bash, um ponto amarelo indica nova saída em aba oculta. Visualizar a aba confirma a conclusão e a nova saída. O canal de estado requer reiniciar o Bash local com PTY e prompt ShellDeck; outros shells têm estado limitado ou desconhecido. Tarefas em segundo plano após o retorno do prompt não são monitoradas. Passe o mouse por 500 ms para ver até 24 linhas de 100 caracteres do terminal em miniatura de texto, sem mudar de aba nem enviar entrada. Verificação até quatro vezes por segundo, atualização quando houver mudanças. Sem gravações; desaparece ao sair. Desative para saídas confidenciais.'),
   'cs': ('Nabídka Zobrazení',
          '- Zobrazit lištu předběžného příkazu: zobrazí nebo skryje horní pole předběžného příkazu.\n'
          '- Zobrazit poslední příkazy: zobrazí nebo skryje celou tabulku příkazů aktuální karty.\n'
@@ -106,7 +109,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'se zobrazí varování před ztrátou neuloženého konceptu. Během krátkého přenosu nezadávejte další '
          'vstup; Ctrl+C zruší. Po přerušení může zůstat text; zkontrolujte před Enter. Neukládejte hesla. '
          'Konce řádků se převádějí na LF; soubory do 256 KiB, přenos do 64 KiB. Kontextová nabídka konceptu '
-         'používá jazyk zvolený v ShellDecku; odstraní se pouze vybraný text.'),
+         'používá jazyk zvolený v ShellDecku; odstraní se pouze vybraný text.'
+         '\n- Ukazatel aktivity karty: klikněte pravým tlačítkem na požadovanou kartu a zapněte nebo vypněte jej jednotlivě v kontextové nabídce. Nové karty a stávající karty bez uložené individuální volby jsou neaktivní. Volba se zachová při obnovení karet a pracovních prostorů. Náhled karty se nadále zapíná samostatně v nabídce Zobrazit (výchozí stav vypnuto). Animace ukazuje příkazy v popředí i bez výstupu; zaškrtnutí nebo křížek označuje známý výsledek Bash, žlutá tečka nový výstup skryté karty. Zobrazením karty potvrdíte dokončení a výstup. Stavový kanál vyžaduje nově spuštěný místní Bash s PTY a výzvou ShellDeck; ostatní shelly mají omezený nebo neznámý stav. Úlohy na pozadí po návratu výzvy se nesledují. Po 500 ms nad kartou se zobrazí textový náhled až 24 řádků po 100 znacích bez přepnutí nebo vstupu. Kontrola nejvýše čtyřikrát za sekundu, aktualizace při změně. Bez záznamu; při opuštění zmizí. Pro důvěrný výstup náhled vypněte.'),
   'el': ('Μενού Προβολή',
          '- Εμφάνιση γραμμής προεντολής: εμφανίζει ή αποκρύπτει το επάνω πεδίο προεντολής.\n'
          '- Εμφάνιση πρόσφατων εντολών: εμφανίζει ή αποκρύπτει ολόκληρο τον πίνακα εντολών της τρέχουσας '
@@ -137,7 +141,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'μεταφορά· Ctrl+C ακυρώνει. Ελέγξτε τυχόν κείμενο που απομένει πριν από Enter. Μην αποθηκεύετε '
          'κωδικούς. Τέλη γραμμών LF· αρχείο έως 256 KiB, μεταφορά έως 64 KiB. Το μενού περιβάλλοντος του '
          'προσχεδίου χρησιμοποιεί την επιλεγμένη γλώσσα του ShellDeck· η διαγραφή αφαιρεί μόνο το επιλεγμένο '
-         'κείμενο.'),
+         'κείμενο.'
+         '\n- Ένδειξη δραστηριότητας καρτέλας: κάντε δεξί κλικ στην επιθυμητή καρτέλα για να την ενεργοποιήσετε ή να την απενεργοποιήσετε μεμονωμένα από το μενού περιβάλλοντος. Νέες και υπάρχουσες καρτέλες χωρίς αποθηκευμένη ατομική επιλογή είναι ανενεργές. Η επιλογή διατηρείται κατά την επαναφορά καρτελών και χώρων εργασίας. Η μικρογραφία ενεργοποιείται χωριστά στην Προβολή (απενεργοποιημένη αρχικά). Η κίνηση δείχνει εντολές προσκηνίου ακόμη και χωρίς έξοδο· σημάδι ή σταυρός δείχνει το γνωστό αποτέλεσμα Bash και κίτρινη τελεία νέα έξοδο κρυφής καρτέλας. Η προβολή της καρτέλας επιβεβαιώνει την ολοκλήρωση και την έξοδο. Το κανάλι κατάστασης απαιτεί επανεκκίνηση τοπικού Bash με PTY και προτροπή ShellDeck· άλλα κελύφη έχουν περιορισμένη ή άγνωστη κατάσταση. Εργασίες παρασκηνίου μετά την επιστροφή της προτροπής δεν παρακολουθούνται. Μετά από 500 ms εμφανίζεται μικρογραφία κειμένου έως 24 γραμμών των 100 χαρακτήρων, χωρίς αλλαγή καρτέλας ή είσοδο. Έλεγχος έως τέσσερις φορές το δευτερόλεπτο, ενημέρωση σε αλλαγή. Χωρίς καταγραφή· εξαφανίζεται κατά την απομάκρυνση. Απενεργοποιήστε για εμπιστευτική έξοδο.'),
   'es': ('Menú Vista',
          '- Mostrar barra de comando previo: muestra u oculta el campo superior de comando previo.\n'
          '- Mostrar comandos recientes: muestra u oculta toda la tabla de comandos de la pestaña actual.\n'
@@ -166,7 +171,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'de trabajo o salir. No introduzca otras entradas durante la transferencia breve; Ctrl+C cancela. '
          'Puede quedar texto preparado al interrumpir; compruébelo antes de Enter. No guarde contraseñas. '
          'Finales de línea LF; archivos hasta 256 KiB, transferencias hasta 64 KiB. El menú contextual del '
-         'borrador usa el idioma elegido en ShellDeck; Eliminar borra únicamente el texto seleccionado.'),
+         'borrador usa el idioma elegido en ShellDeck; Eliminar borra únicamente el texto seleccionado.'
+         '\n- Indicador de actividad de pestañas: haz clic con el botón derecho en la pestaña deseada para activarlo o desactivarlo individualmente desde su menú contextual. Las pestañas nuevas y las existentes sin elección individual guardada están inactivas. La elección se conserva al restaurar pestañas y espacios de trabajo. La miniatura sigue activándose por separado en Vista (desactivada por defecto). La animación indica comandos en primer plano incluso sin salida; una marca o cruz muestra el resultado conocido de Bash, un punto amarillo indica nueva salida en una pestaña oculta. Ver la pestaña confirma la finalización y la salida. El canal de estado requiere reiniciar Bash local con PTY e indicador ShellDeck; otros shells tienen estado limitado o desconocido. No se siguen trabajos en segundo plano tras volver al indicador. Pasa el ratón 500 ms para ver una miniatura de texto de hasta 24 líneas de 100 caracteres sin cambiar de pestaña ni enviar entrada. Se comprueba hasta cuatro veces por segundo y se actualiza al cambiar. No se graba; desaparece al salir. Desactiva la vista previa para salidas confidenciales.'),
   'fa': ('منوی نما',
          '- نمایش نوار فرمان پیشین: کادر بالایی فرمان پیشین را نمایش می\u200cدهد یا پنهان می\u200cکند.\n'
          '- نمایش فرمان\u200cهای اخیر: کل جدول فرمان\u200cهای زبانهٔ جاری را نمایش می\u200cدهد یا پنهان '
@@ -196,7 +202,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'می\u200cشود. در انتقال کوتاه ورودی دیگری نفرستید؛ Ctrl+C لغو می\u200cکند. ممکن است متن آماده باقی '
          'بماند؛ پیش از Enter بررسی کنید. رمز عبور ذخیره نکنید. پایان خط به LF تبدیل می\u200cشود؛ فایل تا '
          '256 KiB و انتقال تا 64 KiB. منوی زمینهٔ پیش\u200cنویس از زبان انتخاب\u200cشدهٔ ShellDeck استفاده '
-         'می\u200cکند؛ حذف فقط متن انتخاب\u200cشده را پاک می\u200cکند.'),
+         'می\u200cکند؛ حذف فقط متن انتخاب\u200cشده را پاک می\u200cکند.'
+         '\n- نشانگر فعالیت زبانه: روی زبانهٔ مورد نظر راست\u200cکلیک کنید تا آن را به\u200cصورت جداگانه از منوی زمینه فعال یا غیرفعال کنید. زبانه\u200cهای جدید و زبانه\u200cهای قبلی بدون انتخاب جداگانهٔ ذخیره\u200cشده غیرفعال هستند. انتخاب هنگام بازیابی زبانه\u200cها و فضاهای کاری حفظ می\u200cشود. پیش\u200cنمایش کوچک همچنان جداگانه در منوی نمایش فعال می\u200cشود (پیش\u200cفرض خاموش). پویانمایی فرمان\u200cهای پیش\u200cزمینه را حتی بدون خروجی نشان می\u200cدهد؛ تیک یا ضربدر نتیجه معلوم Bash و نقطه زرد خروجی جدید زبانه پنهان را نشان می\u200cدهد. با نمایش زبانه، پایان و خروجی جدید تأیید می\u200cشوند. کانال وضعیت به راه\u200cاندازی دوباره Bash محلی با PTY و اعلان ShellDeck نیاز دارد؛ وضعیت پوسته\u200cهای دیگر محدود یا نامشخص است. کارهای پس\u200cزمینه پس از بازگشت اعلان پیگیری نمی\u200cشوند. با نگه داشتن نشانگر ماوس روی زبانه برای 500 میلی\u200cثانیه، پیش\u200cنمایش متنی تا 24 سطر 100 نویسه\u200cای بدون تغییر زبانه یا ارسال ورودی ظاهر می\u200cشود. حداکثر چهار بار در ثانیه بررسی و هنگام تغییر به\u200cروز می\u200cشود. ضبطی انجام نمی\u200cشود؛ با خروج ماوس ناپدید می\u200cشود. برای خروجی محرمانه پیش\u200cنمایش را خاموش کنید.'),
   'fr': ('Menu Affichage',
          '- Afficher la barre de précommande : affiche ou masque le champ de précommande supérieur.\n'
          '- Afficher les commandes récentes : affiche ou masque entièrement le tableau des commandes de '
@@ -226,7 +233,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'de la sortie. Ne saisissez rien pendant le bref transfert ; Ctrl+C annule. Du texte préparé peut '
          'subsister ; vérifiez avant Entrée. Ne sauvegardez pas de mots de passe. Fins de ligne LF ; '
          'fichiers jusqu’à 256 KiB, transferts jusqu’à 64 KiB. Le menu contextuel du brouillon utilise la '
-         'langue choisie dans ShellDeck ; Supprimer efface uniquement le texte sélectionné.'),
+         'langue choisie dans ShellDeck ; Supprimer efface uniquement le texte sélectionné.'
+         '\n- Indicateur d’activité des onglets : faites un clic droit sur l’onglet souhaité pour l’activer ou le désactiver individuellement dans son menu contextuel. Les nouveaux onglets et ceux sans choix individuel enregistré sont inactifs. Le choix est conservé lors de la restauration des onglets et espaces de travail. La miniature reste activable séparément dans Affichage (désactivée par défaut). L’animation signale les commandes au premier plan même sans sortie ; une coche ou une croix indique le résultat connu de Bash, un point jaune une nouvelle sortie dans un onglet masqué. Afficher l’onglet acquitte la fin et la sortie. Le canal d’état exige un Bash local redémarré avec PTY et invite ShellDeck ; les autres shells ont un état limité ou inconnu. Les tâches en arrière-plan après retour de l’invite ne sont pas suivies. Survolez 500 ms pour une miniature textuelle de 24 lignes de 100 caractères au plus, sans changer d’onglet ni envoyer de saisie. Vérification au plus quatre fois par seconde, mise à jour en cas de changement. Aucun enregistrement ; disparaît au départ. Désactivez pour les sorties confidentielles.'),
   'hi': ('दृश्य मेनू',
          '- पूर्व-कमांड पट्टी दिखाएँ: ऊपर का पूर्व-कमांड क्षेत्र दिखाता या छिपाता है।\n'
          '- हाल के कमांड दिखाएँ: वर्तमान टैब की पूरी कमांड तालिका दिखाता या छिपाता है।\n'
@@ -251,7 +259,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'पहले बिना सहेजे मसौदे के लिए चेतावनी मिलती है। छोटे स्थानांतरण के दौरान अन्य इनपुट न दें; Ctrl+C '
          'रद्द करता है। तैयार पाठ बच सकता है; Enter से पहले जाँचें। पासवर्ड न सहेजें। पंक्ति अंत LF; फ़ाइल '
          '256 KiB, स्थानांतरण 64 KiB तक। मसौदे का संदर्भ मेनू ShellDeck में चुनी गई भाषा का उपयोग करता है; '
-         'हटाने से केवल चयनित पाठ मिटता है।'),
+         'हटाने से केवल चयनित पाठ मिटता है।'
+         '\n- टैब गतिविधि संकेतक: इच्छित टैब पर दायाँ क्लिक करके संदर्भ मेनू से इसे अलग से चालू या बंद करें। नए टैब और बिना सहेजे गए व्यक्तिगत विकल्प वाले मौजूदा टैब निष्क्रिय हैं। टैब और कार्यक्षेत्र पुनर्स्थापित करते समय विकल्प बना रहता है। लघु पूर्वावलोकन दृश्य मेनू में अलग से चालू होता है (डिफ़ॉल्ट रूप से बंद)। एनीमेशन बिना आउटपुट के भी अग्रभूमि कमांड दिखाता है; सही या गलत निशान Bash का ज्ञात परिणाम और पीला बिंदु छिपे टैब का नया आउटपुट दिखाता है। टैब देखने पर पूर्णता और नया आउटपुट स्वीकार होते हैं। स्थिति चैनल के लिए PTY और ShellDeck प्रॉम्प्ट वाले स्थानीय Bash को पुनः आरंभ करें; अन्य शेल की स्थिति सीमित या अज्ञात है। प्रॉम्प्ट लौटने के बाद पृष्ठभूमि कार्य नहीं देखे जाते। 500 ms तक माउस रखने पर बिना टैब बदलने या इनपुट भेजने के 24 पंक्तियों तक, हर पंक्ति में 100 अक्षर तक का पाठ पूर्वावलोकन दिखता है। प्रति सेकंड अधिकतम चार जाँच और परिवर्तन पर अपडेट। कोई रिकॉर्डिंग नहीं; माउस हटने पर गायब। गोपनीय आउटपुट के लिए बंद करें।'),
   'it': ('Menu Visualizza',
          '- Mostra barra precomando: mostra o nasconde il campo superiore del precomando.\n'
          '- Mostra comandi recenti: mostra o nasconde l’intera tabella dei comandi della scheda corrente.\n'
@@ -279,7 +288,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'di lavoro o uscita. Non digitare durante il breve trasferimento; Ctrl+C annulla. Può rimanere '
          'testo preparato; controllare prima di Invio. Non salvare password. Fine riga LF; file fino a 256 '
          'KiB, trasferimento fino a 64 KiB. Il menu contestuale della bozza usa la lingua scelta in '
-         'ShellDeck; Elimina rimuove solo il testo selezionato.'),
+         'ShellDeck; Elimina rimuove solo il testo selezionato.'
+         '\n- Indicatore attività schede: fai clic destro sulla scheda desiderata per attivarlo o disattivarlo singolarmente nel menu contestuale. Le nuove schede e quelle esistenti senza scelta individuale salvata sono inattive. La scelta viene mantenuta al ripristino delle schede e delle aree di lavoro. La miniatura resta attivabile separatamente in Visualizza (disattivata per impostazione predefinita). L’animazione indica i comandi in primo piano anche senza output; spunta o croce mostra il risultato Bash noto, un punto giallo nuovo output in una scheda nascosta. Visualizzare la scheda conferma il completamento e l’output. Il canale di stato richiede il riavvio di Bash locale con PTY e prompt ShellDeck; le altre shell hanno stato limitato o sconosciuto. Le attività in background dopo il ritorno del prompt non sono monitorate. Passa il mouse per 500 ms per una miniatura testuale fino a 24 righe di 100 caratteri, senza cambiare scheda o inviare input. Controllo al massimo quattro volte al secondo e aggiornamento se cambia. Nessuna registrazione; scompare all’uscita. Disattiva per output riservato.'),
   'ja': ('表示メニュー',
          '- 事前コマンドバーを表示: 上部の事前コマンド入力欄を表示または非表示にします。\n'
          '- 最近のコマンドを表示: 現在のタブのコマンド表全体を表示または非表示にします。\n'
@@ -298,7 +308,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'は通常の事前コマンド設定に従います。従来の入力欄は転送のみ対応し、他のシェルではコピーまたは UTF-8 '
          'ファイルとして保存します。保存の隣の自動保存は初期状態でオフです。ファイルを選んで有効にすると変更が自動保存されます。ファイルの競合やエラーで停止します。読み込みや破棄で無効になり、ファイルは残ります。再起動後は下書きを手動で読み込んでください。タブを閉じる、ワークスペースを切り替える、終了する前に未保存の下書きを警告します。短い転送中は他の端末入力を行わず、Ctrl+C '
          'で中止します。準備済みのテキストが残る場合があるため Enter 前に確認してください。パスワードを保存しないでください。改行は LF、ファイル上限 256 KiB、転送上限 64 KiB。 '
-         '下書きのコンテキストメニューは ShellDeck で選択した言語を使用します。削除は選択範囲のテキストだけを消去します。'),
+         '下書きのコンテキストメニューは ShellDeck で選択した言語を使用します。削除は選択範囲のテキストだけを消去します。'
+         '\n- タブの動作表示：対象のタブを右クリックし、コンテキストメニューから個別に有効または無効にします。新しいタブと個別の設定が保存されていない既存のタブは無効です。タブやワークスペースの復元時に設定が保持されます。サムネイルプレビューは引き続き表示メニューから別に有効にします（既定は無効）。出力がなくてもフォアグラウンドコマンドの動作をアニメーションで示します。チェックまたはバツは既知の Bash 終了結果、黄色の点は非表示タブの新しい出力です。タブを表示すると完了と新しい出力を確認済みにします。状態取得には ShellDeck プロンプトと PTY を使うローカル Bash の再起動が必要です。他のシェルは状態が限定的または不明です。プロンプト復帰後のバックグラウンドジョブは追跡しません。タブに 500 ms マウスを置くと、タブ切替や入力送信なしで最大24行・各100文字のテキスト縮小表示が現れます。毎秒最大4回確認し変更時のみ更新します。記録せず、離れると消えます。機密出力の場合は無効化してください。'),
   'ko': ('보기 메뉴',
          '- 사전 명령 표시줄 표시: 위쪽 사전 명령 필드를 표시하거나 숨깁니다.\n'
          '- 최근 명령 표시: 현재 탭의 전체 명령 표를 표시하거나 숨깁니다.\n'
@@ -318,7 +329,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          '자동 저장은 기본적으로 꺼져 있습니다. 파일을 선택하여 활성화하면 변경 사항이 자동 저장됩니다. 파일 충돌이나 오류가 발생하면 중지됩니다. 불러오기 또는 버리기는 기능을 끄며 '
          '파일은 유지됩니다. 재시작 후 초안을 수동으로 불러오세요. 탭 닫기, 작업 공간 변경, 종료 시 저장하지 않은 초안 손실을 경고합니다. 짧은 전송 중 다른 입력을 하지 마세요. '
          'Ctrl+C로 취소합니다. 준비된 텍스트가 남을 수 있으므로 Enter 전에 확인하세요. 비밀번호를 저장하지 마세요. 줄 끝은 LF로 통일되며 파일 최대 256 KiB, 전송 '
-         '최대 64 KiB입니다. 초안의 컨텍스트 메뉴는 ShellDeck에서 선택한 언어를 사용하며, 삭제는 선택한 텍스트만 지웁니다.'),
+         '최대 64 KiB입니다. 초안의 컨텍스트 메뉴는 ShellDeck에서 선택한 언어를 사용하며, 삭제는 선택한 텍스트만 지웁니다.'
+         '\n- 탭 활동 표시: 원하는 탭을 마우스 오른쪽 버튼으로 클릭하여 컨텍스트 메뉴에서 개별적으로 켜거나 끕니다. 새 탭과 개별 선택이 저장되지 않은 기존 탭은 비활성 상태입니다. 탭과 작업 공간을 복원할 때 선택이 유지됩니다. 탭 미리보기는 보기 메뉴에서 별도로 켭니다(기본값 끔). 애니메이션은 출력이 없어도 전경 명령 실행을 나타냅니다. 체크 또는 십자 표시는 확인된 Bash 결과, 노란 점은 숨겨진 탭의 새 출력입니다. 탭을 보면 완료와 새 출력을 확인 처리합니다. 상태 채널에는 PTY와 ShellDeck 프롬프트를 사용하는 로컬 Bash 재시작이 필요하며 다른 셸의 상태는 제한되거나 알 수 없습니다. 프롬프트 복귀 후 백그라운드 작업은 추적하지 않습니다. 마우스를 500 ms 올리면 탭 전환이나 입력 전송 없이 최대 24줄, 줄당 100자의 텍스트 미리보기가 표시됩니다. 초당 최대 4회 확인하고 변경 시 갱신합니다. 기록하지 않으며 벗어나면 사라집니다. 기밀 출력에는 미리보기를 끄세요.'),
   'nl': ('Menu Beeld',
          '- Vooropdrachtbalk tonen: toont of verbergt het bovenste veld voor de vooropdracht.\n'
          '- Recente opdrachten tonen: toont of verbergt de volledige opdrachttabel van het huidige tabblad.\n'
@@ -348,7 +360,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'terminalinvoer tijdens de korte overdracht; Ctrl+C annuleert. Er kan tekst achterblijven; '
          'controleer vóór Enter. Sla geen wachtwoorden op. Regeleinden LF; bestanden tot 256 KiB, overdracht '
          'tot 64 KiB. Het contextmenu van het concept gebruikt de gekozen ShellDeck-taal; Verwijderen wist '
-         'alleen de geselecteerde tekst.'),
+         'alleen de geselecteerde tekst.'
+         '\n- Activiteitsindicator tabbladen: klik met de rechtermuisknop op het gewenste tabblad om de indicator afzonderlijk in of uit te schakelen via het contextmenu. Nieuwe tabbladen en bestaande tabbladen zonder opgeslagen individuele keuze zijn inactief. De keuze blijft behouden bij het herstellen van tabbladen en werkruimten. Het miniatuurvoorbeeld blijft afzonderlijk inschakelbaar via Beeld (standaard uit). De animatie toont voorgrondopdrachten ook zonder uitvoer; een vink of kruis toont het bekende Bash-resultaat, een gele stip nieuwe uitvoer in een verborgen tab. De tab bekijken bevestigt voltooiing en uitvoer. Het statuskanaal vereist een herstart van lokale Bash met PTY en ShellDeck-prompt; andere shells hebben beperkte of onbekende status. Achtergrondtaken na terugkeer van de prompt worden niet gevolgd. Houd de muis 500 ms boven een tab voor een tekstminiatuur van maximaal 24 regels van 100 tekens, zonder tabwisseling of invoer. Controle maximaal vier keer per seconde, bijwerken bij verandering. Geen opnames; verdwijnt bij verlaten. Schakel uit bij vertrouwelijke uitvoer.'),
   'pl': ('Menu Widok',
          '- Pokaż pasek polecenia wstępnego: pokazuje lub ukrywa górne pole polecenia wstępnego.\n'
          '- Pokaż ostatnie polecenia: pokazuje lub ukrywa całą tabelę poleceń bieżącej karty.\n'
@@ -376,7 +389,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'lub wyjściu. Nie wpisuj dodatkowych danych podczas krótkiego przenoszenia; Ctrl+C anuluje. Może '
          'pozostać przygotowany tekst; sprawdź przed Enter. Nie zapisuj haseł. Końce wierszy LF; pliki do '
          '256 KiB, przeniesienie do 64 KiB. Menu kontekstowe szkicu używa języka wybranego w ShellDeck; '
-         'usuwany jest tylko zaznaczony tekst.'),
+         'usuwany jest tylko zaznaczony tekst.'
+         '\n- Wskaźnik aktywności kart: kliknij prawym przyciskiem żądaną kartę, aby włączyć lub wyłączyć wskaźnik osobno w menu kontekstowym. Nowe karty i istniejące bez zapisanego indywidualnego wyboru są nieaktywne. Wybór zostaje zachowany przy przywracaniu kart i obszarów roboczych. Miniaturę nadal włącza się oddzielnie w menu Widok (domyślnie wyłączona). Animacja oznacza polecenia pierwszoplanowe nawet bez danych wyjściowych; znacznik lub krzyżyk pokazuje znany wynik Bash, żółta kropka nowe dane w ukrytej karcie. Wyświetlenie karty potwierdza zakończenie i dane. Kanał stanu wymaga ponownego uruchomienia lokalnego Bash z PTY i monitem ShellDeck; inne powłoki mają ograniczony lub nieznany stan. Zadania w tle po powrocie monitu nie są śledzone. Po 500 ms nad kartą pojawia się miniatura tekstowa do 24 wierszy po 100 znaków bez zmiany karty lub wysłania danych. Kontrola do czterech razy na sekundę, aktualizacja przy zmianie. Bez nagrywania; znika po odsunięciu. Wyłącz dla poufnych danych.'),
   'ru': ('Меню «Вид»',
          '- Показать панель предварительной команды: показывает или скрывает верхнее поле предварительной '
          'команды.\n'
@@ -405,7 +419,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'вводите ничего во время короткой передачи; Ctrl+C отменяет. Подготовленный текст может остаться; '
          'проверьте перед Enter. Не сохраняйте пароли. Окончания строк LF; файлы до 256 KiB, передача до 64 '
          'KiB. Контекстное меню черновика использует выбранный язык ShellDeck; удаляется только выделенный '
-         'текст.'),
+         'текст.'
+         '\n- Индикатор активности вкладок: щёлкните правой кнопкой по нужной вкладке и включите или отключите его отдельно в контекстном меню. Новые вкладки и существующие без сохранённого индивидуального выбора неактивны. Выбор сохраняется при восстановлении вкладок и рабочих пространств. Миниатюра по-прежнему включается отдельно в меню «Вид» (по умолчанию выключена). Анимация показывает команды переднего плана даже без вывода; галочка или крест — известный результат Bash, жёлтая точка — новый вывод скрытой вкладки. Просмотр вкладки подтверждает завершение и вывод. Канал состояния требует перезапуска локального Bash с PTY и приглашением ShellDeck; для других оболочек состояние ограничено или неизвестно. Фоновые задачи после возврата приглашения не отслеживаются. Через 500 мс наведения появляется текстовая миниатюра до 24 строк по 100 символов без переключения или ввода. Проверка до четырёх раз в секунду, обновление при изменении. Без записи; исчезает при уходе курсора. Отключите для конфиденциального вывода.'),
   'sv': ('Menyn Visa',
          '- Visa förkommandofält: visar eller döljer det övre fältet för förkommandot.\n'
          '- Visa senaste kommandon: visar eller döljer hela kommandotabellen för den aktuella fliken.\n'
@@ -430,7 +445,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'vid stängning, byte av arbetsyta eller avslut. Mata inte in mer under den korta överföringen; '
          'Ctrl+C avbryter. Förberedd text kan finnas kvar; kontrollera före Enter. Spara inte lösenord. '
          'Radslut LF; filer upp till 256 KiB, överföring upp till 64 KiB. Utkastets snabbmeny använder valt '
-         'ShellDeck-språk; endast den markerade texten tas bort.'),
+         'ShellDeck-språk; endast den markerade texten tas bort.'
+         '\n- Aktivitetsindikator för flikar: högerklicka på önskad flik för att slå på eller av indikatorn individuellt i snabbmenyn. Nya flikar och befintliga flikar utan sparat individuellt val är inaktiva. Valet bevaras när flikar och arbetsytor återställs. Miniatyrförhandsvisningen aktiveras fortfarande separat under Visa (av som standard). Animationen visar förgrundskommandon även utan utdata; en bock eller ett kryss visar känt Bash-resultat, en gul punkt ny utdata i en dold flik. Att visa fliken kvitterar slutförande och utdata. Statuskanalen kräver omstart av lokal Bash med PTY och ShellDeck-prompt; andra skal har begränsad eller okänd status. Bakgrundsjobb efter att prompten återkommer följs inte. Håll pekaren över fliken i 500 ms för en textminiatyr med högst 24 rader à 100 tecken, utan flikbyte eller inmatning. Kontrolleras högst fyra gånger per sekund och uppdateras vid ändring. Ingen inspelning; försvinner när pekaren lämnar. Stäng av vid konfidentiell utdata.'),
   'th': ('เมนูมุมมอง',
          '- แสดงแถบคำสั่งล่วงหน้า: แสดงหรือซ่อนช่องคำสั่งล่วงหน้าด้านบน\n'
          '- แสดงคำสั่งล่าสุด: แสดงหรือซ่อนตารางคำสั่งทั้งหมดของแท็บปัจจุบัน\n'
@@ -455,7 +471,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'มีคำเตือนก่อนสูญเสียแบบร่างที่ยังไม่บันทึกเมื่อปิดแท็บ เปลี่ยนพื้นที่ทำงาน หรือออก '
          'ห้ามป้อนเพิ่มระหว่างการส่งช่วงสั้น ๆ ใช้ Ctrl+C เพื่อยกเลิก อาจมีข้อความเตรียมไว้เหลืออยู่ '
          'ให้ตรวจสอบก่อน Enter อย่าบันทึกรหัสผ่าน ปรับตัวจบบรรทัดเป็น LF ไฟล์ไม่เกิน 256 KiB ส่งไม่เกิน 64 '
-         'KiB เมนูบริบทของฉบับร่างใช้ภาษาที่เลือกใน ShellDeck คำสั่งลบจะลบเฉพาะข้อความที่เลือก'),
+         'KiB เมนูบริบทของฉบับร่างใช้ภาษาที่เลือกใน ShellDeck คำสั่งลบจะลบเฉพาะข้อความที่เลือก'
+         '\n- ตัวบ่งชี้กิจกรรมแท็บ: คลิกขวาที่แท็บที่ต้องการเพื่อเปิดหรือปิดเป็นรายแท็บในเมนูบริบท แท็บใหม่และแท็บเดิมที่ไม่มีการบันทึกตัวเลือกเฉพาะจะปิดอยู่ ตัวเลือกจะคงอยู่เมื่อกู้คืนแท็บและพื้นที่ทำงาน ภาพย่อแท็บยังเปิดแยกต่างหากจากเมนูมุมมอง (ปิดโดยค่าเริ่มต้น) ภาพเคลื่อนไหวแสดงคำสั่งเบื้องหน้าแม้ไม่มีผลลัพธ์ เครื่องหมายถูกหรือกากบาทแสดงผล Bash ที่ทราบ จุดสีเหลืองหมายถึงผลลัพธ์ใหม่ในแท็บที่ซ่อน การเปิดดูแท็บจะรับทราบการเสร็จสิ้นและผลลัพธ์ ช่องสถานะต้องเริ่ม Bash ในเครื่องใหม่โดยใช้ PTY และพรอมต์ ShellDeck เชลล์อื่นมีสถานะจำกัดหรือไม่ทราบ ไม่ติดตามงานเบื้องหลังหลังพรอมต์กลับมา วางเมาส์เหนือแท็บ 500 ms เพื่อดูภาพย่อข้อความสูงสุด 24 บรรทัด บรรทัดละ 100 อักขระ โดยไม่เปลี่ยนแท็บหรือส่งข้อมูลเข้า ตรวจไม่เกินสี่ครั้งต่อวินาทีและอัปเดตเมื่อเปลี่ยน ไม่บันทึกและหายไปเมื่อเมาส์ออก ปิดสำหรับผลลัพธ์ที่เป็นความลับ'),
   'tr': ('Görünüm menüsü',
          '- Ön komut çubuğunu göster: üstteki ön komut alanını gösterir veya gizler.\n'
          '- Son komutları göster: geçerli sekmenin komut tablosunun tamamını gösterir veya gizler.\n'
@@ -480,7 +497,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'kapatma, çalışma alanı değiştirme veya çıkışta kaydedilmemiş taslak kaybından önce uyarılır. Kısa '
          'aktarımda başka giriş yapmayın; Ctrl+C iptal eder. Hazırlanmış metin kalabilir; Enter öncesi '
          'kontrol edin. Parola kaydetmeyin. Satır sonları LF; dosya 256 KiB, aktarım 64 KiB üst sınır. '
-         'Taslağın bağlam menüsü ShellDeck’te seçilen dili kullanır; Sil yalnızca seçili metni kaldırır.'),
+         'Taslağın bağlam menüsü ShellDeck’te seçilen dili kullanır; Sil yalnızca seçili metni kaldırır.'
+         '\n- Sekme etkinlik göstergesi: istediğiniz sekmeye sağ tıklayıp bağlam menüsünden ayrı ayrı açın veya kapatın. Yeni sekmeler ve kaydedilmiş ayrı seçimi olmayan mevcut sekmeler etkin değildir. Sekmeler ve çalışma alanları geri yüklenirken seçim korunur. Küçük önizleme Görünüm menüsünden ayrı olarak açılmaya devam eder (varsayılan kapalı). Animasyon, çıktı olmasa da ön plan komutlarını gösterir; onay veya çarpı bilinen Bash sonucunu, sarı nokta gizli sekmedeki yeni çıktıyı gösterir. Sekmeyi görüntülemek tamamlanmayı ve çıktıyı onaylar. Durum kanalı için ShellDeck istemli yerel PTY Bash yeniden başlatılmalıdır; diğer kabukların durumu sınırlı veya bilinmiyor. İstem döndükten sonraki arka plan işleri izlenmez. Fareyi 500 ms sekmede tutunca sekme değiştirmeden veya girdi göndermeden en fazla 24 satır ve satır başına 100 karakterlik metin önizlemesi açılır. Saniyede en fazla dört kez kontrol edilir, değişince güncellenir. Kayıt yok; fare ayrılınca kaybolur. Gizli çıktılar için kapatın.'),
   'uk': ('Меню «Вигляд»',
          '- Показати панель попередньої команди: показує або приховує верхнє поле попередньої команди.\n'
          '- Показати останні команди: показує або приховує всю таблицю команд поточної вкладки.\n'
@@ -507,7 +525,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'простору або виходу. Не вводьте інші дані під час короткої передачі; Ctrl+C скасовує. '
          'Підготовлений текст може залишитися; перевірте перед Enter. Не зберігайте паролі. Кінці рядків LF; '
          'файли до 256 KiB, передача до 64 KiB. Контекстне меню чернетки використовує вибрану мову '
-         'ShellDeck; видаляється лише виділений текст.'),
+         'ShellDeck; видаляється лише виділений текст.'
+         '\n- Індикатор активності вкладок: клацніть правою кнопкою потрібну вкладку, щоб окремо увімкнути або вимкнути його в контекстному меню. Нові вкладки та наявні без збереженого індивідуального вибору неактивні. Вибір зберігається під час відновлення вкладок і робочих просторів. Мініатюра й надалі вмикається окремо в меню «Вигляд» (типово вимкнена). Анімація показує команди переднього плану навіть без виводу; позначка або хрестик — відомий результат Bash, жовта крапка — новий вивід прихованої вкладки. Перегляд вкладки підтверджує завершення й вивід. Канал стану потребує перезапуску локального Bash із PTY та запрошенням ShellDeck; інші оболонки мають обмежений або невідомий стан. Фонові завдання після повернення запрошення не відстежуються. Через 500 мс наведення з’являється текстова мініатюра до 24 рядків по 100 символів без перемикання чи введення. Перевірка до чотирьох разів на секунду, оновлення за зміни. Без запису; зникає при відведенні. Вимкніть для конфіденційного виводу.'),
   'vi': ('Menu Giao diện',
          '- Hiện thanh lệnh trước: hiện hoặc ẩn trường lệnh trước ở phía trên.\n'
          '- Hiện lệnh gần đây: hiện hoặc ẩn toàn bộ bảng lệnh của thẻ hiện tại.\n'
@@ -532,7 +551,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'chưa lưu khi đóng thẻ, đổi không gian làm việc hoặc thoát. Không nhập thêm trong lúc chuyển ngắn; '
          'Ctrl+C hủy. Có thể còn văn bản chuẩn bị; kiểm tra trước Enter. Không lưu mật khẩu. Chuẩn hóa cuối '
          'dòng LF; tệp tối đa 256 KiB, chuyển tối đa 64 KiB. Menu ngữ cảnh của bản nháp dùng ngôn ngữ đã '
-         'chọn trong ShellDeck; Xóa chỉ xóa văn bản được chọn.'),
+         'chọn trong ShellDeck; Xóa chỉ xóa văn bản được chọn.'
+         '\n- Chỉ báo hoạt động thẻ: nhấp chuột phải vào thẻ mong muốn để bật hoặc tắt riêng trong menu ngữ cảnh. Thẻ mới và thẻ hiện có chưa lưu lựa chọn riêng đều không hoạt động. Lựa chọn được giữ khi khôi phục thẻ và không gian làm việc. Hình thu nhỏ vẫn bật riêng trong menu Xem (mặc định tắt). Hoạt ảnh cho biết lệnh tiền cảnh ngay cả khi không có đầu ra; dấu tích hoặc dấu chéo cho biết kết quả Bash đã biết, chấm vàng báo đầu ra mới ở thẻ ẩn. Xem thẻ xác nhận hoàn thành và đầu ra. Kênh trạng thái yêu cầu khởi động lại Bash cục bộ với PTY và dấu nhắc ShellDeck; shell khác có trạng thái hạn chế hoặc không rõ. Không theo dõi tác vụ nền sau khi dấu nhắc trở lại. Di chuột 500 ms để xem hình thu nhỏ văn bản tối đa 24 dòng, mỗi dòng 100 ký tự mà không chuyển thẻ hoặc gửi nhập liệu. Kiểm tra tối đa bốn lần mỗi giây và cập nhật khi thay đổi. Không ghi lại; biến mất khi rời chuột. Tắt nếu đầu ra bí mật.'),
   'zh': ('视图菜单',
          '- 显示前置命令栏：显示或隐藏顶部的前置命令字段。\n'
          '- 显示最近命令：显示或隐藏当前标签页的整个命令表。\n'
@@ -550,7 +570,8 @@ SETTINGS_CHAPTERS = {'ansicht-menu': ('8d5d478ce38069f51a35f6959d2e6cae79a463394
          'Bash；更新后重新启动 Bash。可选择将启用的预命令作为同一代码块的首部分执行。传送后手动 Enter 遵循正常的预命令设置。经典输入框仅支持传送；其他 shell 请复制或保存 UTF-8 '
          '文件。保存旁的自动保存默认关闭。选择文件即可启用，修改会自动保存。文件冲突或错误会停止自动保存。加载或丢弃草稿会关闭该功能，文件仍保留。重启后请手动加载草稿。关闭标签页、切换工作区或退出时，会在未保存草稿丢失前提示。短暂传送期间不要输入其他终端内容；Ctrl+C '
          '取消。可能残留已准备文本，按 Enter 前请检查。不要保存密码。换行统一为 LF；文件最大 256 KiB，传送最大 64 KiB。 草稿的右键菜单使用 ShellDeck '
-         '中所选语言；删除仅移除选中的文本。')}),
+         '中所选语言；删除仅移除选中的文本。'
+         '\n- 标签页活动指示器：右键单击所需标签页，在其上下文菜单中单独启用或禁用。新标签页和未保存单独选择的现有标签页默认不启用。恢复标签页和工作区时会保留选择。缩略预览仍在视图菜单中单独启用（默认关闭）。动画指示前台命令，即使没有输出；勾号或叉号表示已知的 Bash 退出结果，黄色圆点表示隐藏标签页的新输出。查看标签页即确认完成和新输出。状态通道需要重启使用 PTY 和 ShellDeck 提示符的本地 Bash；其他 shell 状态有限或未知。提示符返回后的后台任务不跟踪。悬停 500 ms 可显示最多 24 行、每行 100 字符的文本缩略预览，不切换标签页或发送输入。每秒最多检查四次，变化时更新。不记录，移开鼠标即消失。机密输出请关闭预览。')}),
  'einstellungen-menu': ('50c5a92d7c54bf1ed58f2f1e108839423cd51775346d4de1c156d24a8e2aa1db',
                         {'en': ('Settings menu',
                                 '- Default settings groups the permanently saved app defaults: font, color '

@@ -27,6 +27,7 @@ def normalize_workspace(value: Any) -> Dict[str, Any]:
             normalized_tabs.append({
                 "shell_type": _clean_text(item.get("shell_type")) or "cmd",
                 "terminal_engine": _clean_terminal_engine(item.get("terminal_engine")),
+                "tab_activity_enabled": item.get("tab_activity_enabled") is True,
                 "terminal_view_mode": terminal_view_mode,
                 "title": _clean_text(item.get("title")),
                 "working_directory": _clean_text(item.get("working_directory")),

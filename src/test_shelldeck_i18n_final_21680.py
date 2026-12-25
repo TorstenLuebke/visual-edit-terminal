@@ -70,8 +70,8 @@ def direct_contracts():
             assert len(call.args) <= 2 and not any(kw.arg is None for kw in call.keywords), row
             kwargs = {kw.arg for kw in call.keywords} - {'language'}
             result.append((name, keys, kwargs, row['file'], row['scope']))
-    assert len(candidates) == 549
-    assert len(result) == 557
+    assert len(candidates) == 552
+    assert len(result) == 560
     assert sum(dynamic.values()) == 4
     return result
 

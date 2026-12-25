@@ -2039,6 +2039,7 @@ class ShellDeckTerminalWidget(QWidget):
         value = self.prepare_terminal_output_for_display(text)
         if not value:
             return
+        self._tab_output_revision = getattr(self, "_tab_output_revision", 0) + 1
         qcolor = QColor(color) if color is not None else self.terminal_stdout_color()
         if len(value) >= TERMINAL_OUTPUT_LARGE_CHUNK_CHARS or self._output_queue:
             self.suspend_terminal_highlighter_for_bulk_output()
@@ -8202,6 +8203,7 @@ class ShellDeckTerminalWidget(QWidget):
             if callable(switch):
                 switch()
         if getattr(self, "real_terminal_active", False) and self.terminal_grid is not None:
+            self._tab_output_revision = getattr(self, "_tab_output_revision", 0) + 1
             self.terminal_grid.feed(raw)
             self.sync_shelldeck_venv_badge_from_terminal_prompt()
             self._reset_mouse_modes_at_shell_prompt()
@@ -8267,6 +8269,7 @@ class ShellDeckTerminalWidget(QWidget):
             if callable(switch):
                 switch()
         if getattr(self, "real_terminal_active", False) and self.terminal_grid is not None:
+            self._tab_output_revision = getattr(self, "_tab_output_revision", 0) + 1
             self.terminal_grid.feed(raw)
             self.sync_shelldeck_venv_badge_from_terminal_prompt()
             self._reset_mouse_modes_at_shell_prompt()
