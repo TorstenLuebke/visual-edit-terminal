@@ -886,4 +886,16 @@ for code, (_, values) in ROWS.items():
     values.update(dict(zip(ZOOM_KEYS, row[:-1])))
     values["help.language_body"] += "\n\n" + row[-1]
 
+from shelldeck_i18n_editor import EDITOR_KEYS, EDITOR_ROWS
+
+if set(EDITOR_ROWS) != set(ROWS):
+    raise ValueError("Invalid editor language coverage")
+for code, (_, values) in ROWS.items():
+    labels, help_text = EDITOR_ROWS[code]
+    row = labels.split("|")
+    if len(row) != len(EDITOR_KEYS) or values.keys() & set(EDITOR_KEYS):
+        raise ValueError(f"Invalid editor translations: {code}")
+    values.update(dict(zip(EDITOR_KEYS, row)))
+    values["help.language_body"] += "\n\n" + help_text
+
 KEYS = tuple(ROWS["de"][1])

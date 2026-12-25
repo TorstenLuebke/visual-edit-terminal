@@ -59,14 +59,20 @@ def direct_contracts():
                                and scanner.call_name(n.func) == '_bash_click_status']
                     assert callers
                     keys = {ast.literal_eval(n.args[0]) for n in callers}
+                elif scope == ('src/shelldeck_command_editor.py', 'CommandEditorPanel.set_status', 'translate'):
+                    tree = ast.parse((ROOT / row['file']).read_text(encoding='utf-8'))
+                    value = next(n.value for n in tree.body if isinstance(n, ast.Assign)
+                                 and any(isinstance(t, ast.Name) and t.id == 'EDITOR_STATUS_KEYS' for t in n.targets))
+                    keys = ast.literal_eval(value.args[0])
+                    assert 'key in EDITOR_STATUS_KEYS' in ast.unparse(function_nodes('shelldeck_command_editor.py', 'set_status'))
                 else:
                     pytest.fail(f'Unreviewed dynamic direct translation: {scope}')
             assert len(call.args) <= 2 and not any(kw.arg is None for kw in call.keywords), row
             kwargs = {kw.arg for kw in call.keywords} - {'language'}
             result.append((name, keys, kwargs, row['file'], row['scope']))
-    assert len(candidates) == 514
-    assert len(result) == 522
-    assert sum(dynamic.values()) == 3
+    assert len(candidates) == 549
+    assert len(result) == 557
+    assert sum(dynamic.values()) == 4
     return result
 
 

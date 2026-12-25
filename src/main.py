@@ -343,6 +343,9 @@ class TerminalWindow(QMainWindow):
         self.real_terminal_view_action.setCheckable(True)
         self.real_terminal_view_action.triggered.connect(self.set_current_real_terminal_mode)
         self.view_menu.addAction(self.real_terminal_view_action)
+        self.command_editor_action = QAction(translate("editor.title", self.ui_language), self)
+        self.command_editor_action.triggered.connect(self.open_current_command_editor)
+        self.view_menu.addAction(self.command_editor_action)
         self.view_menu.addSeparator()
 
         self.view_single_action = QAction("Einzelansicht", self)
@@ -540,6 +543,7 @@ class TerminalWindow(QMainWindow):
             ("menu.profiles", self.profiles_menu.setTitle),
             ("menu.workspaces", self.workspaces_menu.setTitle),
             ("menu.view", self.view_menu.setTitle),
+            ("editor.title", self.command_editor_action.setText),
             ("menu.settings", settings_menu.setTitle),
             ("menu.ai", self.ai_menu.setTitle),
             ("menu.help", help_menu.setTitle),
@@ -2809,6 +2813,8 @@ class TerminalWindow(QMainWindow):
         self.active_tab_widget = self.tab_widget
 
     def load_workspace(self, workspace):
+        if not all(tab.confirm_editor_discard() for _, _, tab in self.all_terminal_tabs()):
+            return
         workspace = normalize_workspace(workspace)
         self.active_workspace_name = str(workspace.get("name", "") or "").strip()
         self.default_start_directory = workspace.get("default_start_directory", "")
@@ -3024,6 +3030,8 @@ class TerminalWindow(QMainWindow):
             return
         tab = tab_widget.widget(index)
         if isinstance(tab, TerminalTab):
+            if not tab.confirm_editor_discard():
+                return
             # Ein blosses stop_process() markiert den Tab nicht als geschlossen.
             # Verzoegerte Qt-Timer koennten sonst noch darauf zugreifen.
             tab._cleanup_terminal_on_exit()
@@ -3036,11 +3044,23 @@ class TerminalWindow(QMainWindow):
         elif tab_widget.count() == 0 and self.active_tab_widget is tab_widget:
             self.active_tab_widget = self.tab_widget
 
+    def open_tab_command_editor(self, tab_widget, tab):
+        if tab_widget.indexOf(tab) >= 0:
+            tab_widget.setCurrentWidget(tab)
+            self.active_tab_widget = tab_widget
+            tab.open_command_editor()
+
     def show_tab_context_menu(self, pos, tab_widget=None):
         tab_widget = tab_widget or getattr(self, "active_tab_widget", None) or self.tab_widget
         self.active_tab_widget = tab_widget
         menu = QMenu(self)
         language = self.ui_language
+        clicked_index = tab_widget.tabBar().tabAt(pos)
+        clicked_tab = tab_widget.widget(clicked_index) if clicked_index >= 0 else None
+        if isinstance(clicked_tab, TerminalTab):
+            menu.addAction(translate("editor.title", language),
+                           lambda: self.open_tab_command_editor(tab_widget, clicked_tab))
+            menu.addSeparator()
         new_tab_action = QAction(translate("file.new", language), menu)
         new_tab_action.triggered.connect(self.new_tab)
         menu.addAction(new_tab_action)
@@ -3131,6 +3151,11 @@ class TerminalWindow(QMainWindow):
             tab.clear_terminal_output()
             self.show_status(translate("status.output_cleared", getattr(self, "ui_language", "de")))
 
+    def open_current_command_editor(self):
+        tab = self.current_terminal()
+        if isinstance(tab, TerminalTab):
+            tab.open_command_editor()
+
     def update_view_menu_state(self):
         dock = getattr(self, "quick_commands_dock", None)
         if dock is not None:
@@ -3142,6 +3167,8 @@ class TerminalWindow(QMainWindow):
         tab = self.current_terminal()
         is_terminal = isinstance(tab, TerminalTab)
         classic_history = bool(is_terminal and not tab.process_uses_pty_engine())
+        if hasattr(self, "command_editor_action"):
+            self.command_editor_action.setEnabled(is_terminal)
         if hasattr(self, "command_task_panel_action"):
             self.command_task_panel_action.setEnabled(classic_history)
             self.command_task_panel_action.setChecked(bool(classic_history and getattr(tab, "command_task_panel_visible", True)))
@@ -5396,6 +5423,7 @@ Ansicht-Menü
 - Aktuellen Tab in nächste Ansicht verschieben: verschiebt den aktiven Tab zyklisch in den nächsten Bereich.
 - Aktuellen Tab entkoppeln: verschiebt den Tab in ein separates Fenster.
 - Aktuellen Tab wieder ins Hauptfenster koppeln: holt einen entkoppelten Tab zurück.
+- Befehlseditor: Ansicht → Befehlseditor oder Rechtsklick im Terminal bzw. auf einen Tab. Enter erzeugt eine neue Zeile; Übernehmen bereitet Eingaben ohne Ausführung vor. Ausführen benötigt eine ausdrückliche Bestätigung und eine freie lokale Bash mit ShellDeck-Prompt, PTY und VT; Bash nach dem Update neu starten. Der aktivierte Vorbefehl kann auf Wunsch als erster Teil desselben Blocks ausgeführt werden. Nach Übernehmen gilt bei manuellem Enter die normale Vorbefehlseinstellung. Im klassischen Eingabefeld ist nur Übernehmen möglich; bei anderen Shells Entwurf kopieren oder als UTF-8-Datei speichern. Automatisch speichern neben Speichern ist zunächst aus. Beim Aktivieren eine Datei wählen; Änderungen werden automatisch gespeichert. Bei Dateikonflikt oder Fehler stoppt die Funktion. Beim Laden oder Verwerfen wird sie ausgeschaltet; die Datei bleibt erhalten. Nach Neustart den Entwurf manuell laden. Beim Schließen eines Tabs, Wechseln des Workspace oder Beenden wird vor Verlust eines ungespeicherten Entwurfs gewarnt. Während der kurzen Übergabe keine weiteren Terminaleingaben; Strg+C bricht ab. Ein abgebrochener Transfer kann vorbereiteten Text hinterlassen; vor Enter prüfen. Keine Passwörter in Entwürfen speichern. Zeilenenden werden zu LF normalisiert; Dateien bis 256 KiB, Übergabe bis 64 KiB. Das Kontextmenü im Entwurf verwendet die gewählte ShellDeck-Sprache; Löschen entfernt nur den markierten Text.
 
 Einstellungen-Menü
 - Standardeinstellungen bündelt die dauerhaft gespeicherten App-Vorgaben: Schriftart, Farbschema und Design, Standardbefehl und Startordner, History und Scrollback, Vorbefehl, Profil-/Workspace-Übernahme, Systemintegration, KI-Menü sowie Shell, Engine, Terminalmodus und Startansicht für neue Tabs.
@@ -6103,6 +6131,9 @@ Hinweise
 
 
     def closeEvent(self, event):
+        if not all(tab.confirm_editor_discard() for _, _, tab in self.all_terminal_tabs()):
+            event.ignore()
+            return
         # Ein eigenstaendiges Handbuch darf ShellDeck nicht am Beenden hindern.
         if self._help_window is not None:
             self._help_window.close()

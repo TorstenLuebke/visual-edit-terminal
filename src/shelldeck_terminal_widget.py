@@ -1925,6 +1925,22 @@ class ShellDeckTerminalWidget(QWidget):
                 and self.process.waitForStarted(2000)):
             self.run_startup_command(self.window.default_command)
 
+    def open_command_editor(self):
+        """One lazy editor per tab; closing the panel does not discard its draft."""
+        if getattr(self, "_terminal_cleaned_up", False):
+            return
+        panel = getattr(self, "command_editor", None)
+        if panel is None:
+            from shelldeck_command_editor import CommandEditorPanel
+            panel = self.command_editor = CommandEditorPanel(self)
+            self.layout().addWidget(panel)
+        panel.show()
+        panel.editor.setFocus()
+
+    def confirm_editor_discard(self):
+        panel = getattr(self, "command_editor", None)
+        return panel is None or panel.confirm_discard()
+
     def terminal_stdout_color(self):
         return QColor(self.window.terminal_color("stdout", "#FFFFFF"))
 
@@ -3146,6 +3162,9 @@ class ShellDeckTerminalWidget(QWidget):
         return found
 
     def send_control_character(self, byte_value):
+        panel = getattr(self, "command_editor", None)
+        if panel is not None and panel.cancel_pending() and bytes(byte_value) != b"\x03":
+            return False
         process = getattr(self, "process", None)
         if process is None or process.state() != QProcess.ProcessState.Running:
             self.window.show_status(translate("status.no_process", getattr(getattr(self, "window", None), "ui_language", "de")))
@@ -3182,6 +3201,9 @@ class ShellDeckTerminalWidget(QWidget):
         interactive command. It deliberately bypasses the lower input field and
         the normal command history/task path.
         """
+        panel = getattr(self, "command_editor", None)
+        if panel is not None and panel.cancel_pending():
+            return
         if self.process and self.process.state() == QProcess.ProcessState.Running:
             self.process.write(b"\n")
             self.process.waitForBytesWritten(1000)
@@ -3246,6 +3268,8 @@ class ShellDeckTerminalWidget(QWidget):
         """Append shared history/search/export and tab actions to VT menu."""
         grid = self.terminal_grid
         language = getattr(self.window, "ui_language", "de")
+        menu.addAction(translate("editor.title", language), self.open_command_editor)
+        menu.addSeparator()
         menu.addAction(translate("vt.copy_all", language), grid.copy_all_output)
         menu.addAction(translate("vt.copy_clean", language),
                        lambda: self.copy_vt_text(clean=True, selected=True)).setEnabled(grid.has_selection())
@@ -3286,6 +3310,8 @@ class ShellDeckTerminalWidget(QWidget):
         apply_ui_direction(menu, language)
 
         menu.setToolTipsVisible(True)
+        menu.addAction(translate("editor.title", language), self.open_command_editor)
+        menu.addSeparator()
         if sender is self.output_area:
             copy_action = QAction(translate("classic.copy", language), menu)
             copy_action.setToolTip(translate("terminal.tip_copy_output", language))
@@ -4997,6 +5023,9 @@ class ShellDeckTerminalWidget(QWidget):
 
     def _reset_shell_transient_state(self):
         """Alte Echo-/Interaktionspuffer niemals in eine neue Shell übernehmen."""
+        panel = getattr(self, "command_editor", None)
+        if panel is not None:
+            panel.cancel_pending()
         self._awaiting_command_completion = False
         self._last_sent_shell_command = ""
         self._pending_pty_command_echoes = []
@@ -5341,6 +5370,9 @@ class ShellDeckTerminalWidget(QWidget):
         if getattr(self, "_terminal_cleaned_up", False):
             return
         self._terminal_cleaned_up = True
+        panel = getattr(self, "command_editor", None)
+        if panel is not None:
+            panel.cancel_pending()
         for timer_name in ("_prompt_label_refresh_timer", "_task_output_refresh_timer",
                            "_qprocess_output_timer", "_terminal_resize_timer", "_assist_timer",
                            "_auto_vt_timer"):
@@ -5368,6 +5400,9 @@ class ShellDeckTerminalWidget(QWidget):
     def closeEvent(self, event):
         # Auch eingebettet sicher aufraeumen, falls dieses Widget als eigenes
         # Fenster/Tab geschlossen wird.
+        if not getattr(self, "_terminal_cleaned_up", False) and not self.confirm_editor_discard():
+            event.ignore()
+            return
         self._cleanup_terminal_on_exit()
         super().closeEvent(event)
 
@@ -6181,6 +6216,9 @@ class ShellDeckTerminalWidget(QWidget):
         refresh_assist = getattr(self, "refresh_assist_language", None)
         if callable(refresh_assist):
             refresh_assist()
+        panel = getattr(self, "command_editor", None)
+        if panel is not None:
+            panel.refresh_language()
 
     def refresh_client_language(self):
         if not self.client_mode_active:
@@ -6892,6 +6930,9 @@ class ShellDeckTerminalWidget(QWidget):
             )
 
     def send_interactive_input(self, answer):
+        panel = getattr(self, "command_editor", None)
+        if panel is not None and panel.cancel_pending():
+            return
         if self.process is None or self.process.state() != QProcess.ProcessState.Running:
             self.output_area.append("\n" + translate("process_ui.input_not_sent", getattr(getattr(self, "window", None), "ui_language", "de")) + "\n")
             self.reset_interaction_prompt_mode()
@@ -7028,6 +7069,9 @@ class ShellDeckTerminalWidget(QWidget):
         return True
 
     def write_shell_command(self, command):
+        panel = getattr(self, "command_editor", None)
+        if panel is not None and panel.cancel_pending():
+            return
         if (getattr(self, "_qprocess_bash_batch", False)
                 and getattr(self, "_batch_shell_lost_state", False)):
             self.queue_terminal_output(
@@ -7116,6 +7160,9 @@ class ShellDeckTerminalWidget(QWidget):
         self._schedule_shell_callback(300, self.refresh_process_input_mode_hint)
 
     def execute_command(self):
+        panel = getattr(self, "command_editor", None)
+        if panel is not None and panel.cancel_pending():
+            return
         command_text = self.input_line.toPlainText().strip()
         # A finished command can leave the input in "Antwort an laufenden
         # Prozess" mode if its last prompt was queued during the UI update.
@@ -7996,6 +8043,12 @@ class ShellDeckTerminalWidget(QWidget):
             audit.record(bytes_count=len(bytes(data)), status="no_writer")
             return
         payload = bytes(data)
+        panel = getattr(self, "command_editor", None)
+        if panel is not None and panel.cancel_pending() and payload != b"\x03":
+            # Never race another key against a pending editor accept. Ctrl+C
+            # may still cancel a staged line; other input can be retried.
+            audit.record(bytes_count=len(payload), status="editor_cancelled")
+            return
         # Echt-Terminal nutzt den Bash-Readline-Hook. Qt darf Enter niemals
         # blind in "Vorbefehl + Nutzereingabe" umwandeln: Im Vordergrund kann
         # ein Editor, eine Passwortabfrage oder ein anderes Programm lesen.
@@ -8515,6 +8568,10 @@ class ShellDeckTerminalWidget(QWidget):
             " background-color: #1E7FCC;"
             "}"
         )
+        panel = getattr(self, "command_editor", None)
+        if panel is not None:
+            panel.editor.setStyleSheet(self.input_line.styleSheet())
+            panel.editor.setFont(self.window.terminal_font)
         # Das echte VT-Grid (falls aktiv) an dieselben Themefarben koppeln.
         self._apply_theme_to_grid()
 
@@ -8598,6 +8655,9 @@ class ShellDeckTerminalWidget(QWidget):
 
     def send_text(self, text):
         """Sendet Text roh an den laufenden Prozess (ohne implizites Enter)."""
+        panel = getattr(self, "command_editor", None)
+        if panel is not None and panel.cancel_pending():
+            return
         payload = str(text or "")
         if not payload:
             return

@@ -50,14 +50,15 @@ def bound_action_keys():
 
 def test_all_reviewed_actions_have_actual_constructor_and_catalog_evidence():
     reviewed = [row for row in records() if row['status'] == 'action_reviewed']
-    assert len(reviewed) == 141
+    assert len(reviewed) == 143
     assert Counter(row['scope'] for row in reviewed) == {
-        'TerminalWindow.__init__': 61, 'TerminalWindow.rebuild_move_view_menu': 2,
+        'TerminalWindow.__init__': 62, 'TerminalWindow.rebuild_move_view_menu': 2,
         'TerminalWindow.rebuild_saved_paths_menu': 10, 'TerminalWindow.rebuild_profiles_menu': 6,
         'TerminalWindow.rebuild_workspaces_menu': 5, 'TerminalWindow.show_tab_context_menu': 10,
         'TerminalWindow.rebuild_new_backend_tab_menu': 2, 'CommandHistoryDialog.show_context_menu': 1,
         'ShellDeckTerminalWidget.show_terminal_context_menu': 31,
         'ShellDeckTerminalWidget.show_command_task_context_menu': 13,
+        'CommandEditorPanel.create_editor_context_menu': 1,
     }
     pane_order = scope_ast('src/main.py', 'TerminalWindow.view_mode_pane_order')
     pane_keys = {'view.' + item.value for ret in ast.walk(pane_order) if isinstance(ret, ast.Return)
@@ -69,6 +70,8 @@ def test_all_reviewed_actions_have_actual_constructor_and_catalog_evidence():
         names = {row['expression']}
         if row['scope'] == 'CommandHistoryDialog.show_context_menu':
             names = {'load_action', 'copy_action', 'delete_action', 'delete_filtered_action'}
+        if row['scope'] == 'CommandEditorPanel.create_editor_context_menu':
+            names = {'undo', 'redo', 'cut', 'copy', 'paste', 'delete', 'select_all'}
         labels = constructor_labels(node, names)
         assert labels and row['action_labels'] == [ast.unparse(label) for label in labels]
         expected = set().union(*(keys_in(label) for label in labels))

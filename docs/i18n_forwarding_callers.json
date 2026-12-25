@@ -977,6 +977,24 @@
       "fingerprint": "4cd1a8e8c408925af0496aa5edb3fc6fd4ededb280ae485064d37d4ae0eed052"
     },
     {
+      "file": "src/shelldeck_command_editor.py",
+      "scope": "CommandEditorPanel.confirm_discard",
+      "expression": "localized_question(self, translate('editor.title', language), translate('editor.confirm_discard', language), language)",
+      "fingerprint": "1a69be0fc40b17d173b83d7c81f01eeae2a506c190c4df452ecbf3569143b9ee"
+    },
+    {
+      "file": "src/shelldeck_command_editor.py",
+      "scope": "CommandEditorPanel.discard",
+      "expression": "localized_question(self, translate('editor.title', self.language()), translate('editor.confirm_discard', self.language()), self.language())",
+      "fingerprint": "eea9d8ef139bbb4474ba1aa38877d6c30df28fe2fab0e90b448e65809ab3b304"
+    },
+    {
+      "file": "src/shelldeck_command_editor.py",
+      "scope": "CommandEditorPanel.run",
+      "expression": "localized_question(self, translate('editor.title', language), message, language)",
+      "fingerprint": "5b2e656a5330794fbdf03bc7fc2e62c9c760128d58cc8b90f82a2fe9dea377dc"
+    },
+    {
       "file": "src/shelldeck_terminal_grid.py",
       "scope": "TerminalGridView.save_vt_diagnostic",
       "expression": "localized_question(self, translate('diag.snapshot_privacy', language), translate('diag.snapshot_consent', language), language, default_no=True, warning=True)",

@@ -1,4 +1,157 @@
-# ShellDeck – aktueller Projektstand vom 24.12.2026
+# ShellDeck – aktueller Projektstand vom 25.12.2026
+
+## Aktueller Arbeitsauftrag (Vorrang vor der nachfolgenden Historie)
+
+- Bestätigte lokale Abschlussabnahme: **2.16.103 / 055–058**, 25.12.2026.
+  Patchinstallation und SHA-256-Integrität bestanden. 46 Manifest-Testdateien,
+  1013 bestandene Tests einschließlich erfasster Untertests, 0 fehlgeschlagen,
+  0 Testfehler, 0 übersprungen; 23,89 s. Prüfbericht:
+  `manifest_test_2ba87e1304284d72bcf6bb668fe27be7.json` (Screenshot-Nachweis).
+- Anwender bestätigt ausdrücklich: automatische Speicherung nach Dateiauswahl
+  und Änderungen, Deaktivierung ohne weitere Dateiänderungen, getrennte
+  Einstellungen je Tab sowie Ablehnung der Editor-Ausführung während `sleep 30`.
+  Screenshot zeigt erhaltenen Entwurf und Ablehnungsmeldung. Hilfe-Suche nach
+  Befehlseditor liefert zwei Themen; keine vollständige manuelle Sprach-/Hilfe-
+  abnahme behauptet. Frühere bestätigte Editor- und Kontextmenüabnahmen gelten.
+- **Entwicklungsziel 3 im vereinbarten Ubuntu-/Bash-Umfang abgeschlossen.**
+  Weitere native Shell-Adapter (Zsh, Fish, PowerShell, CMD), Windows-/macOS-
+  Abnahmen und nicht ausdrücklich manuell bestätigte Sonderfälle verbleiben
+  in der späteren Restabnahme. Keine ungesicherte direkte Ausführung freigeben.
+- Patch 059 dokumentiert ausschließlich diese Abnahme und den Übergang;
+  Version 2.16.103 bleibt unverändert. Kein neuer Funktionscode, keine Änderung
+  an Tests oder integrierter Hilfe. Commit und Push nach Anwendung ausdrücklich
+  vorgesehen, danach vollständigen aktuellen Git-ZIP-Export mit Referenzdateien
+  sichern. Commit/Push und Anwendung von 059 sind noch nicht bestätigt.
+- Nächster aktiver Abschnitt nach Sicherung: **Ziel 4 – erweiterte Tastatur- und
+  Mausbedienung**, einschließlich 4a Tab-Aktivitätsanzeige und 4b Mouseover-
+  Live-Miniaturansicht gemäß dem weiter unten dokumentierten Anwenderauftrag.
+  Status zuverlässig aus Shell-/Prozessinformationen ableiten, unbekannte
+  Zustände kennzeichnen, keine dauernden Aufnahmen inaktiver Tabs, beide
+  Funktionen separat deaktivierbar; keine neuen Pflichtabhängigkeiten.
+  Bestehende Eingabe-, Prozess- und Datenschutzsicherungen erhalten; UI und
+  Hilfe in 22 Sprachen, Leistungsmessung und geeignete Regressionen einplanen.
+  Ziel 5 und 6 folgen danach. Nächste globale Patchnummer **060**,
+  nächste funktionale Zielversion 2.16.104. Ziel 3: keine weiteren Patches im
+  bestätigten Umfang erforderlich; gesonderte native Restaufgaben bleiben offen.
+
+## Historischer Arbeitsauftrag zur Serie 055–058
+
+- Lokal bestätigt: 2.16.102, Serie 053–054, 46 Testdateien, 989 bestanden,
+  0 fehlgeschlagen, 0 Testfehler, 0 übersprungen (23,24 s), Patchinstallation
+  und SHA-256-Integrität bestanden. Kontextmenü auf Deutsch, Persisch und
+  Koreanisch einschließlich RTL-Ausrichtung in Screenshots bestätigt.
+- Anwenderauftrag: verbleibende Editorarbeiten in einer Serie bündeln,
+  automatische Entwurfsspeicherung direkt neben Speichern aktivierbar,
+  anschließend erst bei bestätigter Abnahme committen und zu Ziel 4 wechseln.
+- Lieferung 2.16.103 / 055–058: je Tab freiwillige, standardmäßig deaktivierte
+  automatische Speicherung in ausdrücklich ausgewählte UTF-8-Datei, 750 ms
+  Entprellung, letzte Speicherung vor regulärem Schließen, Konflikt-/Fehlerstopp,
+  Abschalten bei Laden/Verwerfen; kein automatisches Schreiben in Sitzungsdaten,
+  kein Wiederladen beim Neustart. Speichern/Laden und Editorübergabe bleiben
+  unabhängig. Hilfe und Oberfläche in 22 Sprachen; erweiterte Regressionen.
+- Sichere direkte Ausführung in weiteren nativen Shells ist nicht implementiert:
+  hier fehlen Zsh, Fish, PowerShell und native Windows/macOS-Umgebungen. Keine
+  Freigabe ohne nachgewiesene Shell-spezifische Eingabepufferprüfung. Negative
+  Tests sichern ab, dass unbestätigte Backends keine automatischen Befehle
+  erhalten. Klassisches Vorbereiten, Kopieren und Datei stehen wie bisher zur
+  Verfügung. Native Adapter bleiben als offene Restaufgabe; der Anwender kann
+  nach Abnahme den Ubuntu-/Bash-Umfang abschließen und diese separat einplanen.
+- Manifestregression auf Python 3.13: 46 Testdateien, 871 bestanden, 11
+  bestandene Untertests, 0 fehlgeschlagen, 142 übersprungen (25,44 s).
+  Python-3.12-Grammatikprüfung für 367 Dateien und Python-Syntaxcheck bestanden.
+  24 zusätzliche Testfälle, davon 20 ausgeführt, vier Qt-abhängig.
+- Keine neue Pflichtabhängigkeit. PySide6 und pyte fehlen im Prüfhost; die
+  GUI- und Native-Abnahmen sind lokal erforderlich. Ziel 3 bleibt bis zur
+  bestätigten Abnahme aktiv, kein Commit vor der Bestätigung. Siehe
+  docs/befehlseditor_216101.md für Prüfablauf und Grenzen. Nächste Patchnummer 059.
+
+## Historischer Arbeitsauftrag zur Serie 053–054
+
+- Bestätigte lokale Abnahme der Serie 045–052, Version 2.16.101:
+  46 Testdateien, 985 bestandene Tests, 0 fehlgeschlagen, 0 Testfehler,
+  0 übersprungen, 21,87 s; Patchinstallation und SHA-256-Integrität bestanden.
+  Anwender bestätigt Enter ohne Ausführung, Tabwechsel und Wiederöffnen mit
+  erhaltenem Entwurf, Übernahme ohne Ausführung, Strg+C, bestätigte Ausführung
+  sowie Speichern/Laden einschließlich Einrückungen. Der Prozessschutz bei
+  laufendem Vordergrundprozess wurde nicht ausdrücklich praktisch bestätigt.
+- Befund: englisches Qt-Standardkontextmenü im Befehlseditor trotz deutscher
+  ShellDeck-Sprache. 053 ersetzt dieses durch die sieben explizit übersetzten
+  Aktionen, mit Sprachwechsel beim nächsten Öffnen, RTL-Menüausrichtung,
+  zustandsabhängiger Aktivierung und Plattform-Standardtastenkürzeln.
+  Löschen betrifft ausschließlich die Auswahl im Entwurf. Keine Änderungen
+  an Readline, PTY, Ausführungs- oder Entwurfsspeicherlogik. Hilfe und
+  i18n-Quellnachweise in allen 22 Sprachen fortgeschrieben. Vier weitere
+  Testfälle in vorhandener GUI-Testdatei, bisherige Prüfungen beibehalten.
+- Gezielter Prüflauf der Korrektur: 280 bestanden, 8 übersprungen, 0 fehlgeschlagen
+  (16,70 s); Qt-/GUI-Abnahme auf Anwenderseite erforderlich. Kein neuer
+  Laufzeitbedarf. Zielversion **2.16.102, Serie 053–054**; noch nicht installiert.
+- Ziel 3 bleibt aktiv: Kontextmenü, Prozessschutz praktisch abnehmen; sichere
+  weitere Shell-Adapter gesondert beurteilen, automatische Entwurfsspeicherung
+  nicht ungefragt einführen. Danach Ziel 4 einschließlich animierter
+  Tab-Aktivitätsanzeige und Mouseover-Live-Miniaturansicht. Nächste Patchnummer 055.
+
+## Historischer Arbeitsauftrag zur Serie 045–052
+
+- Gesicherter Ausgangsstand: `visual-edit-terminal_GIT_ZIP_20261225-082237.zip`,
+  HEAD `a5dad508fbc713eba5bbb4793f9f73643db56f78`, 442/442 Dateiprüfsummen korrekt,
+  Version 2.16.100 mit Abschluss-Patch 044. Anwenderabnahme: 936 bestandene
+  Tests, 0 Fehler, 0 übersprungen (41 Testdateien, 19,23 s). Ziel 2 im
+  bestätigten Ubuntu-/Bash-Umfang abgeschlossen. Restprüfungen bleiben offen.
+- Neue Lieferung: **2.16.101, Patchserie 045–052** als ein zusammenhängendes
+  Paket für Ziel 3 (integrierter mehrzeiliger Befehlseditor). Der Anwender hat
+  ausdrücklich eine einzige Serie gewünscht. Installation und praktische
+  Abnahme dieser neuen Version stehen noch aus; kein neuer Commit empfohlen,
+  bevor die lokale Prüfung bestätigt ist.
+- 045: Entwurfsformat, UTF-8-Dateien und Limits; 046: mehrzeilige Bash-
+  Readline-Brücke; 047: überprüfte Übergabe/Ausführung; 048: Editor-Oberfläche;
+  049: Tab-Integration und Schutz; 050: 22 Sprachen, Hilfe und überprüfte
+  i18n-Inventur; 051: zusätzliche Integrations-/Regressionstests;
+  052: Dokumentation und Version.
+- Eigener Editor pro Tab, Enter fügt Zeilenumbruch ein; Entwurf bleibt beim
+  Tabwechsel und Ausblenden erhalten. Undo/Redo, Zwischenablage, explizite
+  UTF-8-Entwurfsdateien, Bestätigung vor Verwerfen, Übernahme ohne Ausführung,
+  gesondert bestätigte Ausführung mit optionalem aktivem Vorbefehl.
+- Direkte automatische Ausführung nur für lokal verifizierte POSIX-PTY-Bash
+  mit VT und neuer Readline-Brücke; klassische Eingabe nur vorbereiten, andere
+  Shells/Backends nur sichere verfügbare Optionen (Entwurf/Kopieren/Datei).
+  Keine automatische Entwurfsspeicherung in Sitzungen. Keine neuen Abhängigkeiten.
+  Keine behauptete vollständige Windows-/macOS- oder Mehrshell-Abnahme.
+  Siehe `docs/befehlseditor_216101.md` für Grenzen und praktische Prüfschritte.
+- Entwicklungsregression vor Versionsanhebung: 46 Testdateien, 849 Tests und
+  11 Subtests bestanden, keine Fehlschläge, 135 übersprungen (34,95 s).
+  Anschließend ergänzter durchgängiger Bash-Dispatch-Test bestanden (erneuter
+  gezielter PTY-Lauf 5/5); nach Versionsanhebung 7/7 Versionstests.
+  Python-3.12-Grammatikprüfung für 367 Dateien bestanden. Prüfhost Python 3.13,
+  Bash/PTY verfügbar; PySide6 und pyte fehlen. Qt-Smoke-/GUI-Abnahme offen.
+- Ziel 3 bleibt aktiv bis zur lokalen Qt-/Manifest- und Bedienungsabnahme.
+  Weitere native Shell-Adapter und zurückgestellte Sonderfälle werden separat
+  beurteilt. Ziel 4 einschließlich animierter Tab-Aktivitätsanzeige und
+  Mouseover-Miniaturansicht folgt danach, ebenso Ziel 5 und Ziel 6.
+- Neue Zielversion 2.16.101, nächste globale Patchnummer 053.
+
+## Historischer Arbeitsauftrag vor Serie 045–052
+
+
+- Bestätigt installiert: ShellDeck 2.16.100, Serie 042–043. Lokale
+  Manifestabnahme vom 25.12.2026: 41 Testdateien, 936 bestanden,
+  0 fehlgeschlagen, 0 Testfehler, 0 übersprungen, 19,23 s. Patchinstallation
+  und SHA-256-Integrität bestanden. Screenshot-Nachweis und Anwenderfreigabe
+  liegen vor. Mehrfachleerzeichen-Beispiele mit sichtbarem Cursor geprüft;
+  keine lückenlose Prüfung beliebiger Einfügepositionen behaupten.
+- Der Anwender hat die RTL-/Unicode-Cursorarbeiten ausdrücklich beendet und
+  die Fortsetzung mit den weiteren Aufgaben freigegeben. Ziel 2 im
+  abgenommenen Ubuntu-/Bash-Umfang abgeschlossen; Restabnahmen und noch
+  nicht implementierte Sonderfälle werden zurückgestellt, nicht als bestanden
+  gewertet. Keine weiteren RTL-Sonderfallserien ohne konkreten neuen Befund
+  oder ausdrückliche Priorisierung.
+- Patch 044 ist eine reine Dokumentationslieferung, Version bleibt 2.16.100.
+  Installation und Git-Commit/Push von 044 stehen bis zur Rückmeldung offen.
+  Gesicherter Zwischenstand vor dem nächsten Funktionsblock; kein vorgezogener
+  Versionswechsel. Die nächste globale Patchnummer nach 044 ist 045;
+  nächste funktionale Zielversion voraussichtlich 2.16.101.
+- Nächster aktiver Funktionsblock: Ziel 3, integrierter mehrzeiliger
+  Befehlseditor. Ziel 4 einschließlich animierter Tab-Aktivitätsanzeige und
+  Mouseover-Miniaturansicht bleibt nachgeordnet, ebenso Ziel 5 und Ziel 6.
 
 Aktuelle gesicherte Quellbasis: `visual-edit-terminal_GIT_ZIP_20261224-195200.zip`,
 HEAD `fb699e2f9a2a66882d2aa86e25f6fded2c3712f3`, Worktree mit untracked,
@@ -939,6 +1092,68 @@ Abschlussregression. Die aktuelle Serie sichert das bestätigte Verhalten,
 verändert aber den funktionalen Restumfang nicht. Spätere Tab-Aktivitäts-
 und Vorschaufunktionen unverändert eingeplant.
 Nächste globale Patchnummer 044; nächste Version voraussichtlich 2.16.101.
+
+## Abschluss Ziel 2 und Übergang zu Ziel 3 – Patch 044
+
+Anwenderabnahme 2.16.100 / 042–043 (25.12.2026): 936 von 936
+Manifesttests bestanden, keine Fehler/Skips, 19,23 s. Integritätsprüfung
+bestanden. Die Bildschirmfotos zeigen die Version 2.16.100 und einen
+positionierten Cursor in den Abständen vor bzw. nach der Zahl bei den
+Beispielen mit zwei und vier Leerzeichen. Der Anwender erklärt den erreichten
+Stand für ausreichend und möchte jetzt zu den weiteren Aufgaben übergehen.
+Die frühere Restaufwandsschätzung für die laufenden RTL-Arbeiten entfällt.
+
+Abgrenzung des Abschlusses:
+
+| Teilbereich | Status |
+|---|---|
+| Terminalzoom-Grundfunktion, CJK-/Unicode-Beispiele, Kopieren und Einfügen | 🟢 Bestätigt |
+| Bash-Cursor für die getesteten gemischten Eingaben, RTL-Wörter und Zahlen, einzelne Leerzeichen, Cursorblinken | 🟢 Bestätigt im getesteten Umfang |
+| Mehrfachleerzeichen | 🟢 Gezeigte Beispiele; keine vollständige Abnahme aller Layoutvarianten |
+| Regression der 41 Manifestdateien | 🟢 936 bestanden, 0 Fehler/Skips |
+| Erweiterte Zoomoptionen und RTL-Einzelzeichenwahl | 🟡 Implementiert; nicht alle praktischen Abnahmen dokumentiert |
+| Beliebige komplexe bidirektionale Schriftläufe, mehrdeutige Einfügegrenzen, vollständige visuelle RTL-Zuordnung | 🟡 Begrenzte Unterstützung; bekannte Sicherheitsgrenzen bleiben erhalten |
+| Maus-Cursoradapter für weitere Shells | 🔴 Ausstehend, auf spätere plattformspezifische Arbeiten verschoben |
+| Native Windows-/macOS-Abnahmen und vollständige Gesamtregression | ⚪ Ausstehend; in Ziel 6 berücksichtigen |
+
+Die verbleibenden Punkte sind keine Voraussetzungen für den Beginn von Ziel 3.
+Ziel 1 behält seine bereits dokumentierten Restabnahmen. Keine pauschale
+Behauptung vollständiger Unicode-, Shell- oder Plattformunterstützung.
+
+### Ziel 3 – integrierter mehrzeiliger Befehlseditor (nächster Funktionsblock)
+
+Die nachstehenden Details sind ein Entwicklungsvorschlag für Ziel 3, keine
+bereits implementierten oder separat bestätigten Funktionsanforderungen.
+Vor Umsetzung die vorhandenen Eingabe- und Ausführungswege erneut prüfen.
+`src/shelldeck_terminal_widget.py` stellt bereits `execute_saved_shell_command`
+mit Schutz für laufende Prozesse, Passworteingabe und ungesendete Eingaben
+bereit. Die Bash-Readline-Brücke und der native VT-Ausführungsweg müssen für
+mehrzeilige Befehle gesondert beurteilt werden; der Schnellbefehlsweg ist kein
+pauschaler Nachweis für sichere Editorausführung auf allen Shells.
+
+1. Einen integrierten, ausreichend großen mehrzeiligen Texteditor mit
+   Rückgängig/Wiederholen, Auswahl, Kopieren/Einfügen und normaler
+   Cursorsteuerung anbieten. Enter fügt eine neue Zeile ein, startet keinen
+   Prozess. Mehrzeilige Entwürfe unabhängig vom VT-Ausgabepuffer bearbeiten.
+2. Entwürfe pro Terminaltab isolieren, beim Wechsel erhalten und erst nach
+   ausdrücklichem Verwerfen löschen. Nicht automatisch ausführen. Eine
+   etwaige dauerhafte Speicherung ist optional und unter Datenschutzaspekten
+   gesondert zu prüfen (keine ungefragte Speicherung von Befehlsgeheimnissen).
+3. Vorbereitung und Ausführung trennen: Zieltab eindeutig, bestehende
+   Befehlswege wiederverwenden, Shell-/Backend-Unterstützung nachweisen,
+   laufende Programme und ungesendete Eingaben nicht überschreiben, keine
+   implizite Enter-Ausführung beim Übertragen. Ausführung nur ausdrücklich
+   freigegeben; Zeilenumbrüche, Einrückungen und Shell-Syntax erhalten.
+   Vorbefehle nur über die bestehende Steuerung und eine klare Benutzerwahl.
+4. Hilfe und UI in allen 22 Sprachen, Qt-/PTY-Tests, echte Mehrzeiler mit
+   Quoting, Zeilenfortsetzungen und Unicode, Tabwechsel, Abbruch, keine
+   Ausführung bei leerem oder verworfenem Entwurf. Keine Regression bei
+   Schnellbefehlen, Tastatursteuerung und Einbettung in VisualEdit.
+
+Vorläufige Schätzung für Ziel 3: 4–8 funktionale Einzelpatches in 2–3
+zusammenhängenden Serien. Die genaue Restzahl nach erster Quellcode- und
+Schnittstellenprüfung der Editorintegration aktualisieren. Native
+Plattformabnahmen zusätzlich; keine bereits erfüllten Ziele vortäuschen.
 
 ### Späterer Entwicklungsblock: Tab-Aktivitätsanzeige und Live-Vorschau
 
