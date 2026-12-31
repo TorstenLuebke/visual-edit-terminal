@@ -55,7 +55,7 @@ def test_ai_help_complete_and_uses_actual_menu_labels(base, code):
         changed = replace(old, body=old.body + '\n- Neue Sicherheitswarnung')
         assert localized_topics((changed,), code) == ((changed,), frozenset({key}))
     menu = localized[MENU].body.splitlines()
-    settings = ' → '.join(tr(key) for key in ('menu.settings', 'settings.defaults', 'settings.ai'))
+    settings = ' → '.join(tr(key) for key in ('menu.settings', 'menu.ai', 'settings.ai'))
     assert settings in menu[0]
     for i, key in enumerate(('new', 'model', 'clear_chat', 'clear_context', 'system',
                              'stop', 'markdown', 'save_output'), start=1):

@@ -48,3 +48,61 @@ TAB_ROWS = {
  'zh': ('标签页活动指示器|标签页缩略预览|任务正在运行|Shell 等待输入|上一条命令成功|上一条命令失败|Shell 已结束|状态未知|新输出',
        '标签页活动指示器：右键单击所需标签页，在其上下文菜单中单独启用或禁用。新标签页和未保存单独选择的现有标签页默认不启用。恢复标签页和工作区时会保留选择。缩略预览仍在视图菜单中单独启用（默认关闭）。动画指示前台命令，即使没有输出；勾号或叉号表示已知的 Bash 退出结果，黄色圆点表示隐藏标签页的新输出。查看标签页即确认完成和新输出。状态通道需要重启使用 PTY 和 ShellDeck 提示符的本地 Bash；其他 shell 状态有限或未知。提示符返回后的后台任务不跟踪。悬停 500 ms 可显示最多 24 行、每行 100 字符的文本缩略预览，不切换标签页或发送输入。每秒最多检查四次，变化时更新。不记录，移开鼠标即消失。机密输出请关闭预览。'),
 }
+
+PREVIEW_COLOR_ROWS = {'de': ('Tab-Miniaturvorschau in Farbe',
+        'Im Menü Ansicht kann die Tab-Miniaturvorschau in Farbe separat aktiviert werden (standardmäßig aus). Sie zeigt die verfügbaren '
+        'Text- und Hintergrundfarben; die Vorschau hat immer einen Rahmen.'),
+ 'en': ('Tab thumbnail preview in color',
+        'In View, the color tab preview can be enabled separately (off by default). It shows available text and background colors; the '
+        'preview always has a border.'),
+ 'ar': ('معاينة مصغرة ملونة للتبويب',
+        'يمكن تفعيل المعاينة الملونة بشكل مستقل من قائمة عرض (معطلة افتراضيًا). تعرض ألوان النص والخلفية المتاحة؛ للمعاينة إطار دائمًا.'),
+ 'br': ('Miniatura da aba em cores',
+        'Em Exibir, a miniatura colorida pode ser ativada separadamente (desativada por padrão). Mostra as cores de texto e fundo '
+        'disponíveis; a miniatura sempre tem uma borda.'),
+ 'cs': ('Barevný miniaturní náhled karty',
+        'V nabídce Zobrazení lze barevný náhled zapnout samostatně (ve výchozím stavu vypnutý). Zobrazuje dostupné barvy textu a pozadí; '
+        'náhled má vždy rámeček.'),
+ 'el': ('Έγχρωμη μικρογραφία καρτέλας',
+        'Στην Προβολή η έγχρωμη προεπισκόπηση ενεργοποιείται ξεχωριστά (απενεργοποιημένη από προεπιλογή). Δείχνει τα διαθέσιμα χρώματα '
+        'κειμένου και φόντου και έχει πάντα πλαίσιο.'),
+ 'es': ('Vista previa de pestaña en color',
+        'En Ver se puede activar por separado la vista previa en color (desactivada por defecto). Muestra los colores de texto y fondo '
+        'disponibles; siempre tiene un borde.'),
+ 'fa': ('پیش\u200cنمایش رنگی زبانه',
+        'در منوی نمایش، پیش\u200cنمایش رنگی را می\u200cتوان جداگانه فعال کرد (به\u200cطور پیش\u200cفرض خاموش است). رنگ\u200cهای موجود متن '
+        'و پس\u200cزمینه را نشان می\u200cدهد و همیشه کادر دارد.'),
+ 'fr': ('Miniature de l’onglet en couleur',
+        'Dans Affichage, la miniature en couleur peut être activée séparément (désactivée par défaut). Elle affiche les couleurs de texte '
+        'et de fond disponibles et possède toujours une bordure.'),
+ 'hi': ('रंगीन टैब पूर्वावलोकन',
+        'दृश्य मेनू में रंगीन टैब पूर्वावलोकन अलग से चालू किया जा सकता है (डिफ़ॉल्ट रूप से बंद)। यह उपलब्ध पाठ और पृष्ठभूमि के रंग दिखाता '
+        'है; पूर्वावलोकन में हमेशा एक सीमा होती है।'),
+ 'it': ('Anteprima scheda a colori',
+        'In Visualizza si può attivare separatamente l’anteprima a colori (disattivata per impostazione predefinita). Mostra i colori '
+        'disponibili di testo e sfondo; ha sempre un bordo.'),
+ 'ja': ('タブのカラープレビュー', '表示メニューでカラープレビューを個別に有効にできます（既定では無効）。利用可能な文字色と背景色を表示し、常に枠が付きます。'),
+ 'ko': ('탭 컬러 미리보기', '보기 메뉴에서 컬러 미리보기를 별도로 활성화할 수 있습니다(기본값은 꺼짐). 사용 가능한 글자색과 배경색을 표시하며 항상 테두리가 있습니다.'),
+ 'nl': ('Tabminiatuur in kleur',
+        'Via Beeld kan de kleurweergave afzonderlijk worden ingeschakeld (standaard uit). De beschikbare tekst- en achtergrondkleuren '
+        'worden getoond; de miniatuur heeft altijd een rand.'),
+ 'pl': ('Kolorowa miniatura karty',
+        'W menu Widok można osobno włączyć kolorowy podgląd (domyślnie wyłączony). Pokazuje dostępne kolory tekstu i tła; podgląd zawsze '
+        'ma ramkę.'),
+ 'ru': ('Цветная миниатюра вкладки',
+        'В меню «Вид» цветную миниатюру можно включить отдельно (по умолчанию выключена). Она показывает доступные цвета текста и фона и '
+        'всегда имеет рамку.'),
+ 'sv': ('Flikminiatyr i färg',
+        'Under Visa kan färgförhandsvisningen aktiveras separat (av som standard). Den visar tillgängliga text- och bakgrundsfärger och '
+        'har alltid en ram.'),
+ 'th': ('ภาพย่อแท็บแบบสี',
+        'ในเมนูมุมมองสามารถเปิดภาพย่อแบบสีแยกต่างหากได้ (ปิดโดยค่าเริ่มต้น) แสดงสีข้อความและพื้นหลังที่มีอยู่ และมีกรอบเสมอ'),
+ 'tr': ('Renkli sekme önizlemesi',
+        'Görünüm menüsünden renkli önizleme ayrı olarak açılabilir (varsayılan kapalı). Mevcut metin ve arka plan renklerini gösterir; '
+        'önizlemenin her zaman çerçevesi vardır.'),
+ 'uk': ('Кольорова мініатюра вкладки',
+        'У меню «Вигляд» кольорову мініатюру можна ввімкнути окремо (типово вимкнена). Вона показує доступні кольори тексту й тла та '
+        'завжди має рамку.'),
+ 'vi': ('Hình thu nhỏ thẻ có màu',
+        'Trong menu Xem, có thể bật riêng hình thu nhỏ có màu (mặc định tắt). Hiển thị màu chữ và nền hiện có; hình thu nhỏ luôn có viền.'),
+ 'zh': ('彩色标签页缩略预览', '可在视图菜单中单独启用彩色缩略预览（默认关闭）。显示可用的文字和背景颜色；预览始终带有边框。')}

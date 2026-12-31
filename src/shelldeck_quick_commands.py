@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 from uuid import uuid4
 from shelldeck_quick_groups import group_name, group_preferences
+from shelldeck_quick_appearance import dock_side, color_value, symbol_value
 
 
 # Expanded width in Qt logical pixels; independent values for both density modes.
@@ -72,6 +73,29 @@ def resolved_command(item: dict, shell_type: str, platform: str | None = None) -
     return str(item.get("command", "")).strip()
 
 
+def profile_target(item):
+    value = item.get("target_profile")
+    return value.strip() if isinstance(value, str) else ""
+
+
+def command_for_target(item, shell_type):
+    command = resolved_command(item, shell_type)
+    if not command or item.get("clear_before") is not True:
+        return command
+    # A single submission; never send a second command into a foreground app.
+    flavor = shell_flavor(shell_type)
+    clear = "cls" if flavor in {"cmd", "powershell"} else "clear"
+    separator = " & " if flavor == "cmd" else "; "
+    return clear + separator + command
+
+
+def matching_profile_tab(tabs, name, current=None):
+    """Identity is stored profile provenance, not the mutable visible title."""
+    matches = [row for row in tabs if not getattr(row[2], "_terminal_cleaned_up", False)
+               and str(getattr(row[2], "source_profile_name", "")).lower() == name.lower()]
+    return next((row for row in matches if row[2] is current), matches[0] if matches else None)
+
+
 def normalized_command(item: dict) -> dict:
     if not isinstance(item, dict):
         raise ValueError("Ungültiger Schnellbefehl")
@@ -85,9 +109,14 @@ def normalized_command(item: dict) -> dict:
         **({"variants": {str(k): str(v) for k, v in variants.items()}} if variants else {}),
         "confirm": bool(item.get("confirm", False)),
         "use_precommand": bool(item.get("use_precommand", False)),
-        "new_tab": bool(item.get("new_tab", False)),
+        "new_tab": bool(item.get("new_tab", False)) and not profile_target(item),
+        **({"target_profile": profile_target(item)} if profile_target(item) else {}),
+        **({"clear_before": True} if item.get("clear_before") is True else {}),
         "shortcut": str(item.get("shortcut", "") or "").strip()[:80],
         "number_label": bool(item.get("number_label", False)),
+        **({"color": color_value(item.get("color"))} if color_value(item.get("color")) else {}),
+        **({"text_color": color_value(item.get("text_color"))} if color_value(item.get("text_color")) else {}),
+        **({"symbol": symbol_value(item.get("symbol"))} if symbol_value(item.get("symbol")) else {}),
         **({"group": group_name(item.get("group"))} if group_name(item.get("group")) else {}),
     }
 
@@ -114,7 +143,8 @@ def normalized_settings(payload: dict | None) -> dict:
         **group_preferences(payload, commands),
         "visible": bool(payload.get("visible", True)),
         "pinned": bool(payload.get("pinned", True)),
-        "side": "right" if str(payload.get("side", "left")) == "right" else "left",
+        "side": dock_side(payload.get("side")),
+        **({"bar_color": color_value(payload.get("bar_color"))} if color_value(payload.get("bar_color")) else {}),
         "compact": bool(payload.get("compact", False)),
         "expanded_width": normalized_dock_width(payload.get("expanded_width")),
         "compact_width": normalized_dock_width(payload.get("compact_width"), True),

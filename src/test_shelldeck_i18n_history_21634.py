@@ -42,16 +42,16 @@ def test_history_catalog_and_stable_values(code):
         assert functions['history_columns'](code)[4] == 'Comando'
 
 
-@pytest.mark.parametrize('choice', (None, 0, 1, 2, 3))
+@pytest.mark.parametrize('choice', (None, 0, 1, 2, 3, 4, 5))
 def test_quick_menu_keeps_actions_and_user_id(choice):
-    item = object()
+    item = SimpleNamespace(data=lambda _: None)
     point = object()
     ident = 'Projekt 你好'
-    callbacks = [Mock(), Mock(), Mock(), Mock()]
-    owner = SimpleNamespace(ui_language='es', edit_quick_command=callbacks[1], duplicate_quick_command=callbacks[2])
+    callbacks = [Mock() for _ in range(6)]
+    owner = SimpleNamespace(ui_language='es', edit_quick_command=callbacks[1], quick_command_to_editor=callbacks[2], duplicate_quick_command=callbacks[3])
     host = SimpleNamespace(buttons=SimpleNamespace(itemAt=lambda p: item, setCurrentItem=Mock(), mapToGlobal=lambda p: p),
                            parent=lambda: owner, _hide_timer=SimpleNamespace(stop=Mock()), request_selected=callbacks[0],
-                           remove_requested=callbacks[3], selected_id=lambda: ident, schedule_collapse=Mock())
+                           remove_requested=callbacks[4], selected_id=lambda: ident, schedule_collapse=Mock())
     class Menu:
         def __init__(self, parent):
             self.actions = []
@@ -66,9 +66,9 @@ def test_quick_menu_keeps_actions_and_user_id(choice):
             return None if choice is None else self.actions[choice]
         def deleteLater(self):
             self.deleted = True
-    method = _terminal_method('shelldeck_quick_commands_ui.py', 'QuickCommandsDock', 'context_menu', {'QMenu': Menu, 'translate': translate})
+    method = _terminal_method('shelldeck_quick_commands_ui.py', 'QuickCommandsDock', 'context_menu', {'QMenu': Menu, 'translate': translate, 'Qt': SimpleNamespace(ItemDataRole=SimpleNamespace(UserRole=256)), 'edit_appearance': callbacks[5]})
     method(host, point)
-    assert [a.text for a in host.menu.actions] == [translate('quick.' + key, 'es') for key in ('run', 'edit', 'duplicate', 'remove')]
+    assert [a.text for a in host.menu.actions] == [translate(key, 'es') for key in ('quick.run', 'quick.edit', 'qg.to_editor', 'quick.duplicate', 'quick.remove', 'qa.command_color')]
     assert host.menu.deleted
     host.schedule_collapse.assert_called_once()
     for i, callback in enumerate(callbacks):
@@ -76,8 +76,10 @@ def test_quick_menu_keeps_actions_and_user_id(choice):
             callback.assert_not_called()
         elif i == 0:
             callback.assert_called_once_with(item)
-        elif i in (1, 2):
+        elif i in (1, 2, 3):
             callback.assert_called_once_with(ident)
+        elif i == 5:
+            callback.assert_called_once_with(owner, host, 'es', command_id=ident)
         else:
             callback.assert_called_once_with()
 

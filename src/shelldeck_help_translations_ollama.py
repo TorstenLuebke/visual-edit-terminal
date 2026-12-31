@@ -1,6 +1,6 @@
 """Complete offline Ollama first-chat, file-context and troubleshooting help."""
 
-OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dccde9a0e52028759f1725ec5af32e1259ea99ac7a6503645',
+OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('eec4feb91e82c188de8b405395dcd2e83b7e737a64f274b43996629333313f61',
                                             {'en': ('Ollama – first chat (step by step)',
                                                     '## Preparation\n'
                                                     '1. In a normal terminal tab, use `ollama --version` to check '
@@ -19,8 +19,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'without a running service, `ollama serve` may be necessary. Do '
                                                     'not start it twice if the service is already running.\n'
                                                     '## In ShellDeck\n'
-                                                    '5. Open `Settings → Default settings → Enable AI menu / Ollama` '
-                                                    'and enable the entry. The `AI` menu then appears.\n'
+                                                    '5. Open `Settings → AI → Enable AI menu / Ollama` and enable the '
+                                                    'entry. The `AI` menu then appears.\n'
                                                     '6. Choose `AI → New Ollama chat`, then a locally installed model. '
                                                     'A separate chat tab with a classic input field opens, regardless '
                                                     'of which terminal engine normal tabs use.\n'
@@ -55,7 +55,7 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'محلية). قد يلزم `ollama serve` على الأنظمة التي لا تعمل فيها '
                                                     'الخدمة. لا تبدأها مرة ثانية إن كانت تعمل بالفعل.\n'
                                                     '## في ShellDeck\n'
-                                                    '5. افتح `الإعدادات → الإعدادات الافتراضية → تفعيل قائمة الذكاء '
+                                                    '5. افتح `الإعدادات → الذكاء الاصطناعي → تفعيل قائمة الذكاء '
                                                     'الاصطناعي / Ollama` وفعّل الخيار. ستظهر بعدها قائمة `الذكاء '
                                                     'الاصطناعي`.\n'
                                                     '6. اختر `الذكاء الاصطناعي → محادثة Ollama جديدة` ثم نموذجًا '
@@ -96,8 +96,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'serviço em execução, pode ser necessário `ollama serve`. Não o '
                                                     'inicie duas vezes se já estiver ativo.\n'
                                                     '## No ShellDeck\n'
-                                                    '5. Abra `Configurações → Configurações padrão → Ativar menu de IA '
-                                                    '/ Ollama` e ative a opção. O menu `IA` então aparece.\n'
+                                                    '5. Abra `Configurações → IA → Ativar menu de IA / Ollama` e ative '
+                                                    'a opção. O menu `IA` então aparece.\n'
                                                     '6. Escolha `IA → Novo chat Ollama` e depois um modelo instalado '
                                                     'localmente. Abre-se uma aba própria de chat com campo de entrada '
                                                     'clássico, independentemente do mecanismo de terminal das abas '
@@ -138,8 +138,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     '(místní API). Pokud služba neběží, může být nutné `ollama serve`. '
                                                     'Nespouštějte službu dvakrát, pokud již běží.\n'
                                                     '## V ShellDeck\n'
-                                                    '5. Otevřete `Nastavení → Výchozí nastavení → Povolit nabídku AI / '
-                                                    'Ollama` a aktivujte položku. Poté se zobrazí nabídka `AI`.\n'
+                                                    '5. Otevřete `Nastavení → AI → Povolit nabídku AI / Ollama` a '
+                                                    'aktivujte položku. Poté se zobrazí nabídka `AI`.\n'
                                                     '6. Zvolte `AI → Nový chat Ollama` a poté místně nainstalovaný '
                                                     'model. Otevře se samostatná karta chatu s klasickým vstupním '
                                                     'polem bez ohledu na terminálový engine běžných karet.\n'
@@ -178,9 +178,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'εκτελείται η υπηρεσία, μπορεί να χρειαστεί `ollama serve`. Μην '
                                                     'την εκκινήσετε δεύτερη φορά αν ήδη εκτελείται.\n'
                                                     '## Στο ShellDeck\n'
-                                                    '5. Ανοίξτε `Ρυθμίσεις → Προεπιλεγμένες ρυθμίσεις → Ενεργοποίηση '
-                                                    'μενού AI / Ollama` και ενεργοποιήστε την επιλογή. Εμφανίζεται το '
-                                                    'μενού `ΤΝ`.\n'
+                                                    '5. Ανοίξτε `Ρυθμίσεις → ΤΝ → Ενεργοποίηση μενού AI / Ollama` και '
+                                                    'ενεργοποιήστε την επιλογή. Εμφανίζεται το μενού `ΤΝ`.\n'
                                                     '6. Επιλέξτε `ΤΝ → Νέα συνομιλία Ollama` και έπειτα ένα τοπικά '
                                                     'εγκατεστημένο μοντέλο. Ανοίγει ξεχωριστή καρτέλα συνομιλίας με '
                                                     'κλασικό πεδίο εισαγωγής, ανεξάρτητα από τη μηχανή τερματικού των '
@@ -222,9 +221,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'servicio activo, puede ser necesario `ollama serve`. No lo '
                                                     'inicies dos veces si ya está en ejecución.\n'
                                                     '## En ShellDeck\n'
-                                                    '5. Abre `Configuración → Configuración predeterminada → Activar '
-                                                    'menú de IA / Ollama` y activa la opción. Entonces aparece el menú '
-                                                    '`IA`.\n'
+                                                    '5. Abre `Configuración → IA → Activar menú de IA / Ollama` y '
+                                                    'activa la opción. Entonces aparece el menú `IA`.\n'
                                                     '6. Elige `IA → Nuevo chat de Ollama` y luego un modelo instalado '
                                                     'localmente. Se abre una pestaña de chat propia con campo de '
                                                     'entrada clásico, independientemente del motor de terminal de las '
@@ -266,8 +264,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     '`ollama serve` لازم باشد. اگر سرویس در حال اجراست آن را دوباره '
                                                     'راه\u200cاندازی نکنید.\n'
                                                     '## در ShellDeck\n'
-                                                    '5. `تنظیمات → تنظیمات پیش\u200cفرض → فعال کردن منوی هوش مصنوعی / '
-                                                    'Ollama` را باز و گزینه را فعال کنید. سپس منوی `هوش مصنوعی` ظاهر '
+                                                    '5. `تنظیمات → هوش مصنوعی → فعال کردن منوی هوش مصنوعی / Ollama` را '
+                                                    'باز و گزینه را فعال کنید. سپس منوی `هوش مصنوعی` ظاهر '
                                                     'می\u200cشود.\n'
                                                     '6. `هوش مصنوعی → گفتگوی جدید Ollama` و سپس مدلی نصب\u200cشده '
                                                     'به\u200cصورت محلی را انتخاب کنید. مستقل از موتور پایانه '
@@ -310,8 +308,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'de service actif, `ollama serve` peut être nécessaire. Ne le '
                                                     "démarre pas deux fois s'il fonctionne déjà.\n"
                                                     '## Dans ShellDeck\n'
-                                                    '5. Ouvre `Paramètres → Paramètres par défaut → Activer le menu IA '
-                                                    "/ Ollama` et active l'option. Le menu `IA` apparaît alors.\n"
+                                                    '5. Ouvre `Paramètres → IA → Activer le menu IA / Ollama` et '
+                                                    "active l'option. Le menu `IA` apparaît alors.\n"
                                                     '6. Choisis `IA → Nouvelle discussion Ollama`, puis un modèle '
                                                     'installé localement. Un onglet de chat distinct avec champ de '
                                                     "saisie classique s'ouvre, quel que soit le moteur de terminal des "
@@ -353,8 +351,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'हो सकता है। यदि सेवा पहले से चल रही है तो उसे दोबारा शुरू न '
                                                     'करें।\n'
                                                     '## ShellDeck में\n'
-                                                    '5. `सेटिंग्स → डिफ़ॉल्ट सेटिंग्स → AI मेनू / Ollama सक्षम करें` '
-                                                    'खोलें और विकल्प सक्रिय करें। इसके बाद `एआई` मेनू दिखाई देता है।\n'
+                                                    '5. `सेटिंग्स → एआई → AI मेनू / Ollama सक्षम करें` खोलें और विकल्प '
+                                                    'सक्रिय करें। इसके बाद `एआई` मेनू दिखाई देता है।\n'
                                                     '6. `एआई → नई Ollama चैट` चुनें और फिर स्थानीय रूप से स्थापित मॉडल '
                                                     'चुनें। सामान्य टैब के टर्मिनल इंजन से स्वतंत्र, क्लासिक इनपुट '
                                                     'फ़ील्ड वाला अलग चैट टैब खुलता है।\n'
@@ -393,8 +391,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'servizio non è attivo, può essere necessario `ollama serve`. Non '
                                                     'avviarlo due volte se è già in esecuzione.\n'
                                                     '## In ShellDeck\n'
-                                                    '5. Apri `Impostazioni → Impostazioni predefinite → Abilita menu '
-                                                    'IA / Ollama` e attiva la voce. Appare quindi il menu `IA`.\n'
+                                                    '5. Apri `Impostazioni → IA → Abilita menu IA / Ollama` e attiva '
+                                                    'la voce. Appare quindi il menu `IA`.\n'
                                                     '6. Scegli `IA → Nuova chat Ollama`, poi un modello installato '
                                                     'localmente. Si apre una scheda chat separata con campo di '
                                                     'immissione classico, indipendentemente dal motore di terminale '
@@ -432,7 +430,7 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'API）に接続します。サービスが動作していない場合は `ollama serve` '
                                                     'が必要なことがあります。すでに実行中なら重複して起動しないでください。\n'
                                                     '## ShellDeck での操作\n'
-                                                    '5. `設定 → 既定の設定 → AI メニュー / Ollama を有効にする` を開き、項目を有効にします。続いて `AI` '
+                                                    '5. `設定 → AI → AI メニュー / Ollama を有効にする` を開き、項目を有効にします。続いて `AI` '
                                                     'メニューが表示されます。\n'
                                                     '6. `AI → 新規 Ollama チャット` '
                                                     'を選び、ローカルにインストールされたモデルを選択します。通常のタブの端末エンジンとは無関係に、従来型の入力欄を備えた専用チャットタブが開きます。\n'
@@ -460,8 +458,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     '`http://127.0.0.1:11434/api/generate`(로컬 API)에 연결합니다. 서비스가 실행 중이 '
                                                     '아니면 `ollama serve`가 필요할 수 있습니다. 이미 실행 중인 서비스를 중복 시작하지 마세요.\n'
                                                     '## ShellDeck에서\n'
-                                                    '5. `설정 → 기본 설정 → AI 메뉴 / Ollama 활성화`을 열고 해당 항목을 활성화하세요. 그러면 `AI` '
-                                                    '메뉴가 나타납니다.\n'
+                                                    '5. `설정 → AI → AI 메뉴 / Ollama 활성화`을 열고 해당 항목을 활성화하세요. 그러면 `AI` 메뉴가 '
+                                                    '나타납니다.\n'
                                                     '6. `AI → 새 Ollama 채팅`을 선택한 후 로컬에 설치된 모델을 고르세요. 일반 탭의 터미널 엔진과 관계없이 '
                                                     '클래식 입력란을 갖춘 별도의 채팅 탭이 열립니다.\n'
                                                     '7. 아래에 질문을 입력하세요. 예: `cd와 pwd의 차이를 설명해 주세요.` Enter 또는 `Ollama에 '
@@ -494,9 +492,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'actieve dienst kan `ollama serve` nodig zijn. Start de dienst '
                                                     'niet dubbel als deze al draait.\n'
                                                     '## In ShellDeck\n'
-                                                    '5. Open `Instellingen → Standaardinstellingen → AI-menu / Ollama '
-                                                    'inschakelen` en activeer de optie. Daarna verschijnt het menu '
-                                                    '`AI`.\n'
+                                                    '5. Open `Instellingen → AI → AI-menu / Ollama inschakelen` en '
+                                                    'activeer de optie. Daarna verschijnt het menu `AI`.\n'
                                                     '6. Kies `AI → Nieuwe Ollama-chat` en vervolgens een lokaal '
                                                     'geïnstalleerd model. Een afzonderlijk chattabblad met klassiek '
                                                     'invoerveld opent, ongeacht de terminalengine van normale '
@@ -538,8 +535,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     '(lokalne API). Gdy usługa nie działa, może być potrzebne `ollama '
                                                     'serve`. Nie uruchamiaj jej ponownie, jeśli już działa.\n'
                                                     '## W ShellDeck\n'
-                                                    '5. Otwórz `Ustawienia → Ustawienia domyślne → Włącz menu AI / '
-                                                    'Ollama` i włącz opcję. Pojawi się menu `AI`.\n'
+                                                    '5. Otwórz `Ustawienia → AI → Włącz menu AI / Ollama` i włącz '
+                                                    'opcję. Pojawi się menu `AI`.\n'
                                                     '6. Wybierz `AI → Nowy czat Ollama`, a następnie model '
                                                     'zainstalowany lokalnie. Otworzy się osobna karta czatu z '
                                                     'klasycznym polem wprowadzania, niezależnie od silnika terminala '
@@ -580,9 +577,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'служба не запущена, может потребоваться `ollama serve`. Не '
                                                     'запускайте её повторно, если она уже работает.\n'
                                                     '## В ShellDeck\n'
-                                                    '5. Откройте `Настройки → Настройки по умолчанию → Включить меню '
-                                                    'ИИ / Ollama` и включите этот пункт. После этого появится меню '
-                                                    '`ИИ`.\n'
+                                                    '5. Откройте `Настройки → ИИ → Включить меню ИИ / Ollama` и '
+                                                    'включите этот пункт. После этого появится меню `ИИ`.\n'
                                                     '6. Выберите `ИИ → Новый чат Ollama`, затем локально установленную '
                                                     'модель. Откроется отдельная вкладка чата с классическим полем '
                                                     'ввода независимо от движка терминала обычных вкладок.\n'
@@ -624,9 +620,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'inte körs kan `ollama serve` behövas. Starta inte tjänsten två '
                                                     'gånger om den redan körs.\n'
                                                     '## I ShellDeck\n'
-                                                    '5. Öppna `Inställningar → Standardinställningar → Aktivera '
-                                                    'AI-menyn / Ollama` och aktivera alternativet. Därefter visas '
-                                                    'menyn `AI`.\n'
+                                                    '5. Öppna `Inställningar → AI → Aktivera AI-menyn / Ollama` och '
+                                                    'aktivera alternativet. Därefter visas menyn `AI`.\n'
                                                     '6. Välj `AI → Ny Ollama-chatt` och sedan en lokalt installerad '
                                                     'modell. En separat chattflik med klassiskt inmatningsfält öppnas, '
                                                     'oberoende av terminalmotorn för vanliga flikar.\n'
@@ -661,8 +656,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'ในเครื่อง) หากบริการยังไม่ทำงานอาจต้องใช้ `ollama serve` '
                                                     'อย่าเริ่มบริการซ้ำหากกำลังทำงานอยู่แล้ว\n'
                                                     '## ใน ShellDeck\n'
-                                                    '5. เปิด `การตั้งค่า → การตั้งค่าเริ่มต้น → เปิดใช้เมนู AI / '
-                                                    'Ollama` และเปิดใช้งานรายการนั้น จากนั้นเมนู `AI` จะปรากฏขึ้น\n'
+                                                    '5. เปิด `การตั้งค่า → AI → เปิดใช้เมนู AI / Ollama` '
+                                                    'และเปิดใช้งานรายการนั้น จากนั้นเมนู `AI` จะปรากฏขึ้น\n'
                                                     '6. เลือก `AI → แชท Ollama ใหม่` แล้วเลือกโมเดลที่ติดตั้งในเครื่อง '
                                                     'แท็บแชตแยกที่มีช่องป้อนข้อมูลแบบคลาสสิกจะเปิดขึ้นโดยไม่ขึ้นกับเอนจินเทอร์มินัลของแท็บปกติ\n'
                                                     '7. พิมพ์คำถามด้านล่าง เช่น `อธิบายความแตกต่างระหว่าง cd กับ pwd` '
@@ -697,9 +692,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'adresine bağlanır (yerel API). Hizmet çalışmıyorsa `ollama serve` '
                                                     'gerekebilir. Zaten çalışıyorsa ikinci kez başlatma.\n'
                                                     '## ShellDeck içinde\n'
-                                                    '5. `Ayarlar → Varsayılan ayarlar → YZ menüsünü / Ollama’yı '
-                                                    'etkinleştir` öğesini aç ve etkinleştir. Ardından `Yapay zekâ` '
-                                                    'menüsü görünür.\n'
+                                                    '5. `Ayarlar → Yapay zekâ → YZ menüsünü / Ollama’yı etkinleştir` '
+                                                    'öğesini aç ve etkinleştir. Ardından `Yapay zekâ` menüsü görünür.\n'
                                                     '6. `Yapay zekâ → Yeni Ollama sohbeti` ve sonra yerel olarak '
                                                     'kurulu bir model seç. Normal sekmelerin terminal motorundan '
                                                     'bağımsız olarak klasik giriş alanı olan ayrı bir sohbet sekmesi '
@@ -742,8 +736,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'служба не працює, може знадобитися `ollama serve`. Не запускайте '
                                                     'її вдруге, якщо вона вже працює.\n'
                                                     '## У ShellDeck\n'
-                                                    '5. Відкрийте `Налаштування → Типові налаштування → Увімкнути меню '
-                                                    "ШІ / Ollama` і ввімкніть пункт. Після цього з'явиться меню `ШІ`.\n"
+                                                    '5. Відкрийте `Налаштування → ШІ → Увімкнути меню ШІ / Ollama` і '
+                                                    "ввімкніть пункт. Після цього з'явиться меню `ШІ`.\n"
                                                     '6. Виберіть `ШІ → Новий чат Ollama`, а потім локально встановлену '
                                                     'модель. Відкриється окрема вкладка чату з класичним полем '
                                                     'введення незалежно від рушія термінала звичайних вкладок.\n'
@@ -782,8 +776,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     'chưa chạy, có thể cần `ollama serve`. Không khởi động lần nữa nếu '
                                                     'dịch vụ đã chạy.\n'
                                                     '## Trong ShellDeck\n'
-                                                    '5. Mở `Cài đặt → Cài đặt mặc định → Bật menu AI / Ollama` và bật '
-                                                    'mục này. Menu `AI` sẽ xuất hiện.\n'
+                                                    '5. Mở `Cài đặt → AI → Bật menu AI / Ollama` và bật mục này. Menu '
+                                                    '`AI` sẽ xuất hiện.\n'
                                                     '6. Chọn `AI → Chat Ollama mới`, rồi chọn mô hình đã cài đặt cục '
                                                     'bộ. Một thẻ trò chuyện riêng với ô nhập cổ điển sẽ mở, bất kể bộ '
                                                     'máy terminal của các thẻ thông thường.\n'
@@ -816,7 +810,7 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                     '`http://127.0.0.1:11434/api/generate`（本地 API）。如果服务没有运行，可能需要执行 '
                                                     '`ollama serve`。如果服务已运行，请勿重复启动。\n'
                                                     '## 在 ShellDeck 中\n'
-                                                    '5. 打开 `设置 → 默认设置 → 启用 AI 菜单 / Ollama` 并启用该选项。随后会显示 `人工智能` 菜单。\n'
+                                                    '5. 打开 `设置 → 人工智能 → 启用 AI 菜单 / Ollama` 并启用该选项。随后会显示 `人工智能` 菜单。\n'
                                                     '6. 选择 `人工智能 → 新建 Ollama '
                                                     '聊天`，再选择本地已安装的模型。无论普通标签页使用哪种终端引擎，都会打开一个带传统输入框的独立聊天标签页。\n'
                                                     '7. 在下方输入问题，例如 `解释 cd 和 pwd 的区别。`；按 Enter 或 `发送到 Ollama` 发送。\n'
@@ -1317,12 +1311,11 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                              '- Markdown 代码块在 Ollama 聊天中显示为可复制的代码卡片。也可通过输出区域的上下文菜单复制最后一个代码块。\n'
                                              '- `人工智能 → 将 Ollama 聊天保存为 Markdown` 导出可见的历史记录、模型名称和系统提示词，但不一定保存模型内部上下文。\n'
                                              '- Ollama 建议的 Shell 命令不会自动执行。请在 Shell 标签页中使用前进行检查。')}),
- 'ollama-haufige-fehler-und-losungen': ('5f6cd8cc7865c4ffcda9d455d846564e0e9efa3e0fdcd4462577c84138191aca',
+ 'ollama-haufige-fehler-und-losungen': ('ce9c57f874d0462bf2293bd66ebd0ab40265c6e528a43556f4aece1ab413cc4f',
                                         {'en': ('Ollama – common errors and solutions',
                                                 '## Problem: AI menu missing\n'
-                                                '- Open `Settings → Default settings → Enable AI menu / Ollama`. The '
-                                                'menu can be hidden by default. Enabling it does not install Ollama or '
-                                                'any model.\n'
+                                                '- Open `Settings → AI → Enable AI menu / Ollama`. The menu can be '
+                                                'hidden by default. Enabling it does not install Ollama or any model.\n'
                                                 '## Problem: no model to choose\n'
                                                 '- Check `ollama --version` and `ollama list` in a shell tab. If '
                                                 'nothing is installed, download a suitable model with `ollama pull '
@@ -1354,9 +1347,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'response` if necessary.'),
                                          'ar': ('Ollama – الأخطاء الشائعة وحلولها',
                                                 '## المشكلة: قائمة الذكاء الاصطناعي غير موجودة\n'
-                                                '- افتح `الإعدادات → الإعدادات الافتراضية → تفعيل قائمة الذكاء '
-                                                'الاصطناعي / Ollama`. يمكن إخفاء القائمة افتراضيًا. تفعيلها لا يثبت '
-                                                'Ollama ولا أي نموذج.\n'
+                                                '- افتح `الإعدادات → الذكاء الاصطناعي → تفعيل قائمة الذكاء الاصطناعي / '
+                                                'Ollama`. يمكن إخفاء القائمة افتراضيًا. تفعيلها لا يثبت Ollama ولا أي '
+                                                'نموذج.\n'
                                                 '## المشكلة: لا يوجد نموذج للاختيار\n'
                                                 '- تحقق في علامة تبويب صدفة باستخدام `ollama --version` و`ollama '
                                                 'list`. إذا لم يكن شيء مثبتًا، نزّل نموذجًا مناسبًا باستخدام `ollama '
@@ -1384,9 +1377,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'عند الحاجة.'),
                                          'br': ('Ollama – erros frequentes e soluções',
                                                 '## Problema: menu de IA ausente\n'
-                                                '- Abra `Configurações → Configurações padrão → Ativar menu de IA / '
-                                                'Ollama`. O menu pode ficar oculto por padrão. Ativá-lo não instala o '
-                                                'Ollama nem um modelo.\n'
+                                                '- Abra `Configurações → IA → Ativar menu de IA / Ollama`. O menu pode '
+                                                'ficar oculto por padrão. Ativá-lo não instala o Ollama nem um '
+                                                'modelo.\n'
                                                 '## Problema: nenhum modelo para selecionar\n'
                                                 '- Verifique em uma aba de shell `ollama --version` e `ollama list`. '
                                                 'Se nada estiver instalado, baixe um modelo adequado com `ollama pull '
@@ -1419,9 +1412,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'resposta Ollama` se necessário.'),
                                          'cs': ('Ollama – časté chyby a řešení',
                                                 '## Problém: chybí nabídka AI\n'
-                                                '- Otevřete `Nastavení → Výchozí nastavení → Povolit nabídku AI / '
-                                                'Ollama`. Nabídka může být ve výchozím stavu skrytá. Aktivace '
-                                                'neinstaluje Ollama ani žádný model.\n'
+                                                '- Otevřete `Nastavení → AI → Povolit nabídku AI / Ollama`. Nabídka '
+                                                'může být ve výchozím stavu skrytá. Aktivace neinstaluje Ollama ani '
+                                                'žádný model.\n'
                                                 '## Problém: není model k výběru\n'
                                                 '- V kartě shellu ověřte `ollama --version` a `ollama list`. Pokud '
                                                 'není nic nainstalováno, stáhněte vhodný model pomocí `ollama pull '
@@ -1452,9 +1445,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'Zastavit odpověď Ollama`.'),
                                          'el': ('Ollama – συχνά σφάλματα και λύσεις',
                                                 '## Πρόβλημα: λείπει το μενού AI\n'
-                                                '- Ανοίξτε `Ρυθμίσεις → Προεπιλεγμένες ρυθμίσεις → Ενεργοποίηση μενού '
-                                                'AI / Ollama`. Το μενού μπορεί να είναι κρυφό από προεπιλογή. Η '
-                                                'ενεργοποίηση δεν εγκαθιστά ούτε το Ollama ούτε μοντέλο.\n'
+                                                '- Ανοίξτε `Ρυθμίσεις → ΤΝ → Ενεργοποίηση μενού AI / Ollama`. Το μενού '
+                                                'μπορεί να είναι κρυφό από προεπιλογή. Η ενεργοποίηση δεν εγκαθιστά '
+                                                'ούτε το Ollama ούτε μοντέλο.\n'
                                                 '## Πρόβλημα: κανένα μοντέλο προς επιλογή\n'
                                                 '- Ελέγξτε σε καρτέλα κελύφους `ollama --version` και `ollama list`. '
                                                 'Αν δεν έχει εγκατασταθεί τίποτα, κατεβάστε κατάλληλο μοντέλο με '
@@ -1488,9 +1481,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'απάντησης Ollama` αν χρειάζεται.'),
                                          'es': ('Ollama – errores frecuentes y soluciones',
                                                 '## Problema: falta el menú de IA\n'
-                                                '- Abre `Configuración → Configuración predeterminada → Activar menú '
-                                                'de IA / Ollama`. El menú puede estar oculto por defecto. Activarlo no '
-                                                'instala Ollama ni ningún modelo.\n'
+                                                '- Abre `Configuración → IA → Activar menú de IA / Ollama`. El menú '
+                                                'puede estar oculto por defecto. Activarlo no instala Ollama ni ningún '
+                                                'modelo.\n'
                                                 '## Problema: no hay modelos para elegir\n'
                                                 '- Comprueba en una pestaña de shell `ollama --version` y `ollama '
                                                 'list`. Si no hay nada instalado, descarga un modelo adecuado con '
@@ -1523,9 +1516,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'respuesta de Ollama` si es necesario.'),
                                          'fa': ('Ollama – خطاهای رایج و راه\u200cحل\u200cها',
                                                 '## مشکل: منوی هوش مصنوعی وجود ندارد\n'
-                                                '- `تنظیمات → تنظیمات پیش\u200cفرض → فعال کردن منوی هوش مصنوعی / '
-                                                'Ollama` را باز کنید. منو می\u200cتواند به\u200cطور پیش\u200cفرض پنهان '
-                                                'باشد. فعال کردن آن نه Ollama و نه مدلی را نصب نمی\u200cکند.\n'
+                                                '- `تنظیمات → هوش مصنوعی → فعال کردن منوی هوش مصنوعی / Ollama` را باز '
+                                                'کنید. منو می\u200cتواند به\u200cطور پیش\u200cفرض پنهان باشد. فعال '
+                                                'کردن آن نه Ollama و نه مدلی را نصب نمی\u200cکند.\n'
                                                 '## مشکل: مدلی برای انتخاب وجود ندارد\n'
                                                 '- در زبانه پوسته `ollama --version` و `ollama list` را بررسی کنید. '
                                                 'اگر چیزی نصب نشده است، با `ollama pull <modell>` مدل مناسبی دریافت '
@@ -1555,9 +1548,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'کنید.'),
                                          'fr': ('Ollama – erreurs fréquentes et solutions',
                                                 '## Problème : menu IA absent\n'
-                                                '- Ouvre `Paramètres → Paramètres par défaut → Activer le menu IA / '
-                                                'Ollama`. Le menu peut être masqué par défaut. Son activation '
-                                                "n'installe ni Ollama ni un modèle.\n"
+                                                '- Ouvre `Paramètres → IA → Activer le menu IA / Ollama`. Le menu peut '
+                                                "être masqué par défaut. Son activation n'installe ni Ollama ni un "
+                                                'modèle.\n'
                                                 '## Problème : aucun modèle à choisir\n'
                                                 '- Vérifie dans un onglet de shell `ollama --version` et `ollama '
                                                 "list`. Si rien n'est installé, télécharge un modèle adapté avec "
@@ -1589,9 +1582,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'la réponse Ollama` au besoin.'),
                                          'hi': ('Ollama – सामान्य त्रुटियाँ और समाधान',
                                                 '## समस्या: AI मेनू नहीं है\n'
-                                                '- `सेटिंग्स → डिफ़ॉल्ट सेटिंग्स → AI मेनू / Ollama सक्षम करें` खोलें। '
-                                                'मेनू डिफ़ॉल्ट रूप से छिपाया जा सकता है। इसे सक्रिय करने से Ollama या '
-                                                'कोई मॉडल स्थापित नहीं होता।\n'
+                                                '- `सेटिंग्स → एआई → AI मेनू / Ollama सक्षम करें` खोलें। मेनू डिफ़ॉल्ट '
+                                                'रूप से छिपाया जा सकता है। इसे सक्रिय करने से Ollama या कोई मॉडल '
+                                                'स्थापित नहीं होता।\n'
                                                 '## समस्या: चुनने के लिए मॉडल नहीं है\n'
                                                 '- शेल टैब में `ollama --version` और `ollama list` जाँचें। कुछ भी '
                                                 'स्थापित न हो तो `ollama pull <modell>` से उपयुक्त मॉडल डाउनलोड करें '
@@ -1622,9 +1615,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'करें।'),
                                          'it': ('Ollama – errori frequenti e soluzioni',
                                                 '## Problema: menu IA mancante\n'
-                                                '- Apri `Impostazioni → Impostazioni predefinite → Abilita menu IA / '
-                                                'Ollama`. Il menu può essere nascosto per impostazione predefinita. '
-                                                'Attivarlo non installa né Ollama né un modello.\n'
+                                                '- Apri `Impostazioni → IA → Abilita menu IA / Ollama`. Il menu può '
+                                                'essere nascosto per impostazione predefinita. Attivarlo non installa '
+                                                'né Ollama né un modello.\n'
                                                 '## Problema: nessun modello selezionabile\n'
                                                 '- Controlla in una scheda shell `ollama --version` e `ollama list`. '
                                                 'Se non è installato nulla, scarica un modello adatto con `ollama pull '
@@ -1658,7 +1651,7 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'Interrompi risposta Ollama` se necessario.'),
                                          'ja': ('Ollama – よくあるエラーと解決方法',
                                                 '## 問題：AI メニューがない\n'
-                                                '- `設定 → 既定の設定 → AI メニュー / Ollama を有効にする` '
+                                                '- `設定 → AI → AI メニュー / Ollama を有効にする` '
                                                 'を開きます。メニューは既定で非表示にできるようになっています。有効にしても Ollama やモデルはインストールされません。\n'
                                                 '## 問題：選択できるモデルがない\n'
                                                 '- シェルタブで `ollama --version` と `ollama list` を確認します。何もインストールされていない場合は '
@@ -1683,7 +1676,7 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'を使用します。'),
                                          'ko': ('Ollama – 자주 발생하는 오류와 해결 방법',
                                                 '## 문제: AI 메뉴가 없음\n'
-                                                '- `설정 → 기본 설정 → AI 메뉴 / Ollama 활성화`을 여세요. 메뉴는 기본적으로 숨길 수 있습니다. 활성화해도 '
+                                                '- `설정 → AI → AI 메뉴 / Ollama 활성화`을 여세요. 메뉴는 기본적으로 숨길 수 있습니다. 활성화해도 '
                                                 'Ollama나 모델이 설치되지는 않습니다.\n'
                                                 '## 문제: 선택할 모델이 없음\n'
                                                 '- 셸 탭에서 `ollama --version`과 `ollama list`를 확인하세요. 아무것도 설치되어 있지 않으면 '
@@ -1708,9 +1701,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 '중지`을 사용하세요.'),
                                          'nl': ('Ollama – veelvoorkomende fouten en oplossingen',
                                                 '## Probleem: AI-menu ontbreekt\n'
-                                                '- Open `Instellingen → Standaardinstellingen → AI-menu / Ollama '
-                                                'inschakelen`. Het menu kan standaard verborgen zijn. Activeren '
-                                                'installeert Ollama noch een model.\n'
+                                                '- Open `Instellingen → AI → AI-menu / Ollama inschakelen`. Het menu '
+                                                'kan standaard verborgen zijn. Activeren installeert Ollama noch een '
+                                                'model.\n'
                                                 '## Probleem: geen model om te kiezen\n'
                                                 '- Controleer in een shelltabblad `ollama --version` en `ollama list`. '
                                                 'Als niets geïnstalleerd is, download dan een geschikt model met '
@@ -1742,9 +1735,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'Ollama-antwoord stoppen`.'),
                                          'pl': ('Ollama – częste błędy i rozwiązania',
                                                 '## Problem: brak menu AI\n'
-                                                '- Otwórz `Ustawienia → Ustawienia domyślne → Włącz menu AI / Ollama`. '
-                                                'Menu może być domyślnie ukryte. Włączenie nie instaluje ani Ollama, '
-                                                'ani modelu.\n'
+                                                '- Otwórz `Ustawienia → AI → Włącz menu AI / Ollama`. Menu może być '
+                                                'domyślnie ukryte. Włączenie nie instaluje ani Ollama, ani modelu.\n'
                                                 '## Problem: brak modelu do wyboru\n'
                                                 '- Sprawdź w karcie powłoki `ollama --version` i `ollama list`. Jeśli '
                                                 'nic nie zainstalowano, pobierz odpowiedni model za pomocą `ollama '
@@ -1775,9 +1767,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 '`AI → Zatrzymaj odpowiedź Ollama`.'),
                                          'ru': ('Ollama — распространённые ошибки и решения',
                                                 '## Проблема: отсутствует меню ИИ\n'
-                                                '- Откройте `Настройки → Настройки по умолчанию → Включить меню ИИ / '
-                                                'Ollama`. По умолчанию меню может быть скрыто. Его включение не '
-                                                'устанавливает ни Ollama, ни модель.\n'
+                                                '- Откройте `Настройки → ИИ → Включить меню ИИ / Ollama`. По умолчанию '
+                                                'меню может быть скрыто. Его включение не устанавливает ни Ollama, ни '
+                                                'модель.\n'
                                                 '## Проблема: нет моделей для выбора\n'
                                                 '- Проверьте во вкладке оболочки `ollama --version` и `ollama list`. '
                                                 'Если ничего не установлено, загрузите подходящую модель с помощью '
@@ -1808,9 +1800,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'Остановить ответ Ollama`.'),
                                          'sv': ('Ollama – vanliga fel och lösningar',
                                                 '## Problem: AI-menyn saknas\n'
-                                                '- Öppna `Inställningar → Standardinställningar → Aktivera AI-menyn / '
-                                                'Ollama`. Menyn kan vara dold som standard. Aktivering installerar '
-                                                'varken Ollama eller någon modell.\n'
+                                                '- Öppna `Inställningar → AI → Aktivera AI-menyn / Ollama`. Menyn kan '
+                                                'vara dold som standard. Aktivering installerar varken Ollama eller '
+                                                'någon modell.\n'
                                                 '## Problem: ingen modell att välja\n'
                                                 '- Kontrollera i en skalflik `ollama --version` och `ollama list`. Om '
                                                 'inget är installerat, hämta en lämplig modell med `ollama pull '
@@ -1841,7 +1833,7 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'vid behov.'),
                                          'th': ('Ollama – ข้อผิดพลาดที่พบบ่อยและวิธีแก้ไข',
                                                 '## ปัญหา: ไม่มีเมนู AI\n'
-                                                '- เปิด `การตั้งค่า → การตั้งค่าเริ่มต้น → เปิดใช้เมนู AI / Ollama` '
+                                                '- เปิด `การตั้งค่า → AI → เปิดใช้เมนู AI / Ollama` '
                                                 'เมนูอาจถูกซ่อนโดยค่าเริ่มต้น การเปิดใช้งานไม่ได้ติดตั้ง Ollama '
                                                 'หรือโมเดลใดๆ\n'
                                                 '## ปัญหา: ไม่มีโมเดลให้เลือก\n'
@@ -1872,9 +1864,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'ใช้ `AI → หยุดคำตอบ Ollama` เมื่อจำเป็น'),
                                          'tr': ('Ollama – sık karşılaşılan hatalar ve çözümler',
                                                 '## Sorun: yapay zekâ menüsü yok\n'
-                                                '- `Ayarlar → Varsayılan ayarlar → YZ menüsünü / Ollama’yı '
-                                                'etkinleştir` aç. Menü varsayılan olarak gizlenebilir. Etkinleştirmek '
-                                                "Ollama'yı veya herhangi bir modeli kurmaz.\n"
+                                                '- `Ayarlar → Yapay zekâ → YZ menüsünü / Ollama’yı etkinleştir` aç. '
+                                                "Menü varsayılan olarak gizlenebilir. Etkinleştirmek Ollama'yı veya "
+                                                'herhangi bir modeli kurmaz.\n'
                                                 '## Sorun: seçilecek model yok\n'
                                                 '- Bir kabuk sekmesinde `ollama --version` ve `ollama list` denetle. '
                                                 'Hiçbir şey kurulu değilse `ollama pull <modell>` ile uygun bir model '
@@ -1905,9 +1897,9 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'zekâ → Ollama yanıtını durdur` kullan.'),
                                          'uk': ('Ollama — поширені помилки та рішення',
                                                 '## Проблема: немає меню ШІ\n'
-                                                '- Відкрийте `Налаштування → Типові налаштування → Увімкнути меню ШІ / '
-                                                'Ollama`. Меню може бути прихованим за замовчуванням. Увімкнення не '
-                                                'встановлює ні Ollama, ні модель.\n'
+                                                '- Відкрийте `Налаштування → ШІ → Увімкнути меню ШІ / Ollama`. Меню '
+                                                'може бути прихованим за замовчуванням. Увімкнення не встановлює ні '
+                                                'Ollama, ні модель.\n'
                                                 '## Проблема: немає моделі для вибору\n'
                                                 '- Перевірте у вкладці оболонки `ollama --version` та `ollama list`. '
                                                 'Якщо нічого не встановлено, завантажте відповідну модель за допомогою '
@@ -1938,9 +1930,8 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 '`ШІ → Зупинити відповідь Ollama`.'),
                                          'vi': ('Ollama – lỗi thường gặp và cách khắc phục',
                                                 '## Vấn đề: thiếu menu AI\n'
-                                                '- Mở `Cài đặt → Cài đặt mặc định → Bật menu AI / Ollama`. Menu có thể '
-                                                'bị ẩn theo mặc định. Bật mục này không cài đặt Ollama hay bất kỳ mô '
-                                                'hình nào.\n'
+                                                '- Mở `Cài đặt → AI → Bật menu AI / Ollama`. Menu có thể bị ẩn theo '
+                                                'mặc định. Bật mục này không cài đặt Ollama hay bất kỳ mô hình nào.\n'
                                                 '## Vấn đề: không có mô hình để chọn\n'
                                                 '- Kiểm tra `ollama --version` và `ollama list` trong thẻ shell. Nếu '
                                                 'chưa cài đặt gì, tải mô hình phù hợp bằng `ollama pull <modell>` rồi '
@@ -1971,7 +1962,7 @@ OLLAMA_CHAPTERS = {'ollama-erster-chat-schritt-fur-schritt': ('c683bcb83197b92dc
                                                 'cần.'),
                                          'zh': ('Ollama – 常见错误与解决方法',
                                                 '## 问题：缺少 AI 菜单\n'
-                                                '- 打开 `设置 → 默认设置 → 启用 AI 菜单 / Ollama`。该菜单默认可以隐藏。启用菜单不会安装 Ollama '
+                                                '- 打开 `设置 → 人工智能 → 启用 AI 菜单 / Ollama`。该菜单默认可以隐藏。启用菜单不会安装 Ollama '
                                                 '或任何模型。\n'
                                                 '## 问题：没有可供选择的模型\n'
                                                 '- 在 Shell 标签页中检查 `ollama --version` 和 `ollama list`。如果没有安装任何模型，请使用 '

@@ -70,7 +70,7 @@ def test_ollama_help_complete_and_technical_values(base, code):
     first = localized[FIRST].body.splitlines()
     files = localized[FILES].body.splitlines()
     errors = localized[ERRORS].body.splitlines()
-    settings = path('menu.settings', 'settings.defaults', 'settings.ai')
+    settings = path('menu.settings', 'menu.ai', 'settings.ai')
     new_chat = path('menu.ai', 'ai.new')
     assert settings in first[6] and settings in errors[1]
     assert path('menu.ai') in first[6]

@@ -40,14 +40,14 @@ def test_catalog_and_all_detailed_tooltips(code):
     classic(host, 1)
     menu = host.last_menu
     for index, key in zip((0, 1, *range(3, 16)), DETAIL_KEYS[:15]):
-        assert menu.actions[index].tooltip == translate(key, code)
+        assert menu.actions[index + 1].tooltip == translate(key, code)
     assert menu.submenus[0][1].actions[0].tooltip == translate('terminal.tip_send_enter', code)
     assert menu.actions[-1].tooltip == translate('terminal.tip_pure', code)
     host.sender = lambda: host.input_line
     classic(host, 2)
     menu = host.last_menu
     for index, key in zip((0, 1, 3, 4), DETAIL_KEYS[15:19]):
-        assert menu.actions[index].tooltip == translate(key, code)
+        assert menu.actions[index + 1].tooltip == translate(key, code)
     method('show_command_task_context_menu', clipboard)(host, 3)
     for index, key in zip((0, *range(5, 13)), DETAIL_KEYS[21:30]):
         assert host.last_menu.actions[index].tooltip == translate(key, code)

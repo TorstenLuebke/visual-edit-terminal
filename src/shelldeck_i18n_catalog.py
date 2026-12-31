@@ -898,7 +898,7 @@ for code, (_, values) in ROWS.items():
     values.update(dict(zip(EDITOR_KEYS, row)))
     values["help.language_body"] += "\n\n" + help_text
 
-from shelldeck_i18n_tab_monitor import TAB_KEYS, TAB_ROWS
+from shelldeck_i18n_tab_monitor import TAB_KEYS, TAB_ROWS, PREVIEW_COLOR_ROWS
 
 if set(TAB_ROWS) != set(ROWS):
     raise ValueError("Invalid tab monitor language coverage")
@@ -908,6 +908,7 @@ for code, (_, values) in ROWS.items():
     if len(row) != len(TAB_KEYS) or values.keys() & set(TAB_KEYS):
         raise ValueError(f"Invalid tab monitor translations: {code}")
     values.update(dict(zip(TAB_KEYS, row)))
+    values["tabwatch.preview_colors"] = PREVIEW_COLOR_ROWS[code][0]
 
 from shelldeck_i18n_shortcuts import SHORTCUT_KEYS, SHORTCUT_ROWS
 
@@ -941,5 +942,45 @@ for code, (_, values) in ROWS.items():
     if len(row) != len(MANAGEMENT_KEYS) or values.keys() & set(MANAGEMENT_KEYS):
         raise ValueError(f"Invalid group management translations: {code}")
     values.update(dict(zip(MANAGEMENT_KEYS, row)))
+
+from shelldeck_i18n_profile_quick import PROFILE_QUICK_KEYS, PROFILE_QUICK_ROWS
+
+if set(PROFILE_QUICK_ROWS) != set(ROWS):
+    raise ValueError("Invalid profile quick command language coverage")
+for code, (_, values) in ROWS.items():
+    row = PROFILE_QUICK_ROWS[code]
+    if len(row) != len(PROFILE_QUICK_KEYS) or values.keys() & set(PROFILE_QUICK_KEYS):
+        raise ValueError(f"Invalid profile quick command translations: {code}")
+    values.update(dict(zip(PROFILE_QUICK_KEYS, row)))
+
+from shelldeck_i18n_settings_center import CENTER_KEYS, CENTER_ROWS
+
+if set(CENTER_ROWS) != set(ROWS):
+    raise ValueError("Invalid settings center language coverage")
+for code, (_, values) in ROWS.items():
+    row = CENTER_ROWS[code].split('|')
+    if len(row) != len(CENTER_KEYS) or values.keys() & set(CENTER_KEYS):
+        raise ValueError(f"Invalid settings center translations: {code}")
+    values.update(dict(zip(CENTER_KEYS, row)))
+
+from shelldeck_i18n_quick_appearance import APPEARANCE_KEYS, APPEARANCE_ROWS
+
+if set(APPEARANCE_ROWS) != set(ROWS):
+    raise ValueError("Invalid quick appearance language coverage")
+for code, (_, values) in ROWS.items():
+    row = APPEARANCE_ROWS[code].split('|')
+    if len(row) != len(APPEARANCE_KEYS) or values.keys() & set(APPEARANCE_KEYS):
+        raise ValueError(f"Invalid quick appearance translations: {code}")
+    values.update(dict(zip(APPEARANCE_KEYS, row)))
+
+from shelldeck_i18n_autogroup import AUTO_KEYS, AUTO_ROWS
+
+if set(AUTO_ROWS) != set(ROWS):
+    raise ValueError("Invalid automatic grouping language coverage")
+for code, (_, values) in ROWS.items():
+    row = AUTO_ROWS[code].split('|')
+    if len(row) != len(AUTO_KEYS) or values.keys() & set(AUTO_KEYS):
+        raise ValueError(f"Invalid automatic grouping translations: {code}")
+    values.update(dict(zip(AUTO_KEYS, row)))
 
 KEYS = tuple(ROWS["de"][1])

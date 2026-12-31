@@ -1,12 +1,12 @@
 """Central settings for a bounded set of window actions."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QKeySequence, QShortcut
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QFormLayout, QComboBox, QLabel, QPushButton, QDialogButtonBox
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QFormLayout, QKeySequenceEdit, QHBoxLayout, QLabel, QPushButton, QDialogButtonBox
 
 from shelldeck_i18n import translate
-from shelldeck_rtl import apply_ui_direction
+from shelldeck_rtl import apply_ui_direction, keep_technical_ltr
 from shelldeck_quick_shortcuts import shortcut_identity, system_shortcut_conflict
-from shelldeck_shortcut_policy import DEFAULTS, choices_for, normalize_shortcuts, validate_shortcuts, next_tab_index
+from shelldeck_shortcut_policy import DEFAULTS, normalize_shortcuts, validate_shortcuts, next_tab_index
 
 
 class ShortcutManager:
@@ -21,7 +21,8 @@ class ShortcutManager:
         # On startup preserve existing application defaults. A stale/conflicting
         # custom setting must never steal a registered quick command.
         if self.check(self.mapping, include_defaults=False):
-            self.mapping = dict(DEFAULTS)
+            self.mapping = {name: ('' if key and system_shortcut_conflict(key, language=language) else key)
+                            for name, key in DEFAULTS.items()}
         self.apply(self.mapping)
 
     def refresh_language(self):
@@ -77,6 +78,12 @@ class ShortcutManager:
     def matches(self, event):
         return self.action_for_event(event) is not None
 
+    def matches_quick(self, event):
+        identity = shortcut_identity(QKeySequence(event.keyCombination()).toString(QKeySequence.SequenceFormat.PortableText))
+        return bool(identity and any(shortcut.isEnabled() and identity == shortcut_identity(
+            shortcut.key().toString(QKeySequence.SequenceFormat.PortableText))
+            for shortcut in self.window.quick_command_shortcuts))
+
     def terminal_action(self, source, event):
         """Resolve an enabled, assigned action only inside the main window."""
         if source.window() is not self.window:
@@ -86,10 +93,10 @@ class ShortcutManager:
             return action
         return None
 
-    def show_dialog(self):
+    def show_dialog(self, *, page=None):
         window = self.window
         language = window.ui_language
-        dialog = QDialog(window)
+        dialog = page if page is not None else QDialog(window)
         apply_ui_direction(dialog, language)
         dialog.setWindowTitle(translate('keys.title', language))
         layout = QVBoxLayout(dialog)
@@ -98,20 +105,29 @@ class ShortcutManager:
         layout.addWidget(intro)
         form = QFormLayout()
         layout.addLayout(form)
-        combos = {}
+        edits = {}
+        fmt = QKeySequence.SequenceFormat.PortableText
         for name, action in self.actions.items():
-            combo = QComboBox(dialog)
-            combo.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-            for choice in choices_for(name):
-                combo.addItem(QKeySequence(choice).toString(QKeySequence.SequenceFormat.NativeText) if choice else '—', choice)
-            combo.setCurrentIndex(combo.findData(self.mapping[name]))
-            form.addRow(QLabel(action.text().replace('&', ''), dialog), combo)
-            combos[name] = combo
+            row = QHBoxLayout()
+            edit = QKeySequenceEdit(QKeySequence(self.mapping[name]), dialog)
+            keep_technical_ltr(edit)
+            if hasattr(edit, 'setMaximumSequenceLength'):
+                edit.setMaximumSequenceLength(1)
+            edit.setToolTip(translate('qc.shortcut_tip', language))
+            clear = QPushButton(translate('qc.clear_shortcut', language), dialog)
+            clear.setAutoDefault(False)
+            clear.clicked.connect(edit.clear)
+            row.addWidget(edit, 1)
+            row.addWidget(clear)
+            form.addRow(QLabel(action.text().replace('&', ''), dialog), row)
+            edits[name] = edit
+        def state():
+            return tuple(edit.keySequence().toString(fmt) for edit in edits.values())
         reset = QPushButton(translate('keys.reset', language), dialog)
         layout.addWidget(reset)
         def reset_fields():
-            for name, combo in combos.items():
-                combo.setCurrentIndex(combo.findData(DEFAULTS[name]))
+            for name, edit in edits.items():
+                edit.setKeySequence(QKeySequence(DEFAULTS[name]))
         reset.clicked.connect(reset_fields)
         error = QLabel(dialog)
         error.setWordWrap(True)
@@ -121,19 +137,26 @@ class ShortcutManager:
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(translate('qc.cancel', language))
         layout.addWidget(buttons)
         def accept():
-            candidate = {name: combo.currentData() for name, combo in combos.items()}
+            candidate = {name: edit.keySequence().toString(fmt) for name, edit in edits.items()}
             if self.check(candidate):
                 error.setText(translate('keys.conflict', language))
-                return
+                return False
             old = self.mapping.copy()
             self.apply(candidate)
             if not window.save_settings():
                 self.apply(old)
                 error.setText(translate('keys.save_error', language))
-                return
+                return False
             window.refresh_quick_command_shortcuts()
-            dialog.accept()
+            if page is None:
+                dialog.accept()
+            error.clear()
+            return True
         buttons.accepted.connect(accept)
         buttons.rejected.connect(dialog.reject)
-        dialog.exec()
-        dialog.deleteLater()
+        if page is not None:
+            buttons.hide()
+            page.register(accept, state)
+        else:
+            dialog.exec()
+            dialog.deleteLater()

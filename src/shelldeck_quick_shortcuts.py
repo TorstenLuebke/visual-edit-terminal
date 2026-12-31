@@ -126,7 +126,7 @@ def system_shortcut_conflict(sequence: str, *, platform: str | None = None,
         return translate("qc.invalid", language)
     os_name = str(platform or sys.platform).lower()
     common = {
-        "ALT+TAB", "ALT+SHIFT+TAB", "CTRL+ALT+DELETE", "CTRL+SHIFT+ESCAPE",
+        "ALT+TAB", "ALT+SHIFT+TAB", "ALT+F4", "CTRL+ALT+DELETE", "CTRL+SHIFT+ESCAPE",
         "CTRL+SPACE",  # verbreitete Eingabemethoden / Desktop-Umschaltung
     }
     if identity in common:
@@ -141,7 +141,8 @@ def system_shortcut_conflict(sequence: str, *, platform: str | None = None,
         if identity in mac:
             return translate("qc.mac_reserved", language)
     else:
-        if "META" in identity.split("+")[:-1] or identity in {"ALT+F4", "ALT+SPACE", "CTRL+ALT+T"}:
+        if ("META" in identity.split("+")[:-1] or identity in {"ALT+F4", "ALT+SPACE", "CTRL+ALT+T"}
+                or re.fullmatch(r"CTRL\+ALT\+(?:SHIFT\+)?F(?:[1-9]|1[0-2])", identity)):
             return translate("qc.linux_reserved", language)
         existing = gn_bindings if gn_bindings is not None else gnome_reserved_shortcuts(desktop or "")
         if identity in existing:

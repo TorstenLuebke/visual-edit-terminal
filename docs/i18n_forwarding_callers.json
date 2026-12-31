@@ -8,6 +8,12 @@
     },
     {
       "file": "src/main.py",
+      "scope": "TerminalWindow._dispatch_quick_command",
+      "expression": "self.show_status(translate('qc.profile_busy', self.ui_language))",
+      "fingerprint": "5409578e973e18ab4122f31f383d5d046d30b0cf168b4c1a89e6e8cc724eff8a"
+    },
+    {
+      "file": "src/main.py",
       "scope": "TerminalWindow._schedule_launch_command",
       "expression": "self.show_status(translate('status.relaunch_block', getattr(self, 'ui_language', 'de')).format(command=command_string))",
       "fingerprint": "0f06d21e30cb397f5d4fea6745f1bc9fc8706e56a0d5cb84cae4a8266b049087"
@@ -17,6 +23,18 @@
       "scope": "TerminalWindow._schedule_launch_command.run_when_ready",
       "expression": "self.show_status(translate('status.start_failed', getattr(self, 'ui_language', 'de')))",
       "fingerprint": "6114b4c602b70478d112a53aed421a1de07fcfe4656cd84e789640c4243296f7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow._wait_profile_quick_command",
+      "expression": "self.show_status(translate('qc.profile_busy', self.ui_language))",
+      "fingerprint": "5409578e973e18ab4122f31f383d5d046d30b0cf168b4c1a89e6e8cc724eff8a"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow._wait_profile_quick_command",
+      "expression": "self.show_status(translate('qc.profile_busy', self.ui_language))",
+      "fingerprint": "5409578e973e18ab4122f31f383d5d046d30b0cf168b4c1a89e6e8cc724eff8a"
     },
     {
       "file": "src/main.py",
@@ -197,6 +215,54 @@
       "scope": "TerminalWindow.reattach_current_tab",
       "expression": "self.show_status(translate('status.tab_reattached', getattr(self, 'ui_language', 'de')).format(name=label))",
       "fingerprint": "ed854d527a2e25ac1cfa3f184355e06703815dff226fcd598b0ec9df2f6ab6ef"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_profile_quick_command",
+      "expression": "self.show_status(translate('qc.empty_status', language))",
+      "fingerprint": "5c7277c8799e0beccc30ac23d605647adb79957eae4348a99755c9a7316f1ae6"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_profile_quick_command",
+      "expression": "self.show_status(translate('qc.profile_busy', language))",
+      "fingerprint": "9b00a669fe1ae14f3a37442dbc2a5a793174e98db3bfe9df27a1b0317671b36e"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_profile_quick_command",
+      "expression": "self.show_status(translate('qc.profile_busy', language))",
+      "fingerprint": "9b00a669fe1ae14f3a37442dbc2a5a793174e98db3bfe9df27a1b0317671b36e"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_profile_quick_command",
+      "expression": "self.show_status(translate('qg.bound_new_tab', language))",
+      "fingerprint": "b2eea939624b572fa86431a9a3e5059936b641bfd1efe04c425bd6b69bfb5cd7"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_profile_quick_command",
+      "expression": "self.show_status(translate('qc.profile_missing', language))",
+      "fingerprint": "d1049bd4dcac0df3429893deb81fda1d96fee3038e3bec32cb70506bd79d0c4d"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_profile_quick_command",
+      "expression": "self.show_status(translate('qc.profile_missing', language))",
+      "fingerprint": "d1049bd4dcac0df3429893deb81fda1d96fee3038e3bec32cb70506bd79d0c4d"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_profile_quick_command",
+      "expression": "self.show_status(translate('qc.profile_missing', language))",
+      "fingerprint": "d1049bd4dcac0df3429893deb81fda1d96fee3038e3bec32cb70506bd79d0c4d"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_profile_quick_command",
+      "expression": "self.show_status(translate('qc.profile_startup', language))",
+      "fingerprint": "d91152d57a44a131e4fccbe6e59777da75425cf623cbb45a75b712a0fa064f68"
     },
     {
       "file": "src/main.py",
@@ -416,21 +482,15 @@
     },
     {
       "file": "src/main.py",
-      "scope": "TerminalWindow.show_personal_defaults_dialog",
+      "scope": "TerminalWindow.show_personal_defaults_dialog.apply_values",
       "expression": "self.show_status(translate('settings_dialog.defaults_saved', getattr(self, 'ui_language', 'de')))",
       "fingerprint": "835d9dae14b5f44c0e0e6f0497decc8ffd5b17ceaf9201681f47f5f244b72ecd"
     },
     {
       "file": "src/main.py",
-      "scope": "TerminalWindow.show_pre_command_settings_dialog",
+      "scope": "TerminalWindow.show_pre_command_settings_dialog.apply_values",
       "expression": "self.show_status(translate('settings_dialog.pre_saved', getattr(self, 'ui_language', 'de')))",
       "fingerprint": "3398c798d009c0c527d23525219e66ff57c0b4e5ef239da0e709b53a3d45ee4b"
-    },
-    {
-      "file": "src/main.py",
-      "scope": "TerminalWindow.show_quick_commands_manager",
-      "expression": "self.show_status(translate('qc.manager', self.ui_language))",
-      "fingerprint": "0cd4693f4cd012acfcc766d61a705cbc736a2acb387c80829492512065c5d3b7"
     },
     {
       "file": "src/main.py",
@@ -791,6 +851,12 @@
       "fingerprint": "7e08b2075d297062dcae49164fbfae6413eae7a57dea2ff90f414079d3fa1df4"
     },
     {
+      "file": "src/shelldeck_settings_center.py",
+      "scope": "QuickCommandManager.create_group",
+      "expression": "localized_text_input(self, translate('center.new_group', self.language), translate('qg.group', self.language), self.language)",
+      "fingerprint": "99bebd2830d1faa65886a875f8211dbf641df22d14ea753f0b6bcec4ae2b4b5a"
+    },
+    {
       "file": "src/shelldeck_terminal_widget.py",
       "scope": "ShellDeckTerminalWidget.show_output_search_dialog",
       "expression": "localized_text_input(self, translate('terminal_extra.search', getattr(getattr(self, 'window', None), 'ui_language', 'de')), translate('terminal_extra.search_text', getattr(getattr(self, 'window', None), 'ui_language', 'de')), getattr(getattr(self, 'window', None), 'ui_language', 'de'), text=self.output_search_text)",
@@ -943,6 +1009,18 @@
       "fingerprint": "38d019d0fe73182a94746ec1b61c296bcee6357db64c21255d0de491a2e2c07e"
     },
     {
+      "file": "src/shelldeck_quick_appearance_ui.py",
+      "scope": "edit_appearance",
+      "expression": "localized_warning(parent, translate('view.manage', language), translate('qg.file_error', language), language)",
+      "fingerprint": "ea38ca5ff441733f8bbedfc7f04bc3878b6ac327923e5dec20053ec4d14ca773"
+    },
+    {
+      "file": "src/shelldeck_quick_autogroup_ui.py",
+      "scope": "AutoGroupingDialog.accept",
+      "expression": "localized_warning(self, translate('ag.title', self.language), translate('ag.stale', self.language), self.language)",
+      "fingerprint": "f584446fd7dd4c92cb0cdc0c5b5210b8094c3fdbec126d3fd4c303342d83d8b9"
+    },
+    {
       "file": "src/shelldeck_quick_commands_ui.py",
       "scope": "QuickCommandDialog.accept",
       "expression": "localized_warning(self, translate('qc.shortcut', self._language).rstrip(':'), translate('qc.single_shortcut', self._language), self._language)",
@@ -953,6 +1031,24 @@
       "scope": "QuickCommandDialog.accept",
       "expression": "localized_warning(self, translate('qc.unavailable', self._language), message, self._language)",
       "fingerprint": "baf31726ea4e88e8dc680dcdf5b8c52511f9a3727c3b33e23f322a0ceda3a06d"
+    },
+    {
+      "file": "src/shelldeck_settings_center.py",
+      "scope": "QuickCommandManager.commit",
+      "expression": "localized_warning(self, translate('view.manage', self.language), translate('qg.file_error', self.language), self.language)",
+      "fingerprint": "1525951c4979271fbaadd560a7b12b929c3f554018268caaa462efaa9fe1589e"
+    },
+    {
+      "file": "src/shelldeck_settings_center.py",
+      "scope": "QuickCommandManager.grouping_stale",
+      "expression": "localized_warning(self, translate('ag.title', self.language), translate('ag.stale', self.language), self.language)",
+      "fingerprint": "f584446fd7dd4c92cb0cdc0c5b5210b8094c3fdbec126d3fd4c303342d83d8b9"
+    },
+    {
+      "file": "src/shelldeck_settings_center.py",
+      "scope": "QuickCommandManager.invalid_group",
+      "expression": "localized_warning(self, translate('qg.manage', self.language), translate('qg.invalid_name', self.language), self.language)",
+      "fingerprint": "1db7fe964aa8945e1c358a53149b026c3e34b8098d47027510b7baeb7426d86d"
     },
     {
       "file": "src/shelldeck_terminal_grid.py",
@@ -1091,6 +1187,12 @@
       "fingerprint": "5b2e656a5330794fbdf03bc7fc2e62c9c760128d58cc8b90f82a2fe9dea377dc"
     },
     {
+      "file": "src/shelldeck_settings_center.py",
+      "scope": "QuickCommandManager.undo_group",
+      "expression": "localized_question(self, translate('ag.undo', self.language), translate('ag.undo_confirm', self.language), self.language)",
+      "fingerprint": "4a44b2720936e374b9ffd660b68ad7cf90645059a67acadc8870b4ad9219338b"
+    },
+    {
       "file": "src/shelldeck_terminal_grid.py",
       "scope": "TerminalGridView.save_vt_diagnostic",
       "expression": "localized_question(self, translate('diag.snapshot_privacy', language), translate('diag.snapshot_consent', language), language, default_no=True, warning=True)",
@@ -1209,6 +1311,18 @@
       "scope": "TerminalWindow.show_theme_dialog.make_terminal_color_row.choose_color",
       "expression": "localize_standard_dialog(picker, 'QColorDialog', getattr(self, 'ui_language', 'de'))",
       "fingerprint": "a638c3c52c235be5e771ee4b9b7a7f3787cf4168c933e1ce7f7cbc87b2c92a99"
+    },
+    {
+      "file": "src/shelldeck_quick_appearance_ui.py",
+      "scope": "ColorChoice.choose",
+      "expression": "localize_standard_dialog(picker, 'QColorDialog', self.language)",
+      "fingerprint": "e00c39044f262cdc4c202341c1ebe5360f15ae40b5cd3e7cb6d1019419ac75c4"
+    },
+    {
+      "file": "src/shelldeck_settings_pages.py",
+      "scope": "SettingsForms.font_form.pick",
+      "expression": "localize_standard_dialog(dialog, 'QFontDialog', self.language)",
+      "fingerprint": "211b9c0a7811604da173c31f36a5cc9534b64b0621951f1165034630e077fb91"
     }
   ],
   "localized_multiline_input": [
@@ -1237,6 +1351,12 @@
       "scope": "TerminalWindow.remove_quick_command",
       "expression": "quick_question(self, translate('qc.remove_title', self.ui_language), translate('qc.remove_question', self.ui_language).format(name=item.get('name') or translate('hist.command', self.ui_language)), self.ui_language)",
       "fingerprint": "9ded68110227aa3dd925c00b42228afbd9ee95ed44704adeb029187bd56c7158"
+    },
+    {
+      "file": "src/main.py",
+      "scope": "TerminalWindow.run_profile_quick_command",
+      "expression": "quick_question(self, translate('qc.run_title', language), f\"{item.get('name', '')} — {name}\\n\\n{command}\", language)",
+      "fingerprint": "af96827e1e0f8f46ef7131e407db1f3297fb24cda2bbd26f687a7b19a0e6f906"
     },
     {
       "file": "src/main.py",

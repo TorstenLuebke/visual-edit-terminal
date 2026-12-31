@@ -28,7 +28,8 @@ def test_duplicate_within_new_mapping_and_known_os_conflicts():
     mapping = {**DEFAULTS, 'next': 'Ctrl+Shift+F4', 'editor': 'Ctrl+Shift+F4'}
     assert validate_shortcuts(mapping, [], lambda _: '')[1] == 'duplicate'
     assert validate_shortcuts({**DEFAULTS, 'next': 'Ctrl+Shift+F4'}, [], lambda key: key == 'Ctrl+Shift+F4') == ('next', 'system')
-    assert validate_shortcuts(DEFAULTS, [], lambda _: True) is None
+    # Even default keys must not be newly assigned over a known system binding.
+    assert validate_shortcuts(DEFAULTS, [], lambda _: True)[1] == 'system'
     assert validate_shortcuts({**DEFAULTS, 'next': 'Ctrl+C'}, [], lambda _: '')[1] == 'invalid'
 
 
@@ -74,7 +75,7 @@ def manager():
     window.quick_command_shortcuts = []
     window.quick_commands_data = {'commands': []}
     actions = {}
-    for name in ('new','close','rename','history','editor'):
+    for name in ('new','close','rename','history','editor','help','quick_bar'):
         action = QAction(name, window)
         window.view_menu.addAction(action)
         actions[name] = action

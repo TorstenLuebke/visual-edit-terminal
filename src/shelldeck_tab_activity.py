@@ -53,7 +53,7 @@ def read_activity(directory) -> Activity:
 
 def preferences(value=None):
     value = value if isinstance(value, dict) else {}
-    return {key: value.get(key) is True for key in ('activity', 'preview')}
+    return {key: value.get(key) is True for key in ('activity', 'preview', 'preview_colors')}
 
 
 def tab_activity_enabled(tab):

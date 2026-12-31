@@ -17,8 +17,8 @@ PROSE = {
     'Erkläre mögliche Fehler in dieser Datei.',
 }
 LABELS = {
-    'Einstellungen → Standardeinstellungen → KI-Menü / Ollama aktivieren':
-        ('menu.settings', 'settings.defaults', 'settings.ai'),
+    'Einstellungen → KI → KI-Menü / Ollama aktivieren':
+        ('menu.settings', 'menu.ai', 'settings.ai'),
     'KI': ('menu.ai',),
     'KI → Neuer Ollama-Chat': ('menu.ai', 'ai.new'),
     'KI → Ollama-Modell wählen': ('menu.ai', 'ai.model'),

@@ -1,9 +1,9 @@
 """Complete offline AI menu and Ollama model/context help translations."""
 
-AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c460734374dbc9accfc21ac9c5',
+AI_CHAPTERS = {'ki-menu-und-ollama': ('64023e65b9d80b13097ae5d722b7df329bb6011a2dd02de4bbad25375379e875',
                         {'en': ('AI menu and Ollama',
-                                '- The AI menu can be hidden by default and is controlled via Settings → Default '
-                                'settings → Enable AI menu / Ollama.\n'
+                                '- The AI menu can be hidden by default and is controlled via Settings → AI → Enable '
+                                'AI menu / Ollama.\n'
                                 '- New Ollama chat: starts a new Ollama API tab with the selected model.\n'
                                 '- Select Ollama model: reads available models using ollama list and remembers the '
                                 'preferred model.\n'
@@ -18,8 +18,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Save current output: saves the visible output of the current tab.\n'
                                 '- Markdown code blocks in Ollama replies appear as code cards with a Copy button.'),
                          'ar': ('قائمة الذكاء الاصطناعي وOllama',
-                                '- يمكن إخفاء قائمة الذكاء الاصطناعي افتراضيًا، ويتم التحكم بها عبر الإعدادات → '
-                                'الإعدادات الافتراضية → تفعيل قائمة الذكاء الاصطناعي / Ollama.\n'
+                                '- يمكن إخفاء قائمة الذكاء الاصطناعي افتراضيًا، ويتم التحكم بها عبر الإعدادات → الذكاء '
+                                'الاصطناعي → تفعيل قائمة الذكاء الاصطناعي / Ollama.\n'
                                 '- محادثة Ollama جديدة: يبدأ علامة تبويب Ollama API جديدة بالنموذج المحدد.\n'
                                 '- اختيار نموذج Ollama: يقرأ النماذج المتاحة بواسطة ollama list ويحفظ النموذج المفضل.\n'
                                 '- مسح محادثة Ollama: يمسح المخرجات والسياق في علامة تبويب Ollama الحالية.\n'
@@ -32,8 +32,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- حفظ المخرجات الحالية: يحفظ المخرجات المرئية لعلامة التبويب الحالية.\n'
                                 '- تُعرض كتل الشيفرة بصيغة Markdown في ردود Ollama كبطاقات شيفرة مع زر للنسخ.'),
                          'br': ('Menu de IA e Ollama',
-                                '- O menu de IA pode ficar oculto por padrão e é controlado por Configurações → '
-                                'Configurações padrão → Ativar menu de IA / Ollama.\n'
+                                '- O menu de IA pode ficar oculto por padrão e é controlado por Configurações → IA → '
+                                'Ativar menu de IA / Ollama.\n'
                                 '- Novo chat Ollama: inicia uma nova aba da API do Ollama com o modelo selecionado.\n'
                                 '- Selecionar modelo Ollama: lê os modelos disponíveis com ollama list e memoriza o '
                                 'modelo preferido.\n'
@@ -49,8 +49,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Os blocos de código Markdown nas respostas do Ollama são exibidos como cartões de '
                                 'código com um botão de copiar.'),
                          'cs': ('Nabídka AI a Ollama',
-                                '- Nabídku AI lze ve výchozím stavu skrýt a ovládá se přes Nastavení → Výchozí '
-                                'nastavení → Povolit nabídku AI / Ollama.\n'
+                                '- Nabídku AI lze ve výchozím stavu skrýt a ovládá se přes Nastavení → AI → Povolit '
+                                'nabídku AI / Ollama.\n'
                                 '- Nový chat Ollama: spustí novou kartu Ollama API s vybraným modelem.\n'
                                 '- Vybrat model Ollama: načte dostupné modely pomocí ollama list a zapamatuje si '
                                 'upřednostňovaný model.\n'
@@ -66,8 +66,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Bloky kódu Markdown v odpovědích Ollama se zobrazují jako karty kódu s tlačítkem '
                                 'pro kopírování.'),
                          'el': ('Μενού AI και Ollama',
-                                '- Το μενού AI μπορεί να αποκρύπτεται από προεπιλογή και ελέγχεται μέσω Ρυθμίσεις → '
-                                'Προεπιλεγμένες ρυθμίσεις → Ενεργοποίηση μενού AI / Ollama.\n'
+                                '- Το μενού AI μπορεί να αποκρύπτεται από προεπιλογή και ελέγχεται μέσω Ρυθμίσεις → ΤΝ '
+                                '→ Ενεργοποίηση μενού AI / Ollama.\n'
                                 '- Νέα συνομιλία Ollama: ανοίγει νέα καρτέλα Ollama API με το επιλεγμένο μοντέλο.\n'
                                 '- Επιλογή μοντέλου Ollama: διαβάζει τα διαθέσιμα μοντέλα με ollama list και θυμάται '
                                 'το προτιμώμενο μοντέλο.\n'
@@ -84,8 +84,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Τα μπλοκ κώδικα Markdown στις απαντήσεις Ollama εμφανίζονται ως κάρτες κώδικα με '
                                 'κουμπί αντιγραφής.'),
                          'es': ('Menú de IA y Ollama',
-                                '- El menú de IA puede ocultarse por defecto y se controla mediante Configuración → '
-                                'Configuración predeterminada → Activar menú de IA / Ollama.\n'
+                                '- El menú de IA puede ocultarse por defecto y se controla mediante Configuración → IA '
+                                '→ Activar menú de IA / Ollama.\n'
                                 '- Nuevo chat de Ollama: inicia una nueva pestaña de la API de Ollama con el modelo '
                                 'seleccionado.\n'
                                 '- Elegir modelo de Ollama: lee los modelos disponibles mediante ollama list y '
@@ -104,7 +104,7 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 'tarjetas de código con un botón para copiar.'),
                          'fa': ('منوی هوش مصنوعی و Ollama',
                                 '- منوی هوش مصنوعی به\u200cطور پیش\u200cفرض قابل پنهان\u200cکردن است و از طریق تنظیمات '
-                                '→ تنظیمات پیش\u200cفرض → فعال کردن منوی هوش مصنوعی / Ollama کنترل می\u200cشود.\n'
+                                '→ هوش مصنوعی → فعال کردن منوی هوش مصنوعی / Ollama کنترل می\u200cشود.\n'
                                 '- گفتگوی جدید Ollama: زبانه جدید Ollama API را با مدل انتخاب\u200cشده آغاز '
                                 'می\u200cکند.\n'
                                 '- انتخاب مدل Ollama: مدل\u200cهای موجود را با ollama list می\u200cخواند و مدل ترجیحی '
@@ -121,8 +121,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- بلوک\u200cهای کد Markdown در پاسخ\u200cهای Ollama به\u200cصورت کارت کد با دکمه کپی '
                                 'نمایش داده می\u200cشوند.'),
                          'fr': ('Menu IA et Ollama',
-                                '- Le menu IA peut être masqué par défaut et se règle via Paramètres → Paramètres par '
-                                'défaut → Activer le menu IA / Ollama.\n'
+                                '- Le menu IA peut être masqué par défaut et se règle via Paramètres → IA → Activer le '
+                                'menu IA / Ollama.\n'
                                 '- Nouvelle discussion Ollama : ouvre un nouvel onglet API Ollama avec le modèle '
                                 'sélectionné.\n'
                                 '- Choisir le modèle Ollama : lit les modèles disponibles via ollama list et mémorise '
@@ -140,8 +140,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Les blocs de code Markdown des réponses Ollama sont affichés sous forme de cartes '
                                 'de code avec un bouton de copie.'),
                          'hi': ('AI मेनू और Ollama',
-                                '- AI मेनू को डिफ़ॉल्ट रूप से छिपाया जा सकता है और इसका नियंत्रण सेटिंग्स → डिफ़ॉल्ट '
-                                'सेटिंग्स → AI मेनू / Ollama सक्षम करें से होता है।\n'
+                                '- AI मेनू को डिफ़ॉल्ट रूप से छिपाया जा सकता है और इसका नियंत्रण सेटिंग्स → एआई → AI '
+                                'मेनू / Ollama सक्षम करें से होता है।\n'
                                 '- नई Ollama चैट: चुने गए मॉडल के साथ नया Ollama API टैब शुरू करता है।\n'
                                 '- Ollama मॉडल चुनें: ollama list से उपलब्ध मॉडल पढ़ता है और पसंदीदा मॉडल याद रखता '
                                 'है।\n'
@@ -158,7 +158,7 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 'हैं।'),
                          'it': ('Menu IA e Ollama',
                                 '- Il menu IA può essere nascosto per impostazione predefinita e si controlla tramite '
-                                'Impostazioni → Impostazioni predefinite → Abilita menu IA / Ollama.\n'
+                                'Impostazioni → IA → Abilita menu IA / Ollama.\n'
                                 '- Nuova chat Ollama: avvia una nuova scheda API di Ollama con il modello '
                                 'selezionato.\n'
                                 '- Scegli modello Ollama: legge i modelli disponibili tramite ollama list e memorizza '
@@ -176,7 +176,7 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- I blocchi di codice Markdown nelle risposte di Ollama sono mostrati come schede di '
                                 'codice con un pulsante di copia.'),
                          'ja': ('AI メニューと Ollama',
-                                '- AI メニューは既定で非表示にでき、設定 → 既定の設定 → AI メニュー / Ollama を有効にする で制御します。\n'
+                                '- AI メニューは既定で非表示にでき、設定 → AI → AI メニュー / Ollama を有効にする で制御します。\n'
                                 '- 新規 Ollama チャット: 選択したモデルで新しい Ollama API タブを開始します。\n'
                                 '- Ollama モデルを選択: ollama list で利用可能なモデルを読み取り、優先モデルを記憶します。\n'
                                 '- Ollama 会話を消去: 現在の Ollama タブの出力とコンテキストを消去します。\n'
@@ -187,7 +187,7 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- 現在の出力を保存: 現在のタブの表示中の出力を保存します。\n'
                                 '- Ollama の応答に含まれる Markdown コードブロックは、コピーボタン付きのコードカードとして表示されます。'),
                          'ko': ('AI 메뉴 및 Ollama',
-                                '- AI 메뉴는 기본적으로 숨길 수 있으며 설정 → 기본 설정 → AI 메뉴 / Ollama 활성화에서 제어합니다.\n'
+                                '- AI 메뉴는 기본적으로 숨길 수 있으며 설정 → AI → AI 메뉴 / Ollama 활성화에서 제어합니다.\n'
                                 '- 새 Ollama 채팅: 선택한 모델로 새 Ollama API 탭을 시작합니다.\n'
                                 '- Ollama 모델 선택: ollama list로 사용 가능한 모델을 읽고 선호 모델을 기억합니다.\n'
                                 '- Ollama 대화 지우기: 현재 Ollama 탭의 출력과 컨텍스트를 지웁니다.\n'
@@ -198,8 +198,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- 현재 출력 저장: 현재 탭의 화면에 보이는 출력을 저장합니다.\n'
                                 '- Ollama 응답의 Markdown 코드 블록은 복사 버튼이 있는 코드 카드로 표시됩니다.'),
                          'nl': ('AI-menu en Ollama',
-                                '- Het AI-menu kan standaard verborgen worden en wordt beheerd via Instellingen → '
-                                'Standaardinstellingen → AI-menu / Ollama inschakelen.\n'
+                                '- Het AI-menu kan standaard verborgen worden en wordt beheerd via Instellingen → AI → '
+                                'AI-menu / Ollama inschakelen.\n'
                                 '- Nieuwe Ollama-chat: opent een nieuw Ollama-API-tabblad met het geselecteerde '
                                 'model.\n'
                                 '- Ollama-model kiezen: leest beschikbare modellen via ollama list en onthoudt het '
@@ -216,8 +216,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Markdown-codeblokken in Ollama-antwoorden worden als codekaarten met een '
                                 'kopieerknop weergegeven.'),
                          'pl': ('Menu AI i Ollama',
-                                '- Menu AI można domyślnie ukryć, a steruje się nim przez Ustawienia → Ustawienia '
-                                'domyślne → Włącz menu AI / Ollama.\n'
+                                '- Menu AI można domyślnie ukryć, a steruje się nim przez Ustawienia → AI → Włącz menu '
+                                'AI / Ollama.\n'
                                 '- Nowy czat Ollama: uruchamia nową kartę API Ollama z wybranym modelem.\n'
                                 '- Wybierz model Ollama: odczytuje dostępne modele przez ollama list i zapamiętuje '
                                 'preferowany model.\n'
@@ -233,8 +233,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Bloki kodu Markdown w odpowiedziach Ollama są wyświetlane jako karty kodu z '
                                 'przyciskiem kopiowania.'),
                          'ru': ('Меню ИИ и Ollama',
-                                '- Меню ИИ можно скрыть по умолчанию; оно управляется через Настройки → Настройки по '
-                                'умолчанию → Включить меню ИИ / Ollama.\n'
+                                '- Меню ИИ можно скрыть по умолчанию; оно управляется через Настройки → ИИ → Включить '
+                                'меню ИИ / Ollama.\n'
                                 '- Новый чат Ollama: запускает новую вкладку API Ollama с выбранной моделью.\n'
                                 '- Выбрать модель Ollama: считывает доступные модели через ollama list и запоминает '
                                 'предпочтительную модель.\n'
@@ -250,8 +250,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Блоки кода Markdown в ответах Ollama отображаются в виде карточек кода с кнопкой '
                                 'копирования.'),
                          'sv': ('AI-menyn och Ollama',
-                                '- AI-menyn kan döljas som standard och styrs via Inställningar → '
-                                'Standardinställningar → Aktivera AI-menyn / Ollama.\n'
+                                '- AI-menyn kan döljas som standard och styrs via Inställningar → AI → Aktivera '
+                                'AI-menyn / Ollama.\n'
                                 '- Ny Ollama-chatt: startar en ny Ollama API-flik med vald modell.\n'
                                 '- Välj Ollama-modell: läser tillgängliga modeller med ollama list och kommer ihåg den '
                                 'föredragna modellen.\n'
@@ -266,8 +266,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Spara aktuell utdata: sparar den aktuella flikens synliga utdata.\n'
                                 '- Markdown-kodblock i Ollamas svar visas som kodkort med en kopieringsknapp.'),
                          'th': ('เมนู AI และ Ollama',
-                                '- เมนู AI สามารถซ่อนไว้เป็นค่าเริ่มต้นได้ และควบคุมผ่าน การตั้งค่า → '
-                                'การตั้งค่าเริ่มต้น → เปิดใช้เมนู AI / Ollama\n'
+                                '- เมนู AI สามารถซ่อนไว้เป็นค่าเริ่มต้นได้ และควบคุมผ่าน การตั้งค่า → AI → เปิดใช้เมนู '
+                                'AI / Ollama\n'
                                 '- แชท Ollama ใหม่: เริ่มแท็บ Ollama API ใหม่ด้วยโมเดลที่เลือก\n'
                                 '- เลือกโมเดล Ollama: อ่านโมเดลที่มีอยู่ผ่าน ollama list และจดจำโมเดลที่ต้องการใช้\n'
                                 '- ล้างการสนทนา Ollama: ล้างเอาต์พุตและบริบทของแท็บ Ollama ปัจจุบัน\n'
@@ -279,8 +279,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- บันทึกผลลัพธ์ปัจจุบัน: บันทึกเอาต์พุตที่มองเห็นในแท็บปัจจุบัน\n'
                                 '- บล็อกโค้ด Markdown ในคำตอบของ Ollama แสดงเป็นการ์ดโค้ดพร้อมปุ่มคัดลอก'),
                          'tr': ('Yapay zekâ menüsü ve Ollama',
-                                '- Yapay zekâ menüsü varsayılan olarak gizlenebilir ve Ayarlar → Varsayılan ayarlar → '
-                                'YZ menüsünü / Ollama’yı etkinleştir üzerinden yönetilir.\n'
+                                '- Yapay zekâ menüsü varsayılan olarak gizlenebilir ve Ayarlar → Yapay zekâ → YZ '
+                                'menüsünü / Ollama’yı etkinleştir üzerinden yönetilir.\n'
                                 '- Yeni Ollama sohbeti: seçilen modelle yeni bir Ollama API sekmesi başlatır.\n'
                                 '- Ollama modelini seç: kullanılabilir modelleri ollama list ile okur ve tercih edilen '
                                 'modeli hatırlar.\n'
@@ -297,8 +297,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Ollama yanıtlarındaki Markdown kod blokları, kopyalama düğmesi bulunan kod kartları '
                                 'olarak gösterilir.'),
                          'uk': ('Меню ШІ та Ollama',
-                                '- Меню ШІ можна приховувати за замовчуванням; ним керують через Налаштування → Типові '
-                                'налаштування → Увімкнути меню ШІ / Ollama.\n'
+                                '- Меню ШІ можна приховувати за замовчуванням; ним керують через Налаштування → ШІ → '
+                                'Увімкнути меню ШІ / Ollama.\n'
                                 '- Новий чат Ollama: запускає нову вкладку API Ollama з вибраною моделлю.\n'
                                 '- Вибрати модель Ollama: зчитує доступні моделі через ollama list і запам’ятовує '
                                 'бажану модель.\n'
@@ -313,8 +313,8 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Блоки коду Markdown у відповідях Ollama показуються як картки коду з кнопкою '
                                 'копіювання.'),
                          'vi': ('Menu AI và Ollama',
-                                '- Menu AI có thể được ẩn theo mặc định và được điều khiển qua Cài đặt → Cài đặt mặc '
-                                'định → Bật menu AI / Ollama.\n'
+                                '- Menu AI có thể được ẩn theo mặc định và được điều khiển qua Cài đặt → AI → Bật menu '
+                                'AI / Ollama.\n'
                                 '- Chat Ollama mới: mở thẻ Ollama API mới với mô hình đã chọn.\n'
                                 '- Chọn mô hình Ollama: đọc các mô hình khả dụng qua ollama list và ghi nhớ mô hình ưu '
                                 'tiên.\n'
@@ -330,7 +330,7 @@ AI_CHAPTERS = {'ki-menu-und-ollama': ('ba382c192916e0a9a5bbf4bb5d50a6a5f3d907c46
                                 '- Các khối mã Markdown trong câu trả lời của Ollama được hiển thị dưới dạng thẻ mã có '
                                 'nút sao chép.'),
                          'zh': ('AI 菜单与 Ollama',
-                                '- AI 菜单默认可以隐藏，通过 设置 → 默认设置 → 启用 AI 菜单 / Ollama 控制。\n'
+                                '- AI 菜单默认可以隐藏，通过 设置 → 人工智能 → 启用 AI 菜单 / Ollama 控制。\n'
                                 '- 新建 Ollama 聊天：使用所选模型启动新的 Ollama API 标签页。\n'
                                 '- 选择 Ollama 模型：通过 ollama list 读取可用模型，并记住所偏好的模型。\n'
                                 '- 清除 Ollama 对话：清除当前 Ollama 标签页的输出和上下文。\n'

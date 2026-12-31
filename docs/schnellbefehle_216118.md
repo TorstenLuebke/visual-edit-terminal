@@ -1,0 +1,11 @@
+# Praktische Abnahme – Schnellbefehlsleiste 2.16.118
+
+1. ShellDeck neu starten. Einstellungen öffnen. In Registerkarten und KI sowohl aktivierte als auch deaktivierte Kontrollkästchen prüfen; Rahmen und Füllung bei dunklem, hellem und kontrastreichem Design kontrollieren.
+2. Einstellungen → Schnellbefehle: nacheinander links, rechts, oben, unten auswählen und Anwenden. Terminalinhalt, aktive Tabs und Gruppen bleiben erhalten. Horizontale Ansicht seitlich scrollen; Breite der vertikalen Ansicht nach Rückkehr prüfen. Angeheftet und Auto-Hide getrennt prüfen. Position nach Neustart kontrollieren. Die horizontale Ansicht ist eine einzeilige Leiste mit fester Höhe; kein frei schwebendes Dock.
+3. Leistenfarbe wählen, Anwenden und Rücksetzen prüfen. Unter Buttons verwalten eine Gruppe auswählen, Gruppenfarbe wählen, einen Schnellbefehl bearbeiten und eigene Farbe sowie Symbol einstellen. Individuelle Befehlsfarbe übersteuert Gruppenfarbe. Rücksetzen über ↻; geänderte Gruppenfarbe beim Umbenennen erhalten, beim Auflösen entfernen. Beim Export/Import sind Befehlsfarben und Symbole portabel; Gruppen-/Leistenfarben bleiben lokal. Befehlsinhalte nicht unbeabsichtigt ausführen.
+4. In allen vier Positionen Gruppen ein-/ausklappen und Befehle innerhalb einer Gruppe sowie zwischen gleich gebundenen Gruppen ziehen; horizontale Ansicht vor/hinter dem Ziel entsprechend der Leserichtung. Keine Ausführung durch Ziehen. Normalen Schnellbefehl im vorgesehenen Zielprofil separat ausführen und Clear/Vorbefehl prüfen.
+5. Neustart sowie Sprachwechsel, insbesondere Deutsch, Englisch, Persisch/Arabisch (RTL), Japanisch und Koreanisch. Hilfe über Schnellbefehle aufrufen; Positionen, Farben, Symbole und Rücksetzen nachlesen. Katalog- und Hilferevision für alle 22 Sprachen automatisiert geprüft; native visuelle und sprachliche Abnahme bleibt getrennt.
+
+## Grenzen der Containerprüfung
+
+PySide6 und pyte fehlen im Container. Der breite Lauf meldet einen auch auf der unveränderten Basis reproduzierten Bash-Abbruchtestfehler; lokale Manifestprüfung bleibt erforderlich. Keine Leistungsmessung oder native Windows-/macOS-Abnahme in dieser Serie. Keine Terminalengine-Änderung und keine neue Abhängigkeit.

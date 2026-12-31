@@ -5498,7 +5498,8 @@ class ShellDeckTerminalWidget(QWidget):
                              (model.in_alternate_screen() or
                               (grid._mouse_tracking_level() and not grid._shelldeck_line_editor_active()))))
             if manager is not None:
-                if protected and kind == QEvent.Type.ShortcutOverride and manager.matches(event):
+                if (protected and kind == QEvent.Type.ShortcutOverride
+                        and (manager.matches(event) or manager.matches_quick(event))):
                     event.accept()
                     return True
                 terminal_sources = (grid, output_area, input_line,

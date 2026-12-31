@@ -4,11 +4,13 @@ from shelldeck_quick_shortcuts import shortcut_identity
 DEFAULTS = {
     'new': 'Ctrl+T', 'close': 'Ctrl+W', 'rename': 'F2',
     'history': 'Ctrl+Shift+H', 'editor': '', 'previous': '', 'next': '',
+    'help': 'F1', 'quick_bar': 'F8',
 }
-# Explicit choices avoid ordinary shell editing, clipboard, zoom and editor
-# chords. Existing defaults are grandfathered only for their own action.
+# Function keys and the existing tab navigation choices avoid ordinary shell
+# editing/clipboard chords. Known system reservations are checked separately.
 CUSTOM_KEYS = ('Ctrl+PgUp', 'Ctrl+PgDown') + tuple(
-    f'Ctrl+Shift+F{i}' for i in range(1, 13))
+    f'{prefix}F{i}' for prefix in ('', 'Ctrl+', 'Shift+', 'Alt+', 'Ctrl+Shift+', 'Ctrl+Alt+', 'Alt+Shift+', 'Ctrl+Alt+Shift+')
+    for i in range(1, 13))
 
 
 def choices_for(action):
@@ -44,7 +46,7 @@ def validate_shortcuts(mapping, occupied, system_conflict):
         identity = shortcut_identity(key)
         if identity in used:
             return action, 'duplicate'
-        if key != DEFAULTS[action] and system_conflict(key):
+        if system_conflict(key):
             return action, 'system'
         used.add(identity)
     return None

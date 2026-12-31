@@ -37,9 +37,9 @@ def test_special_file_does_not_block(tmp_path):
 
 
 def test_separate_preferences_and_strict_values():
-    assert preferences() == {'activity': False, 'preview': False}
-    assert preferences({'activity': True, 'preview': 'true'}) == {'activity': True, 'preview': False}
-    assert preferences({'preview': True}) == {'activity': False, 'preview': True}
+    assert preferences() == {'activity': False, 'preview': False, 'preview_colors': False}
+    assert preferences({'activity': True, 'preview': 'true'}) == {'activity': True, 'preview': False, 'preview_colors': False}
+    assert preferences({'preview': True}) == {'activity': False, 'preview': True, 'preview_colors': False}
 
 
 def test_completion_acknowledgement_and_output_are_independent():

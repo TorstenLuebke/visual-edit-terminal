@@ -114,8 +114,9 @@ def test_real_dock_language_and_editor_preserve_commands():
             assert dock.pin.toolTip() == translate('qc.pin_fixed', code)
             assert dock.buttons.item(0) is first
             assert dock.selected_id() == 'test'
-            assert first.text() == command['name'] and first.toolTip() == 'pwd'
-            assert dock.buttons.item(1).toolTip() == translate('qc.no_command', code)
+            assert first.text() == command['name']
+            assert first.toolTip() == command['name'] + '\npwd'
+            assert dock.buttons.item(1).toolTip() == empty['name'] + '\n' + translate('qc.no_command', code)
             assert state == (dock._pinned, dock._expanded, dock._compact)
             dialog = QuickCommandDialog(command, 'bash', root)
             try:
@@ -142,8 +143,8 @@ def test_real_dock_language_and_editor_preserve_commands():
 
 def test_dock_retranslation_only_changes_labels():
     from test_shelldeck_i18n_terminal_21632 import _terminal_method
-    row1 = SimpleNamespace(data=lambda role: 'custom', setToolTip=Mock())
-    row2 = SimpleNamespace(data=lambda role: 'empty', setToolTip=Mock())
+    row1 = SimpleNamespace(data=lambda role: 'custom', text=lambda: 'Nicht übersetzen', setToolTip=Mock())
+    row2 = SimpleNamespace(data=lambda role: 'empty', text=lambda: 'Leere Vorlage', setToolTip=Mock())
     command = normalized_command(dict(id='custom', name='Nicht übersetzen', command='echo "${HOME}"', shortcut='Ctrl+Alt+8'))
     empty = normalized_command(dict(id='empty', name='Leere Vorlage', command=''))
     entries = [command, empty]
@@ -152,6 +153,7 @@ def test_dock_retranslation_only_changes_labels():
                            _expanded=False, setWindowTitle=Mock(), title=SimpleNamespace(setText=Mock()),
                            handle=SimpleNamespace(setToolTip=Mock()), add_button=SimpleNamespace(setToolTip=Mock()),
                            remove_button=SimpleNamespace(setToolTip=Mock()), pin=SimpleNamespace(setToolTip=Mock()),
+                           manager_button=SimpleNamespace(setToolTip=Mock(), setAccessibleName=Mock()),
                            buttons=SimpleNamespace(count=lambda: 2, item=lambda i: [row1, row2][i]))
     env = dict(translate=translate, resolved_command=resolved_command, Qt=SimpleNamespace(ItemDataRole=SimpleNamespace(UserRole=32)))
     pin = _terminal_method('shelldeck_quick_commands_ui.py', 'QuickCommandsDock', '_refresh_pin_tooltip', env)
@@ -162,8 +164,10 @@ def test_dock_retranslation_only_changes_labels():
         host.title.setText.assert_called_with(translate('view.quick', code))
         host.handle.setToolTip.assert_called_with(translate('qc.open', code))
         host.pin.setToolTip.assert_called_with(translate('qc.pin_fixed', code))
-        row1.setToolTip.assert_called_with(command['command'])
-        row2.setToolTip.assert_called_with(translate('qc.no_command', code))
+        host.manager_button.setToolTip.assert_called_with(translate('view.manage', code))
+        host.manager_button.setAccessibleName.assert_called_with(translate('view.manage', code))
+        row1.setToolTip.assert_called_with(command['name'] + '\n' + command['command'])
+        row2.setToolTip.assert_called_with(empty['name'] + '\n' + translate('qc.no_command', code))
         assert (host._pinned, host._compact, host._expanded) == (False, True, False)
         assert entries == baseline
 

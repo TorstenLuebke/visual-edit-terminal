@@ -5,11 +5,12 @@ import os
 import weakref
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer
-from PySide6.QtGui import QColor, QCursor, QFont, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QCursor, QFont, QIcon, QPainter, QPen, QPixmap, QPalette
 from PySide6.QtWidgets import QApplication, QFrame, QLabel, QVBoxLayout
 from shiboken6 import isValid
 
 from shelldeck_i18n import translate
+from shelldeck_preview_colors import color_html, grid_color_rows
 from shelldeck_tab_activity import Activity, UNKNOWN, TabObservation, bounded_preview, preferences, read_activity, tab_activity_enabled
 
 
@@ -86,6 +87,44 @@ def preview_content(tab):
     return bounded_preview(reversed(lines))
 
 
+def colored_preview_content(tab):
+    grid = getattr(tab, 'terminal_grid', None)
+    model = getattr(grid, '_model', None)
+    if getattr(tab, 'real_terminal_active', False) and model is not None:
+        rows = grid_color_rows(model, grid._resolve_color, grid.default_fg, grid.default_bg)
+        return color_html(rows, grid.default_fg.name(), grid.default_bg.name())
+    area = getattr(tab, 'output_area', None)
+    if area is None:
+        return None
+    palette = area.palette()
+    fg = palette.color(QPalette.ColorRole.Text).name()
+    bg = palette.color(QPalette.ColorRole.Base).name()
+    block = area.document().lastBlock()
+    rows = []
+    while block.isValid() and len(rows) < 24:
+        iterator = block.begin()
+        row = []
+        remaining = 100
+        while not iterator.atEnd() and remaining > 0:
+            fragment = iterator.fragment()
+            if fragment.isValid():
+                fmt = fragment.charFormat()
+                front, back = fmt.foreground(), fmt.background()
+                value = fragment.text()[:remaining]
+                colors = (front.color().name() if front.style() != Qt.BrushStyle.NoBrush else fg,
+                          back.color().name() if back.style() != Qt.BrushStyle.NoBrush else bg)
+                row.append((value, *colors))
+                remaining -= len(value)
+            iterator += 1
+        if rows or any(cell[0].strip() or cell[2] != bg for cell in row):
+            rows.append(row)
+        block = block.previous()
+        # Unlike the VT viewport, classic scrollback is potentially huge.
+        if not rows:
+            rows.append([])
+    return color_html(reversed(rows), fg, bg)
+
+
 class TabMonitor(QObject):
     """One shared status/animation timer, one hover timer, no per-tab captures."""
 
@@ -96,6 +135,10 @@ class TabMonitor(QObject):
         self.preview_action = menu.addAction(translate('tabwatch.preview', owner.ui_language))
         self.preview_action.setCheckable(True)
         self.preview_action.triggered.connect(self._change_preferences)
+        self.preview_colors_action = menu.addAction(translate('tabwatch.preview_colors', owner.ui_language))
+        self.preview_colors_action.setCheckable(True)
+        self.preview_colors_action.setEnabled(False)
+        self.preview_colors_action.triggered.connect(self._change_preferences)
         self._states = weakref.WeakKeyDictionary()
         self._shown = weakref.WeakKeyDictionary()
         self._icons = {}
@@ -125,15 +168,18 @@ class TabMonitor(QObject):
         tabs.currentChanged.connect(self._tab_changed)
 
     def _change_preferences(self, _checked=False):
-        self.set_preferences({'preview': self.preview_action.isChecked()})
+        self.set_preferences({'preview': self.preview_action.isChecked(),
+                              'preview_colors': self.preview_colors_action.isChecked()})
         self.owner.save_settings()
 
     def set_preferences(self, value):
         # Old global activity preferences never opt tabs in implicitly.
-        self.prefs = preferences({'preview': preferences(value)['preview']})
+        self.prefs = preferences(value)
+        self.prefs['activity'] = False
+        self.close_preview()
         self.preview_action.setChecked(self.prefs['preview'])
-        if not self.prefs['preview']:
-            self.close_preview()
+        self.preview_colors_action.setChecked(self.prefs['preview_colors'])
+        self.preview_colors_action.setEnabled(self.prefs['preview'])
         self.refresh()
 
     def add_activity_action(self, menu, tab):
@@ -153,6 +199,7 @@ class TabMonitor(QObject):
 
     def refresh_language(self):
         self.preview_action.setText(translate('tabwatch.preview', self.owner.ui_language))
+        self.preview_colors_action.setText(translate('tabwatch.preview_colors', self.owner.ui_language))
         self.refresh()
         self.close_preview()
 
@@ -280,13 +327,15 @@ class TabMonitor(QObject):
         language = self.owner.ui_language
         title = tabs.tabText(index)
         header = status_label(activity, False, language)
-        contents = preview_content(tab)
-        key = (title, header, contents)
+        colored = colored_preview_content(tab) if self.prefs['preview_colors'] else None
+        contents = colored if colored is not None else preview_content(tab)
+        key = (title, header, contents, colored is not None)
         if key != self._preview_key:
             if self._popup is None:
                 self._create_popup()
             self._preview_key = key
             self._preview_title.setText(title + ' · ' + header)
+            self._preview_text.setTextFormat(Qt.TextFormat.RichText if colored is not None else Qt.TextFormat.PlainText)
             self._preview_text.setText(contents)
             self._popup.adjustSize()
         if self._popup is None:
@@ -307,13 +356,17 @@ class TabMonitor(QObject):
         popup.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         popup.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         popup.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        popup.setObjectName('shellDeckTabPreview')
         popup.setFrameShape(QFrame.Shape.StyledPanel)
+        popup.setStyleSheet('QFrame#shellDeckTabPreview { background-color: palette(window); '
+                            'border: 2px solid #8795a5; border-radius: 3px; }')
         popup.setAutoFillBackground(True)
         layout = QVBoxLayout(popup)
         self._preview_title = QLabel(parent=popup)
         self._preview_text = QLabel(parent=popup)
         for label in (self._preview_title, self._preview_text):
             label.setTextFormat(Qt.TextFormat.PlainText)
+            label.setStyleSheet("background: transparent; border: none;")
             label.setMaximumWidth(640)
         self._preview_text.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         font = QFont('Monospace', 8)

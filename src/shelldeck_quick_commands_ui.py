@@ -4,12 +4,12 @@ from __future__ import annotations
 from time import monotonic
 
 from PySide6.QtCore import Qt, QEvent, QTimer, Signal, QSize, QMimeData
-from PySide6.QtGui import QCursor, QKeySequence, QDrag
+from PySide6.QtGui import QCursor, QKeySequence, QDrag, QPalette
 from PySide6.QtWidgets import (
     QApplication, QAbstractItemView, QCheckBox, QComboBox, QDialog,
     QDialogButtonBox, QDockWidget, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox,
-    QPushButton, QTextEdit, QVBoxLayout, QWidget, QKeySequenceEdit, QSizePolicy, QFrame,
+    QPushButton, QTextEdit, QVBoxLayout, QWidget, QKeySequenceEdit, QSizePolicy, QFrame, QBoxLayout, QListView,
 )
 
 from shelldeck_i18n import translate
@@ -17,7 +17,11 @@ from shelldeck_i18n_dialogs import localized_warning
 from shelldeck_rtl import apply_ui_direction, keep_technical_ltr
 from shelldeck_quick_commands import (normalized_command, resolved_command,
                                      normalized_dock_width, dock_width_key)
-from shelldeck_quick_groups import group_names, matching_commands, group_sections, project_commands, move_grouped_command
+from shelldeck_profiles import normalize_profiles
+from shelldeck_quick_appearance import SIDES, SYMBOLS, dock_side, item_caption, color_value, contrasting_text, effective_colors
+from shelldeck_quick_appearance_ui import ColorChoice, paint_item, AppearanceDelegate, edit_appearance
+from shelldeck_quick_commands import profile_target
+from shelldeck_quick_groups import group_names, matching_commands, group_sections, project_commands, move_grouped_command, managed_group_names, ordered_group_sections
 
 
 def quick_question(parent, title, text, language):
@@ -53,7 +57,7 @@ class QuickCommandDialog(QDialog):
         self.group = QComboBox(self)
         self.group.setEditable(True)
         self.group.addItem(translate("qg.ungrouped", self._language), "")
-        for name in group_names(getattr(parent, "quick_commands_data", {}).get("commands", [])):
+        for name in managed_group_names(getattr(parent, "quick_commands_data", {})):
             self.group.addItem(name, name)
         current_group = command.get("group", "")
         index = self.group.findData(current_group)
@@ -66,10 +70,21 @@ class QuickCommandDialog(QDialog):
         self.number_label = QCheckBox(translate("qc.number_label", self._language), self)
         self.number_label.setChecked(bool(command.get("number_label", False)))
         form.addRow(translate("qc.label", self._language), self.number_label)
+        self.appearance_color = ColorChoice(command.get("color"), self._language, self)
+        form.addRow(translate("qa.background", self._language), self.appearance_color)
+        self.appearance_text = ColorChoice(command.get("text_color"), self._language, self)
+        form.addRow(translate("qa.foreground", self._language), self.appearance_text)
+        self.symbol = QComboBox(self)
+        for symbol in SYMBOLS:
+            self.symbol.addItem(symbol or "—", symbol)
+        self.symbol.setCurrentIndex(max(0, self.symbol.findData(command.get("symbol", ""))))
+        form.addRow(translate("qa.symbol", self._language), self.symbol)
         self.command = QTextEdit(self)
         self.command.setAcceptRichText(False)
         self.command.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-        self.command.setPlainText(resolved_command(command, shell_type) if command.get("variants")
+        selected = next((p for p in normalize_profiles(getattr(parent, "tab_profiles", []))
+                         if p["name"].lower() == profile_target(command).lower()), None)
+        self.command.setPlainText(resolved_command(command, selected["shell_type"] if selected else shell_type) if command.get("variants")
                                   else command.get("command", ""))
         self._original_command = self.command.document().toRawText().replace("\u2029", "\n")
         form.addRow(translate("qc.shell_command", self._language), self.command)
@@ -82,9 +97,36 @@ class QuickCommandDialog(QDialog):
         self.use_precommand = QCheckBox(translate("qc.apply_pre", self._language), self)
         self.use_precommand.setChecked(bool(command.get("use_precommand", False)))
         form.addRow(translate("qc.pre_label", self._language), self.use_precommand)
-        self.new_tab = QCheckBox(translate("qc.new_tab", self._language), self)
-        self.new_tab.setChecked(bool(command.get("new_tab", False)))
-        form.addRow(translate("qc.target", self._language), self.new_tab)
+        self.target = QComboBox(self)
+        self.target.addItem(translate("qc.current_tab", self._language), ("current", ""))
+        self.target.addItem(translate("qc.new_tab", self._language), ("new", ""))
+        selected_profile = profile_target(command)
+        for profile in normalize_profiles(getattr(parent, "tab_profiles", [])):
+            self.target.addItem(profile["name"], ("profile", profile["name"]))
+        index = 1 if command.get("new_tab") else 0
+        if selected_profile:
+            index = next((i for i in range(2, self.target.count())
+                          if self.target.itemData(i)[1].lower() == selected_profile.lower()), -1)
+            if index < 0:
+                self.target.addItem(selected_profile + " — " + translate("qc.profile_missing", self._language),
+                                    ("profile", selected_profile))
+                index = self.target.count() - 1
+        self.target.setCurrentIndex(index)
+        self.target.setToolTip(translate("qc.profile_tip", self._language))
+        form.addRow(translate("qc.target", self._language), self.target)
+        self.clear_before = QCheckBox(translate("qc.clear_before", self._language), self)
+        self.clear_before.setChecked(command.get("clear_before") is True)
+        form.addRow(self.clear_before)
+        # The application theme may leave the native indicator invisible.
+        # Give all four switches explicit, contrasting checked/unchecked states.
+        for checkbox in (self.number_label, self.confirm, self.use_precommand, self.clear_before):
+            checkbox.setStyleSheet(
+                "QCheckBox { spacing: 7px; }"
+                "QCheckBox::indicator { width: 16px; height: 16px; border: 2px solid #8795a5;"
+                " border-radius: 3px; background: palette(base); }"
+                "QCheckBox::indicator:checked { background: #1677c8; border: 2px solid #a9ddff; }"
+                "QCheckBox::indicator:focus { border-color: #45aaff; }"
+            )
         shortcut_row = QWidget(self)
         shortcut_layout = QHBoxLayout(shortcut_row)
         shortcut_layout.setContentsMargins(0, 0, 0, 0)
@@ -131,9 +173,13 @@ class QuickCommandDialog(QDialog):
     def result_command(self, original: dict) -> dict:
         item = dict(original)
         value = self.command.document().toRawText().replace("\u2029", "\n")
-        item.update(name=self.name.text().strip(), confirm=self.confirm.isChecked(),
+        mode, profile = self.target.currentData()
+        item.update(color=self.appearance_color.value, text_color=self.appearance_text.value, symbol=self.symbol.currentData(),
+                    target_profile=profile if mode == "profile" else "",
+                    clear_before=self.clear_before.isChecked(),
+                    name=self.name.text().strip(), confirm=self.confirm.isChecked(),
                     use_precommand=self.use_precommand.isChecked(),
-                    new_tab=self.new_tab.isChecked(), shortcut=self._accepted_shortcut,
+                    new_tab=mode == "new", shortcut=self._accepted_shortcut,
                     number_label=self.number_label.isChecked(),
                     group=("" if self.group.currentIndex() == 0 and
                            self.group.currentText() == self.group.itemText(0)
@@ -218,7 +264,13 @@ class QuickCommandList(QListWidget):
             if entry is None:
                 return None
             group = entry.get('group', '')
-        after = point.y() > self.visualItemRect(item).center().y()
+        center = self.visualItemRect(item).center()
+        if self.dock.horizontal:
+            after = point.x() > center.x()
+            if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+                after = not after
+        else:
+            after = point.y() > center.y()
         spec = (self._source, group, target, after)
         if self.dock.grouped_move_candidate(*spec) is None:
             return None
@@ -247,6 +299,13 @@ class QuickCommandList(QListWidget):
         self.setCurrentItem(self.itemAt(point))
         event.setDropAction(Qt.DropAction.MoveAction)
         event.accept()
+        if self.dock.horizontal:
+            bar = self.horizontalScrollBar()
+            direction = -1 if point.x() < 12 else (1 if point.x() >= self.viewport().width() - 12 else 0)
+            if self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+                direction = -direction
+            bar.setValue(bar.value() + direction * bar.singleStep())
+            return
         bar = self.verticalScrollBar()
         if point.y() < 12:
             bar.setValue(bar.value() - bar.singleStep())
@@ -281,7 +340,8 @@ class QuickCommandsDock(QDockWidget):
         super().__init__(parent)
         self._language = getattr(parent, "ui_language", "de")
         self.setObjectName("ShellDeckQuickCommandsDock")
-        self.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
+        self.setAllowedAreas(Qt.DockWidgetArea.AllDockWidgetAreas)
+        self._side = dock_side(self.group_settings().get("side"))
         self.setFeatures(QDockWidget.DockWidgetFeature.NoDockWidgetFeatures)
         # Native Dock-Titel reservieren oft 150+ px Mindestbreite. Der eigene
         # Header sitzt im Panel, so kann die angedockte Auto-Hide-Kante schmal sein.
@@ -322,6 +382,7 @@ class QuickCommandsDock(QDockWidget):
         self.outer.addWidget(self.handle)
 
         self.panel = QWidget(self.container)
+        self.panel.setObjectName("QuickCommandsPanel")
         self.panel_layout = QVBoxLayout(self.panel)
         self.panel_layout.setContentsMargins(3, 2, 3, 3)
         self.panel_layout.setSpacing(2)
@@ -356,6 +417,7 @@ class QuickCommandsDock(QDockWidget):
             "QListWidget::item:selected { background: palette(highlight); "
             "color: palette(highlighted-text); }"
         )
+        self.buttons.setItemDelegate(AppearanceDelegate(self.buttons))
         self.buttons.setSpacing(0)
         self.buttons.itemClicked.connect(self.request_selected)
         self.buttons.itemActivated.connect(self.request_selected)
@@ -368,12 +430,20 @@ class QuickCommandsDock(QDockWidget):
         bottom = QHBoxLayout()
         self.add_button = QPushButton("+", self.panel)
         self.add_button.clicked.connect(self.add_requested)
+        self.add_button.setMinimumWidth(0)
+        self.add_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.add_button.setFixedHeight(23)
         bottom.addWidget(self.add_button)
         self.remove_button = QPushButton("−", self.panel)
+        self.remove_button.setMinimumWidth(0)
+        self.remove_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.remove_button.setFixedHeight(23)
         self.remove_button.clicked.connect(self.remove_requested)
         bottom.addWidget(self.remove_button)
+        self.manager_button = QPushButton("⚙", self.panel)
+        self.manager_button.setFixedSize(23, 23)
+        self.manager_button.clicked.connect(self.open_manager)
+        bottom.addWidget(self.manager_button)
         self.panel_layout.addLayout(bottom)
         self.outer.addWidget(self.panel)
         # Explicit drag handle: do not infer a user resize from window/layout changes.
@@ -387,8 +457,16 @@ class QuickCommandsDock(QDockWidget):
         for part in (self, self.container, self.handle, self.panel, self.buttons, self.resize_grip):
             part.installEventFilter(self)
         QApplication.instance().focusChanged.connect(self._focus_changed)
+        self.configure_side(self._side)
         self.set_pinned(True, emit=False)
         self.set_ui_language(self._language)
+
+    def open_manager(self):
+        manager = getattr(self.parent(), "show_quick_commands_manager", None)
+        if callable(manager):
+            self._hide_timer.stop()
+            manager()
+            self.schedule_collapse()
 
     def set_ui_language(self, language):
         """Change presentation only; keep selection, list items and dock state."""
@@ -401,6 +479,8 @@ class QuickCommandsDock(QDockWidget):
             self.resize_grip.setToolTip(translate("qc.resize", language))
         self.add_button.setToolTip(translate("qc.add", language))
         self.remove_button.setToolTip(translate("qc.remove_selected", language))
+        self.manager_button.setToolTip(translate("view.manage", language))
+        self.manager_button.setAccessibleName(translate("view.manage", language))
         if hasattr(self, "filter_button"):
             self.filter_button.setToolTip(translate("qg.filter", language))
             self.filter_button.setAccessibleName(translate("qg.filter", language))
@@ -414,8 +494,10 @@ class QuickCommandsDock(QDockWidget):
                 button.setText(marker + translate("qg.ungrouped", language))
                 button.setToolTip(translate("qg.ungrouped", language))
             if item is not None:
-                button.setToolTip(resolved_command(item, self._shell_type)
-                                  or translate("qc.no_command", language))
+                button.setToolTip(button.text() + "\n" + (resolved_command(item, self._shell_type)
+                                  or translate("qc.no_command", language)))
+        if getattr(self, "_side", None) in ("top", "bottom"):
+            self.resize_items()
 
     def _refresh_pin_tooltip(self):
         self.pin.setToolTip(translate("qc.pin_auto", self._language) if self._pinned
@@ -454,44 +536,56 @@ class QuickCommandsDock(QDockWidget):
         settings = self.group_settings()
         getter = getattr(self.parent(), "quick_project_directory", None)
         self._project_directory = getter() if callable(getter) and settings.get("auto_project_groups") else ""
-        if self.group_filter not in (None, "") and self.group_filter not in group_names(commands):
+        if self.group_filter not in (None, "") and self.group_filter not in managed_group_names({**settings, "commands": commands}):
             self.group_filter = None
         self.filter_button.setChecked(self.group_filter is not None or bool(self.search_filter.strip())
                                       or bool(settings.get("auto_project_groups")))
         self._ignore_reorder = True
         selected = self.selected_id()
         self.buttons.clear()
+        color = color_value(settings.get("bar_color"))
+        self.container.setStyleSheet("" if not color else
+            f"QWidget#QuickCommandsPanel {{ background: {color}; color: {contrasting_text(color)}; }}"
+            f"QListWidget#QuickCommandsButtonList {{ background: {color}; color: {contrasting_text(color)}; }}")
         visible = self.visible_commands(commands)
         grouped = settings.get("grouped_view", False)
         self.buttons.grouped = grouped
         self.buttons.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop if grouped
                                      else QAbstractItemView.DragDropMode.InternalMove)
-        sections = group_sections(visible) if grouped else [(None, visible)]
+        sections = ordered_group_sections(visible, settings) if grouped else [(None, visible)]
         numbers = {item["id"]: n for n, item in enumerate(commands, 1)}
         collapsed = settings.get("collapsed_groups", [])
         for group, entries in sections:
             if group is not None:
                 title = group or translate("qg.ungrouped", self._language)
                 marker = "▸ " if group in collapsed else "▾ "
-                header = QListWidgetItem(marker + title)
+                header = QListWidgetItem(marker + item_caption(title, settings.get("group_symbols", {}).get(group)))
                 header.setData(Qt.ItemDataRole.UserRole + 1, group)
                 header.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
                 header.setToolTip(title)
-                header.setSizeHint(QSize(42, 23 if self._compact else 25))
+                font = self.buttons.font()
+                font.setBold(True)
+                header.setFont(font)
+                palette = self.buttons.palette()
+                header.setBackground(palette.brush(QPalette.ColorRole.Button))
+                header.setForeground(palette.brush(QPalette.ColorRole.ButtonText))
+                paint_item(header, *effective_colors(settings, group))
+                header.setSizeHint(self.item_size(header, True))
                 self.buttons.addItem(header)
                 if group in collapsed:
                     continue
             for item in entries:
                 n = numbers[item["id"]]
                 label = str(n) if item.get("number_label") else (item.get("name") or str(n))
-                button = QListWidgetItem(label)
+                button = QListWidgetItem(item_caption(label, item.get("symbol")))
                 button.setData(Qt.ItemDataRole.UserRole, item.get("id"))
                 if grouped:
                     button.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsDragEnabled)
                 command = resolved_command(item, self._shell_type)
-                button.setToolTip(command or translate("qc.no_command", self._language))
-                button.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                button.setSizeHint(QSize(42, 23 if self._compact else 25))
+                button.setToolTip(button.text() + "\n" + (command or translate("qc.no_command", self._language)))
+                button.setTextAlignment(Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter)
+                paint_item(button, *effective_colors(settings, item.get("group", ""), item))
+                button.setSizeHint(self.item_size(button, False))
                 self.buttons.addItem(button)
         if selected:
             for i in range(self.buttons.count()):
@@ -523,7 +617,7 @@ class QuickCommandsDock(QDockWidget):
         groups = QComboBox(dialog)
         groups.addItem(translate("qg.all", language), None)
         groups.addItem(translate("qg.ungrouped", language), "")
-        for name in group_names(self._commands):
+        for name in managed_group_names({**self.group_settings(), "commands": self._commands}):
             groups.addItem(name, name)
         index = groups.findData(self.group_filter)
         groups.setCurrentIndex(max(0, index))
@@ -627,8 +721,20 @@ class QuickCommandsDock(QDockWidget):
             return
         group = item.data(Qt.ItemDataRole.UserRole + 1)
         if group is not None:
-            if group:
-                self.parent().manage_quick_group(group)
+            menu = QMenu(self)
+            language = getattr(self.parent(), "ui_language", "de")
+            appearance = menu.addAction(translate("qa.group_color", language))
+            manage = menu.addAction(translate("qg.manage", language)) if group else None
+            self._hide_timer.stop()
+            try:
+                action = menu.exec(self.buttons.mapToGlobal(point))
+                if action is appearance:
+                    edit_appearance(self.parent(), self, language, group=group)
+                elif manage is not None and action is manage:
+                    self.parent().manage_quick_group(group)
+            finally:
+                menu.deleteLater()
+                self.schedule_collapse()
             return
         self.buttons.setCurrentItem(item)
         menu = QMenu(self)
@@ -638,6 +744,7 @@ class QuickCommandsDock(QDockWidget):
         draft = menu.addAction(translate("qg.to_editor", language))
         duplicate = menu.addAction(translate("quick.duplicate", language))
         remove = menu.addAction(translate("quick.remove", language))
+        appearance = menu.addAction(translate("qa.command_color", language))
         self._hide_timer.stop()
         try:
             action = menu.exec(self.buttons.mapToGlobal(point))
@@ -651,6 +758,8 @@ class QuickCommandsDock(QDockWidget):
                 self.parent().duplicate_quick_command(self.selected_id())
             elif action is remove:
                 self.remove_requested()
+            elif action is appearance:
+                edit_appearance(self.parent(), self, language, command_id=self.selected_id())
         finally:
             menu.deleteLater()
             self.schedule_collapse()
@@ -691,32 +800,76 @@ class QuickCommandsDock(QDockWidget):
     def set_compact(self, compact: bool):
         self._compact = bool(compact)
         self._apply_width()
-        # Eine Dichteänderung muss auch bestehende Einträge aktualisieren.
+        self.resize_items()
+
+    @property
+    def horizontal(self):
+        return self._side in ("top", "bottom")
+
+    def item_size(self, item, header):
+        height = (26 if self._compact else 30) if header else (23 if self._compact else 25)
+        width = max(60, min(320, self.buttons.fontMetrics().horizontalAdvance(item.text()) + 18)) if self.horizontal else 42
+        return QSize(width, height)
+
+    def resize_items(self):
         for index in range(self.buttons.count()):
-            self.buttons.item(index).setSizeHint(QSize(42, 23 if self._compact else 25))
+            item = self.buttons.item(index)
+            item.setSizeHint(self.item_size(item, item.data(Qt.ItemDataRole.UserRole + 1) is not None))
+
+    def configure_side(self, side):
+        self._side = dock_side(side)
+        horizontal = self.horizontal
+        self.outer.setDirection(QBoxLayout.Direction.TopToBottom if horizontal else QBoxLayout.Direction.LeftToRight)
+        self.panel_layout.setDirection(QBoxLayout.Direction.LeftToRight if horizontal else QBoxLayout.Direction.TopToBottom)
+        self.buttons.setFlow(QListView.Flow.LeftToRight if horizontal else QListView.Flow.TopToBottom)
+        self.buttons.setWrapping(False)
+        self.buttons.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded if horizontal else Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.buttons.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff if horizontal else Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.handle.setText({"left": "❯", "right": "❮", "top": "▼", "bottom": "▲"}[self._side])
+        self.handle.setMinimumSize(0, 0)
+        self.handle.setMaximumSize(16777215, 16777215)
+        if horizontal:
+            self.handle.setFixedHeight(27)
+        else:
+            self.handle.setFixedWidth(27)
+        for button in (self.add_button, self.remove_button):
+            button.setMinimumWidth(0)
+            button.setMaximumWidth(16777215)
+            if horizontal:
+                button.setFixedWidth(27)
+        self.resize_grip.setMinimumSize(0, 0)
+        self.resize_grip.setMaximumSize(16777215, 16777215)
+        self.resize_grip.setFixedWidth(5)
+        self._position_resize_grip(None)
+        self._apply_width()
+        self.resize_items()
 
     def _position_resize_grip(self, area):
         self.outer.removeWidget(self.resize_grip)
-        # QHBoxLayout mirrors with the UI direction, as does QMainWindow.
-        if area == Qt.DockWidgetArea.RightDockWidgetArea:
+        if self._side in ("right", "bottom"):
             self.outer.insertWidget(0, self.resize_grip)
         else:
             self.outer.addWidget(self.resize_grip)
 
     def _apply_width(self):
         self._resize_drag = None
-        width = self._widths[dock_width_key(self._compact)] if self._expanded else 27
+        self.setMinimumSize(0, 0)
+        self.setMaximumSize(16777215, 16777215)
         self.panel.setVisible(self._expanded)
         self.handle.setVisible(not self._expanded)
-        self.resize_grip.setVisible(self._expanded)
-        self.title.setVisible(not self._compact)
-        self.setFixedWidth(width)
-        self.setMinimumHeight(24)
+        self.resize_grip.setVisible(self._expanded and not self.horizontal)
+        self.title.setVisible(not self._compact and not self.horizontal)
+        if self.horizontal:
+            self.setFixedHeight((66 if self._compact else 76) if self._expanded else 27)
+        else:
+            width = self._widths[dock_width_key(self._compact)] if self._expanded else 27
+            self.setFixedWidth(width)
+            self.setMinimumHeight(24)
 
     def _resize_from_mouse(self, event):
         kind = event.type()
         if kind == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
-            if not self._expanded:
+            if not self._expanded or self.horizontal:
                 return False
             self._hide_timer.stop()
             x = event.globalPosition().x()

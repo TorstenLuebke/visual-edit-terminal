@@ -34,8 +34,9 @@ from shelldeck_terminal_zoom import zoom_preferences
 from shelldeck_qt_logging import configure_wayland_textinput_logging
 from shelldeck_quick_commands import (
     load_quick_commands, save_quick_commands, normalized_command, resolved_command,
+    profile_target, matching_profile_tab, command_for_target,
 )
-from shelldeck_quick_groups import MAX_COMMANDS, export_group, import_group, matching_commands, reorder_visible, group_allowed, project_root, change_group, command_from_draft, group_preferences
+from shelldeck_quick_groups import MAX_COMMANDS, export_group, import_group, matching_commands, reorder_visible, group_allowed, project_root, change_group, command_from_draft, group_preferences, managed_group_names
 from shelldeck_command_draft import normalize_draft, DraftError
 from shelldeck_quick_commands_ui import QuickCommandsDock, QuickCommandDialog, quick_question
 from shelldeck_quick_shortcuts import shortcut_identity, system_shortcut_conflict
@@ -313,6 +314,16 @@ class TerminalWindow(QMainWindow):
         self.quick_commands_side_group.addAction(self.quick_commands_right_action)
         self.quick_commands_right_action.triggered.connect(lambda: self.set_quick_commands_side("right"))
         self.quick_commands_position_menu.addAction(self.quick_commands_right_action)
+        self.quick_commands_top_action = QAction("Oben", self)
+        self.quick_commands_top_action.setCheckable(True)
+        self.quick_commands_side_group.addAction(self.quick_commands_top_action)
+        self.quick_commands_top_action.triggered.connect(lambda: self.set_quick_commands_side("top"))
+        self.quick_commands_position_menu.addAction(self.quick_commands_top_action)
+        self.quick_commands_bottom_action = QAction("Unten", self)
+        self.quick_commands_bottom_action.setCheckable(True)
+        self.quick_commands_side_group.addAction(self.quick_commands_bottom_action)
+        self.quick_commands_bottom_action.triggered.connect(lambda: self.set_quick_commands_side("bottom"))
+        self.quick_commands_position_menu.addAction(self.quick_commands_bottom_action)
 
         self.quick_commands_compact_action = QAction("Schmale Buttons", self)
         self.quick_commands_compact_action.setCheckable(True)
@@ -593,6 +604,8 @@ class TerminalWindow(QMainWindow):
             ("view.position", self.quick_commands_position_menu.setTitle),
             ("view.left", self.quick_commands_left_action.setText),
             ("view.right", self.quick_commands_right_action.setText),
+            ("view.top", self.quick_commands_top_action.setText),
+            ("view.bottom", self.quick_commands_bottom_action.setText),
             ("view.compact", self.quick_commands_compact_action.setText),
             ("view.manage", self.quick_commands_settings_action.setText),
             ("view.recent", self.command_task_panel_action.setText),
@@ -717,11 +730,9 @@ class TerminalWindow(QMainWindow):
         # Eigene Qt-Dock-Spalte; nur Geometrie, niemals Terminaltext neu laden.
         self.quick_commands_dock = QuickCommandsDock(self)
         side = self.quick_commands_data["side"]
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea if side == "right"
-                           else Qt.DockWidgetArea.LeftDockWidgetArea, self.quick_commands_dock)
+        self.addDockWidget(self.quick_dock_area(side), self.quick_commands_dock)
         self.quick_commands_dock.set_compact(self.quick_commands_data["compact"])
         self.quick_commands_dock.set_pinned(self.quick_commands_data["pinned"], emit=False)
-        self.quick_commands_dock.handle.setText("❮" if side == "right" else "❯")
         if not self.quick_commands_data["pinned"]:
             self.quick_commands_dock.collapse()
         self.quick_commands_dock.populate(self.quick_commands_data["commands"], self.shell_type)
@@ -770,7 +781,30 @@ class TerminalWindow(QMainWindow):
         self.shortcut_manager = ShortcutManager(self, settings_menu, {
             "new": new_tab_action, "close": close_tab_action, "rename": rename_tab_action,
             "history": history_search_action, "editor": self.command_editor_action,
+            "help": help_action, "quick_bar": self.quick_commands_toggle_action,
         })
+        center_action = QAction(translate("menu.settings", self.ui_language), self)
+        center_action.triggered.connect(self.show_settings_center)
+        if sys.platform == "darwin" and menubar.isNativeMenuBar():
+            # Native macOS menu bars cannot reliably show naked actions.
+            for previous_action in settings_menu.actions():
+                settings_menu.removeAction(previous_action)
+            settings_menu.insertAction(None, center_action)
+        else:
+            menubar.insertAction(settings_menu.menuAction(), center_action)
+            menubar.removeAction(settings_menu.menuAction())
+        self._language_targets += (("menu.settings", center_action.setText),)
+        # Original actions remain owned by the window; only the redundant menu is hidden.
+        self._settings_actions = {
+            "font": font_action, "zoom": zoom_action, "color": color_action,
+            "theme": theme_action, "reset_theme": reset_theme_action,
+            "command": cmd_action, "folder": start_directory_action,
+            "reset_folder": reset_start_directory_action, "history": history_action,
+            "scrollback": scrollback_action, "vt_scrollback": vt_scrollback_action,
+            "pre": pre_command_action, "defaults": personal_defaults_action,
+            "shell": shell_action, "engine": terminal_engine_action,
+            "integration": system_integration_action, "packages": backend_packages_action,
+        }
         self.refresh_quick_command_shortcuts()
 
     def normalize_color_scheme_name(self, value):
@@ -928,9 +962,9 @@ class TerminalWindow(QMainWindow):
             "view_layout_mode": layout_mode,
         }
 
-    def show_personal_defaults_dialog(self):
+    def show_personal_defaults_dialog(self, *, page=None):
         """Edit the persistent defaults used when opening new terminal tabs."""
-        dialog = QDialog(self)
+        dialog = page if page is not None else QDialog(self)
         dialog.setWindowTitle(translate("settings_dialog.defaults_title", getattr(self, "ui_language", "de")))
         dialog.setMinimumWidth(500)
         layout = QVBoxLayout(dialog)
@@ -1023,28 +1057,33 @@ class TerminalWindow(QMainWindow):
         view_combo.currentIndexChanged.connect(sync_engine_with_view_mode)
         sync_engine_with_view_mode()
 
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
+        def apply_values():
+            selected_shell = str(shell_combo.currentData() or current_shell)
+            default_engine = self.normalize_terminal_engine(engine_combo.currentData())
+            default_view_mode = self.normalize_terminal_view_mode(view_combo.currentData())
+            self.personal_defaults = self.normalize_personal_defaults({
+                "shell_type": selected_shell,
+                "terminal_engine": default_engine,
+                "terminal_view_mode": default_view_mode,
+                "view_layout_mode": layout_combo.currentData(),
+            })
+            self.default_terminal_view_mode = self.personal_defaults["terminal_view_mode"]
 
-        selected_shell = str(shell_combo.currentData() or current_shell)
-        default_engine = self.normalize_terminal_engine(engine_combo.currentData())
-        default_view_mode = self.normalize_terminal_view_mode(view_combo.currentData())
-        self.personal_defaults = self.normalize_personal_defaults({
-            "shell_type": selected_shell,
-            "terminal_engine": default_engine,
-            "terminal_view_mode": default_view_mode,
-            "view_layout_mode": layout_combo.currentData(),
-        })
-        self.default_terminal_view_mode = self.personal_defaults["terminal_view_mode"]
+            selected_layout = str(layout_combo.currentData() or "single")
+            if selected_layout not in {"single", "horizontal", "vertical", "quad"}:
+                selected_layout = "single"
+            self.personal_defaults["view_layout_mode"] = selected_layout
+            self.view_layout_mode = selected_layout
+            self.apply_view_layout(move_tabs=True)
+            saved = self.save_settings()
+            self.show_status(translate("settings_dialog.defaults_saved", getattr(self, "ui_language", "de")))
+            return saved
 
-        selected_layout = str(layout_combo.currentData() or "single")
-        if selected_layout not in {"single", "horizontal", "vertical", "quad"}:
-            selected_layout = "single"
-        self.personal_defaults["view_layout_mode"] = selected_layout
-        self.view_layout_mode = selected_layout
-        self.apply_view_layout(move_tabs=True)
-        self.save_settings()
-        self.show_status(translate("settings_dialog.defaults_saved", getattr(self, "ui_language", "de")))
+        if page is not None:
+            buttons.hide()
+            page.register(apply_values, lambda: (shell_combo.currentData(), engine_combo.currentData(), view_combo.currentData(), layout_combo.currentData()))
+        elif dialog.exec() == QDialog.DialogCode.Accepted:
+            apply_values()
 
     def show_default_start_directory_dialog(self):
         """Choose the persistent start directory used by new tabs."""
@@ -1058,9 +1097,9 @@ class TerminalWindow(QMainWindow):
         if selected_directory:
             self.set_default_start_directory(selected_directory)
 
-    def show_pre_command_settings_dialog(self):
+    def show_pre_command_settings_dialog(self, *, page=None):
         """Edit the persistent pre-command defaults in one place."""
-        dialog = QDialog(self)
+        dialog = page if page is not None else QDialog(self)
         dialog.setWindowTitle(translate("settings_dialog.pre_title", getattr(self, "ui_language", "de")))
         dialog.setMinimumWidth(480)
         layout = QVBoxLayout(dialog)
@@ -1096,21 +1135,26 @@ class TerminalWindow(QMainWindow):
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
 
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return
+        def apply_values():
+            command = self.normalize_pre_command_text(command_edit.text())
+            self.pre_command_input.setEditText(command)
+            self.pre_command_text = command
+            if command:
+                self.pre_command_history = self.normalize_pre_command_history([
+                    command, *self.pre_command_history
+                ])
+            self.pre_command_enabled = enabled_check.isChecked()
+            self.pre_command_visible = visible_check.isChecked()
+            self.update_pre_command_ui()
+            saved = self.save_settings()
+            self.show_status(translate("settings_dialog.pre_saved", getattr(self, "ui_language", "de")))
+            return saved
 
-        command = self.normalize_pre_command_text(command_edit.text())
-        self.pre_command_input.setEditText(command)
-        self.pre_command_text = command
-        if command:
-            self.pre_command_history = self.normalize_pre_command_history([
-                command, *self.pre_command_history
-            ])
-        self.pre_command_enabled = enabled_check.isChecked()
-        self.pre_command_visible = visible_check.isChecked()
-        self.update_pre_command_ui()
-        self.save_settings()
-        self.show_status(translate("settings_dialog.pre_saved", getattr(self, "ui_language", "de")))
+        if page is not None:
+            buttons.hide()
+            page.register(apply_values, lambda: (command_edit.text(), enabled_check.isChecked(), visible_check.isChecked()))
+        elif dialog.exec() == QDialog.DialogCode.Accepted:
+            apply_values()
 
     def terminal_engine_settings_snapshot(self):
         return {"terminal_engine": self.normalize_terminal_engine(getattr(self, "terminal_engine", "auto"))}
@@ -1297,7 +1341,7 @@ class TerminalWindow(QMainWindow):
         return False
 
     def manage_quick_group(self, group):
-        if not group or group not in {item.get("group") for item in self.quick_commands_data["commands"]}:
+        if not group or group not in managed_group_names(self.quick_commands_data):
             return
         language = self.ui_language
         dialog = QDialog(self)
@@ -1480,15 +1524,23 @@ class TerminalWindow(QMainWindow):
         self.quick_commands_dock.set_pinned(bool(pinned))
         self.persist_quick_commands()
 
+    @staticmethod
+    def quick_dock_area(side):
+        return {"left": Qt.DockWidgetArea.LeftDockWidgetArea,
+                "right": Qt.DockWidgetArea.RightDockWidgetArea,
+                "top": Qt.DockWidgetArea.TopDockWidgetArea,
+                "bottom": Qt.DockWidgetArea.BottomDockWidgetArea}.get(side, Qt.DockWidgetArea.LeftDockWidgetArea)
+
     def set_quick_commands_side(self, side):
-        side = "right" if side == "right" else "left"
+        from shelldeck_quick_appearance import dock_side
+        side = dock_side(side)
+        dock = self.quick_commands_dock
+        visible = self.quick_commands_data["visible"]
         self.quick_commands_data["side"] = side
-        self.quick_commands_dock.handle.setText("❮" if side == "right" else "❯")
-        area = Qt.DockWidgetArea.RightDockWidgetArea if side == "right" else Qt.DockWidgetArea.LeftDockWidgetArea
-        self.removeDockWidget(self.quick_commands_dock)
-        self.addDockWidget(area, self.quick_commands_dock)
-        if self.quick_commands_data["visible"]:
-            self.quick_commands_dock.show()
+        self.removeDockWidget(dock)
+        dock.configure_side(side)
+        self.addDockWidget(self.quick_dock_area(side), dock)
+        dock.setVisible(visible)
         self.persist_quick_commands()
 
     def set_quick_commands_compact(self, compact):
@@ -1496,11 +1548,20 @@ class TerminalWindow(QMainWindow):
         self.persist_quick_commands()
 
     def show_quick_commands_manager(self):
-        self.set_quick_commands_visible(True)
-        self.quick_commands_dock.expand()
-        self.show_status(translate("qc.manager", self.ui_language))
+        self.show_settings_center(category="quick")
 
-    def add_quick_command(self):
+    def show_settings_center(self, *, category=None):
+        from shelldeck_settings_center import SettingsCenter
+        self.update_view_menu_state()
+        selected = getattr(self, "_settings_category", 0) if category is None else category
+        dialog = SettingsCenter(self, selected=selected)
+        try:
+            dialog.exec()
+            self._settings_category = dialog.selected_key() or selected
+        finally:
+            dialog.deleteLater()
+
+    def add_quick_command(self, *, group=None):
         if len(self.quick_commands_data["commands"]) >= MAX_COMMANDS:
             localized_warning(self, translate("qc.noun", self.ui_language),
                               translate("qg.limit", self.ui_language), self.ui_language)
@@ -1509,7 +1570,7 @@ class TerminalWindow(QMainWindow):
         shell = tab.shell_type if isinstance(tab, TerminalTab) else self.shell_type
         item = normalized_command({"name": translate("qc.numbered", self.ui_language).format(number=len(self.quick_commands_data["commands"]) + 1),
                                    "command": "", "confirm": False, "use_precommand": False,
-                                   "group": self.quick_commands_dock.group_filter or ""})
+                                   "group": (self.quick_commands_dock.group_filter or "") if group is None else group})
         dialog = QuickCommandDialog(item, shell, self,
                                     shortcut_validator=lambda key: self.validate_quick_command_shortcut(key, item["id"]))
         if dialog.exec() == QDialog.DialogCode.Accepted:
@@ -1669,13 +1730,17 @@ class TerminalWindow(QMainWindow):
                      if entry["id"] == command_id), None)
         if item is None:
             return
+        if item.get("target_profile"):
+            self.run_profile_quick_command(item)
+            return
         tab = self.current_terminal()
         if not isinstance(tab, TerminalTab):
             self.show_status(translate("qc.no_tab", self.ui_language))
             return
         if self.quick_commands_data.get("group_projects") and not self.quick_group_permitted(item, tab):
             return
-        command = resolved_command(item, tab.shell_type)
+        command = (command_for_target(item, tab.shell_type) if item.get("clear_before")
+                   else resolved_command(item, tab.shell_type))
         if not command:
             self.show_status(translate("qc.empty_status", self.ui_language))
             return
@@ -1704,6 +1769,108 @@ class TerminalWindow(QMainWindow):
                                      remaining=60 if use_new_tab else 0, fresh_tab=use_new_tab,
                                      starting_generation=getattr(tab, "_shell_generation", 0))
 
+    def run_profile_quick_command(self, item):
+        language = self.ui_language
+        name = profile_target(item)
+        profile = next((p for p in normalize_profiles(self.tab_profiles)
+                        if p["name"].lower() == name.lower()), None)
+        if profile is None:
+            self.show_status(translate("qc.profile_missing", language))
+            return
+        match = matching_profile_tab(self.all_terminal_tabs(), name, self.current_terminal())
+        tab = match[2] if match else None
+        if tab is not None and not self.quick_group_permitted(item, tab):
+            return
+        if tab is None and self.quick_commands_data.get("group_projects", {}).get(item.get("group")):
+            self.show_status(translate("qg.bound_new_tab", language))
+            return
+        command = command_for_target(item, tab.shell_type if tab is not None else profile["shell_type"])
+        if not command:
+            self.show_status(translate("qc.empty_status", language))
+            return
+        if item.get("confirm") and not quick_question(
+                self, translate("qc.run_title", language),
+                f'{item.get("name", "")} — {name}\n\n{command}', language):
+            return
+        # Revalidate exact target after the modal dialog; never fall back to another shell.
+        if tab is not None:
+            widget, index = self.tab_widget_for_tab(tab)
+            if widget is None or not self.quick_group_permitted(item, tab):
+                return
+            if getattr(tab, "source_profile_name", "").lower() != name.lower():
+                return
+            widget.setCurrentIndex(index)
+            self.set_active_tab_widget(widget)
+            detached = self.detached_window_for_tab_widget(widget)
+            if detached is not None:
+                detached.raise_()
+                detached.activateWindow()
+            self.focus_active_terminal()
+            if getattr(tab, "_profile_quick_pending", False):
+                self.show_status(translate("qc.profile_busy", language))
+                return
+            self._dispatch_quick_command(tab, command, bool(item.get("use_precommand")))
+            return
+        if matching_profile_tab(self.all_terminal_tabs(), name, self.current_terminal()):
+            self.show_status(translate("qc.profile_busy", language))
+            return
+        if profile not in normalize_profiles(self.tab_profiles):
+            self.show_status(translate("qc.profile_missing", language))
+            return
+        directory = profile.get("working_directory")
+        if directory and not Path(directory).expanduser().is_dir():
+            self.show_status(translate("qc.profile_missing", language))
+            return
+        tab = self.open_profile_in_new_tab(profile)
+        if not isinstance(tab, TerminalTab):
+            return
+        # Opening a profile with its own start action is potentially interactive.
+        # Never queue another command behind that action: explicit second click.
+        if profile.get("startup_command") or profile.get("ollama_model"):
+            self.show_status(translate("qc.profile_startup", language))
+            return
+        tab._profile_quick_pending = True
+        self._wait_profile_quick_command(tab, item, command,
+                                         getattr(tab, "_shell_generation", 0), 60)
+
+    def _wait_profile_quick_command(self, tab, item, command, generation, remaining):
+        from PySide6.QtCore import QProcess
+        if not getattr(tab, "_profile_quick_pending", False):
+            return
+        if (getattr(tab, "_terminal_cleaned_up", False)
+                or getattr(tab, "_shell_generation", 0) not in (generation, generation + 1)
+                or self.tab_widget_for_tab(tab)[0] is None
+                or getattr(tab, "source_profile_name", "").lower() != profile_target(item).lower()):
+            tab._profile_quick_pending = False
+            return
+        if (getattr(tab, "client_mode_active", False)
+                or getattr(tab, "password_prompt_active", False)
+                or getattr(tab, "interaction_prompt_active", False)
+                or getattr(tab, "_awaiting_command_completion", False)
+                or str(tab.input_line.toPlainText() or "").strip()
+                or (tab.inline_mode_active() and str(tab.inline_input_text() or "").strip())):
+            tab._profile_quick_pending = False
+            self.show_status(translate("qc.profile_busy", self.ui_language))
+            return
+        ready = tab.process is not None and tab.process.state() == QProcess.ProcessState.Running
+        if ready and getattr(tab, "real_terminal_active", False):
+            ready = (tab._vt_grid_at_empty_bash_prompt() if tab.shell_type == "bash" and os.name == "posix"
+                     else tab._vt_grid_at_empty_native_prompt())
+        elif ready:
+            ready = tab.output_ends_with_shell_prompt(tab.terminal_output_text_for_state_checks())
+        if not ready and remaining:
+            QTimer.singleShot(100, lambda: self._wait_profile_quick_command(
+                tab, item, command, generation, remaining - 1))
+            return
+        tab._profile_quick_pending = False
+        if not ready:
+            self.show_status(translate("qc.profile_busy", self.ui_language))
+            return
+        if (not self.quick_group_permitted(item, tab)
+                or command_for_target(item, tab.shell_type) != command):
+            return
+        self._dispatch_quick_command(tab, command, bool(item.get("use_precommand")))
+
     def _dispatch_quick_command(self, tab, command, use_precommand, *, remaining=0,
                                 fresh_tab=False, starting_generation=None):
         from PySide6.QtCore import QProcess
@@ -1713,6 +1880,9 @@ class TerminalWindow(QMainWindow):
         if starting_generation is not None and generation not in (starting_generation, starting_generation + 1):
             return
         if getattr(tab, "_terminal_cleaned_up", False):
+            return
+        if getattr(tab, "_profile_quick_pending", False):
+            self.show_status(translate("qc.profile_busy", self.ui_language))
             return
         if tab.process.state() != QProcess.ProcessState.Running and remaining > 0:
             process = tab.process
@@ -2865,6 +3035,7 @@ class TerminalWindow(QMainWindow):
                 )
             else:
                 tab.run_text_command(startup_command)
+        return tab
 
     def merge_workspaces_by_name(self, *workspace_lists):
         merged = []
@@ -3405,6 +3576,8 @@ class TerminalWindow(QMainWindow):
             self.quick_commands_pin_action.setChecked(dock._pinned)
             self.quick_commands_left_action.setChecked(self.quick_commands_data.get("side") == "left")
             self.quick_commands_right_action.setChecked(self.quick_commands_data.get("side") == "right")
+            self.quick_commands_top_action.setChecked(self.quick_commands_data.get("side") == "top")
+            self.quick_commands_bottom_action.setChecked(self.quick_commands_data.get("side") == "bottom")
             self.quick_commands_compact_action.setChecked(dock._compact)
         tab = self.current_terminal()
         is_terminal = isinstance(tab, TerminalTab)
@@ -4749,6 +4922,13 @@ class TerminalWindow(QMainWindow):
             "QLabel, QCheckBox, QRadioButton, QGroupBox {"
             f" color: {foreground};"
             "}"
+            "QCheckBox { spacing: 7px; }"
+            "QCheckBox::indicator { width: 16px; height: 16px; border: 2px solid #8795a5;"
+            f" border-radius: 3px; background: {panel}; }}"
+            "QCheckBox::indicator:checked { background: #1677c8; border: 2px solid #a9ddff; }"
+            "QCheckBox::indicator:disabled { border-color: #68717b; }"
+            "QCheckBox::indicator:checked:disabled { background: #526d88; }"
+            "QCheckBox::indicator:focus { border-color: #45aaff; }"
             "QLineEdit, QSpinBox, QDoubleSpinBox, QTextEdit, QPlainTextEdit, QListWidget {"
             f" background-color: {panel};"
             f" color: {foreground};"
@@ -4878,10 +5058,10 @@ class TerminalWindow(QMainWindow):
         finally:
             dialog.deleteLater()
 
-    def show_terminal_zoom_dialog(self):
+    def show_terminal_zoom_dialog(self, *, page=None):
         language = getattr(self, "ui_language", "de")
         prefs = zoom_preferences(getattr(self, "terminal_zoom_preferences", None))
-        dialog = QDialog(self)
+        dialog = page if page is not None else QDialog(self)
         dialog.setWindowTitle(translate("zoom.title", language))
         layout = QFormLayout(dialog)
         enabled = QCheckBox(translate("zoom.enabled", language), dialog)
@@ -4905,17 +5085,25 @@ class TerminalWindow(QMainWindow):
         layout.addRow(buttons)
         localize_dialog_buttons(dialog, language)
         apply_ui_direction(dialog, language)
+        def apply_values():
+            self.terminal_zoom_preferences = zoom_preferences({
+                "enabled": enabled.isChecked(), "step": step.value(),
+                "all_tabs": all_tabs.isChecked(), "persist": persist.isChecked(),
+                "indicator": indicator.isChecked(),
+            })
+            for _, _, tab in self.all_terminal_tabs():
+                tab._zoom_wheel_remainder = 0
+                tab._zoom_pixel_remainder = 0
+            return self.save_settings()
+
+        if page is not None:
+            buttons.hide()
+            page.register(apply_values, lambda: (enabled.isChecked(), all_tabs.isChecked(),
+                persist.isChecked(), indicator.isChecked(), step.value()))
+            return
         try:
             if dialog.exec() == QDialog.DialogCode.Accepted:
-                self.terminal_zoom_preferences = zoom_preferences({
-                    "enabled": enabled.isChecked(), "step": step.value(),
-                    "all_tabs": all_tabs.isChecked(), "persist": persist.isChecked(),
-                    "indicator": indicator.isChecked(),
-                })
-                for _, _, tab in self.all_terminal_tabs():
-                    tab._zoom_wheel_remainder = 0
-                    tab._zoom_pixel_remainder = 0
-                self.save_settings()
+                apply_values()
         finally:
             dialog.deleteLater()
 
@@ -4956,15 +5144,26 @@ class TerminalWindow(QMainWindow):
             self.apply_color_scheme()
             self.save_settings()
 
-    def show_theme_dialog(self):
+    def show_theme_dialog(self, *, page=None):
         original_theme_mode = self.theme_mode
         original_theme_config = json.loads(json.dumps(self.theme_config))
         original_window_opacity = self.window_opacity
 
-        dialog = QDialog(self)
+        draft = {"mode": self.theme_mode, "config": json.loads(json.dumps(self.theme_config)),
+                 "opacity": self.window_opacity, "scheme": self.color_scheme_name}
+
+        def preview_changes():
+            if page is None:
+                self.theme_mode = draft["mode"]
+                self.theme_config = draft["config"]
+                self.window_opacity = draft["opacity"]
+                self.apply_color_scheme()
+
+        dialog = page if page is not None else QDialog(self)
         dialog.setWindowTitle(translate("settings.theme", getattr(self, "ui_language", "de")))
-        dialog.resize(760, 740)
-        dialog.setMinimumWidth(650)
+        if page is None:
+            dialog.resize(760, 740)
+            dialog.setMinimumWidth(650)
         outer_layout = QVBoxLayout(dialog)
         scroll_area = QScrollArea(dialog)
         scroll_area.setWidgetResizable(True)
@@ -4980,7 +5179,9 @@ class TerminalWindow(QMainWindow):
         mode_combo.addItem(translate("theme.light", getattr(self, "ui_language", "de")), "light")
         mode_combo.addItem(translate("theme.dark", getattr(self, "ui_language", "de")), "dark")
         mode_combo.addItem(translate("theme.system", getattr(self, "ui_language", "de")), "system")
-        mode_index = mode_combo.findData(self.theme_mode)
+        if page is not None:
+            mode_combo.addItem(translate("theme.high_contrast", getattr(self, "ui_language", "de")), "high_contrast")
+        mode_index = mode_combo.findData("high_contrast" if page is not None and draft["scheme"] == "Hoher Kontrast" else draft["mode"])
         mode_combo.setCurrentIndex(mode_index if mode_index >= 0 else 1)
         layout.addRow(translate("theme.mode", getattr(self, "ui_language", "de")), mode_combo)
 
@@ -4994,7 +5195,7 @@ class TerminalWindow(QMainWindow):
             if value == "light":
                 return "light"
             if value == "system":
-                return self.current_theme_key()
+                return self.system_theme_key()
             return "dark"
 
         def update_button_style(button, color):
@@ -5014,7 +5215,7 @@ class TerminalWindow(QMainWindow):
 
             def choose_color():
                 theme_key = selected_theme_key()
-                current = QColor(self.theme_config[theme_key].get(key, "#000000"))
+                current = QColor(draft["config"][theme_key].get(key, "#000000"))
                 picker = QColorDialog(current, dialog)
                 picker.setWindowTitle(label)
                 picker.setOption(QColorDialog.ColorDialogOption.DontUseNativeDialog, True)
@@ -5022,15 +5223,15 @@ class TerminalWindow(QMainWindow):
 
                 def preview_color(color):
                     if color.isValid():
-                        self.theme_config[theme_key][key] = color.name().upper()
+                        draft["config"][theme_key][key] = color.name().upper()
                         refresh_controls_from_theme()
-                        self.apply_color_scheme()
+                        preview_changes()
 
                 picker.currentColorChanged.connect(preview_color)
                 if picker.exec() != QDialog.DialogCode.Accepted:
-                    self.theme_config[theme_key][key] = current.name().upper()
+                    draft["config"][theme_key][key] = current.name().upper()
                     refresh_controls_from_theme()
-                    self.apply_color_scheme()
+                    preview_changes()
                 else:
                     preview_color(picker.currentColor())
 
@@ -5050,7 +5251,7 @@ class TerminalWindow(QMainWindow):
 
             def choose_color():
                 theme_key = selected_theme_key()
-                terminal_colors = self.theme_config[theme_key].setdefault(
+                terminal_colors = draft["config"][theme_key].setdefault(
                     "terminal_colors",
                     self.default_theme_config()[theme_key].get("terminal_colors", {}).copy(),
                 )
@@ -5064,13 +5265,13 @@ class TerminalWindow(QMainWindow):
                     if color.isValid():
                         terminal_colors[key] = color.name().upper()
                         refresh_controls_from_theme()
-                        self.apply_color_scheme()
+                        preview_changes()
 
                 picker.currentColorChanged.connect(preview_color)
                 if picker.exec() != QDialog.DialogCode.Accepted:
                     terminal_colors[key] = current.name().upper()
                     refresh_controls_from_theme()
-                    self.apply_color_scheme()
+                    preview_changes()
                 else:
                     preview_color(picker.currentColor())
 
@@ -5097,7 +5298,7 @@ class TerminalWindow(QMainWindow):
         prompt_enabled_check = QCheckBox(
             translate("theme.prompt_enabled", getattr(self, "ui_language", "de")), dialog)
         def prompt_enabled_changed(checked):
-            self.theme_config[selected_theme_key()]["prompt_enabled"] = bool(checked)
+            draft["config"][selected_theme_key()]["prompt_enabled"] = bool(checked)
         prompt_enabled_check.toggled.connect(prompt_enabled_changed)
         layout.addRow(translate("theme.prompt", getattr(self, "ui_language", "de")) + ":", prompt_enabled_check)
 
@@ -5157,7 +5358,7 @@ class TerminalWindow(QMainWindow):
         outer_layout.addWidget(buttons)
 
         def refresh_controls_from_theme():
-            theme = self.theme_config[selected_theme_key()]
+            theme = draft["config"][selected_theme_key()]
             update_button_style(accent_button, self.normalize_hex_color(theme.get("accent"), "#339CFF"))
             update_button_style(background_button, self.normalize_hex_color(theme.get("background"), "#181818"))
             update_button_style(foreground_button, self.normalize_hex_color(theme.get("foreground"), "#FFFFFF"))
@@ -5205,14 +5406,20 @@ class TerminalWindow(QMainWindow):
             )
 
         def mode_changed():
-            self.theme_mode = str(mode_combo.currentData() or "dark")
+            mode = str(mode_combo.currentData() or "dark")
+            draft["mode"] = "dark" if mode == "high_contrast" else mode
+            draft["scheme"] = {"light": "Hell", "dark": "Dunkel", "system": "System",
+                               "high_contrast": "Hoher Kontrast"}[mode]
+            if mode == "high_contrast":
+                draft["config"]["dark"].update(background="#101010", foreground="#FFFFFF",
+                    input_background="#181818", accent="#339CFF", contrast=85)
             refresh_controls_from_theme()
-            self.apply_color_scheme()
+            preview_changes()
 
         def contrast_changed(value):
-            self.theme_config[selected_theme_key()]["contrast"] = int(value)
+            draft["config"][selected_theme_key()]["contrast"] = int(value)
             contrast_value.setText(str(value))
-            self.apply_color_scheme()
+            preview_changes()
 
         def background_opacity_changed(value):
             snapped = max(0, min(100, int(round(value / 5) * 5)))
@@ -5220,10 +5427,10 @@ class TerminalWindow(QMainWindow):
                 background_opacity_slider.blockSignals(True)
                 background_opacity_slider.setValue(snapped)
                 background_opacity_slider.blockSignals(False)
-            self.theme_config[selected_theme_key()]["background_opacity"] = snapped
+            draft["config"][selected_theme_key()]["background_opacity"] = snapped
             background_opacity_value.setText(f"{snapped} %")
             refresh_controls_from_theme()
-            self.apply_color_scheme()
+            preview_changes()
 
         def opacity_changed(value):
             snapped = max(20, min(100, int(round(value / 5) * 5)))
@@ -5231,13 +5438,13 @@ class TerminalWindow(QMainWindow):
                 opacity_slider.blockSignals(True)
                 opacity_slider.setValue(snapped)
                 opacity_slider.blockSignals(False)
-            self.window_opacity = snapped
+            draft["opacity"] = snapped
             opacity_value.setText(f"{snapped} %")
-            self.apply_color_scheme()
+            preview_changes()
 
         def transparent_changed(checked):
-            self.theme_config[selected_theme_key()]["transparent_sidebar"] = bool(checked)
-            self.apply_color_scheme()
+            draft["config"][selected_theme_key()]["transparent_sidebar"] = bool(checked)
+            preview_changes()
 
         mode_combo.currentIndexChanged.connect(mode_changed)
         contrast_slider.valueChanged.connect(contrast_changed)
@@ -5247,16 +5454,44 @@ class TerminalWindow(QMainWindow):
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
 
-        opacity_slider.setValue(self.window_opacity)
-        opacity_value.setText(f"{self.window_opacity} %")
+        opacity_slider.blockSignals(True)
+        opacity_slider.setValue(draft["opacity"])
+        opacity_slider.blockSignals(False)
+        opacity_value.setText(f"{draft['opacity']} %")
         refresh_controls_from_theme()
 
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            if self.theme_mode == "light":
+        def commit_theme():
+            self.theme_mode = draft["mode"]
+            self.theme_config = json.loads(json.dumps(draft["config"]))
+            self.window_opacity = draft["opacity"]
+            if page is not None:
+                self.color_scheme_name = draft["scheme"]
+            elif self.theme_mode == "light":
                 self.color_scheme_name = "Hell"
             elif self.theme_mode == "dark":
                 self.color_scheme_name = "Dunkel"
-            self.save_settings()
+            self.apply_color_scheme()
+            return self.save_settings()
+
+        if page is not None:
+            buttons.hide()
+            reset = QPushButton(translate("settings.reset_theme", getattr(self, "ui_language", "de")), page)
+            def reset_draft():
+                draft["config"] = self.default_theme_config()
+                draft["opacity"] = 100
+                draft["mode"] = "dark"
+                draft["scheme"] = "Dunkel"
+                mode_combo.blockSignals(True)
+                mode_combo.setCurrentIndex(mode_combo.findData("dark"))
+                mode_combo.blockSignals(False)
+                opacity_slider.setValue(100)
+                refresh_controls_from_theme()
+            reset.clicked.connect(reset_draft)
+            outer_layout.addWidget(reset)
+            scroll_area.setMinimumHeight(560)
+            page.register(commit_theme, lambda: json.dumps(draft, sort_keys=True))
+        elif dialog.exec() == QDialog.DialogCode.Accepted:
+            commit_theme()
         else:
             self.theme_mode = original_theme_mode
             self.theme_config = original_theme_config
@@ -5614,6 +5849,11 @@ Schnellbefehle (Ansicht → Schnellbefehle → Leiste anzeigen / Buttons verwalt
 - Konfiguration liegt dauerhaft in ShellDeckTerminal/quick_commands.json und wird bei Updates nicht überschrieben.
 - Beim Bearbeiten eine Gruppe wählen oder einen neuen Gruppennamen eingeben (leer = Ungruppiert). Die Lupe in der Leiste filtert nach Gruppe und Suchtext; „Alle Gruppen“ und eine leere Suche zeigen alles. Der Filter gilt nur für die Anzeige, nicht für Tastenkürzel. Ziehen sortiert nur sichtbare Einträge. Im Filterdialog kann eine ganze Gruppe als JSON exportiert oder hinzugefügt werden; gleiche Gruppennamen werden zusammengeführt. Import führt nichts aus, entfernt Tastenkürzel und verlangt vor Ausführung eine Bestätigung. Maximal 250 Befehle; ungültige Dateien werden abgelehnt. Rechtsklick → In Befehlseditor übernehmen lädt den Befehl ohne Ausführung in den leeren Editor des aktiven Tabs; bei automatischer Speicherung oder vorhandenem Entwurf wird die Übernahme abgelehnt.
 - In der Lupe Gruppenansicht und automatische Projektfilterung getrennt aktivieren. Gruppenüberschrift anklicken zum Ein-/Ausklappen; Befehle direkt ziehen: obere/untere Hälfte eines Befehls = davor/dahinter, Gruppenüberschrift = ans Ende. Gruppenwechsel nur bei gleicher Projektbindung; sonst den Befehl bearbeiten. Ziehen führt nichts aus. Rechtsklick auf eine benannte Überschrift oder Gruppe verwalten in der Lupe: umbenennen, auflösen (Befehle bleiben erhalten), einen lokalen Projektordner zuordnen oder lösen. Automatik zeigt globale und zum aktuellen Ordner passende Gruppen einschließlich Unterordnern. Projektgebundene Befehle und ihre Kürzel werden außerhalb des passenden Ordners oder bei unbekanntem Ordner abgelehnt; kein neuer Tab für diese Befehle. Linux nutzt den lokalen Shell-Ordner, andere Systeme den erfassten Tab-Ordner; kein Sicherheits-Sandboxing. Ordnerbindungen bleiben lokal, nicht im JSON-Export. Im Befehlseditor speichert Als Schnellbefehl speichern eine Kopie ohne Ausführung; Entwurf und Datei bleiben unverändert. Die Gruppenansicht ist standardmäßig aktiv. Befehle ohne Zuordnung erscheinen automatisch in der festen Gruppe „Ungruppiert“; diese bleibt global und kann nicht umbenannt oder aufgelöst werden. Die flache Ansicht bleibt wählbar. Den inneren Rand der geöffneten Schnellbefehlsleiste mit gedrückter linker Maustaste ziehen. Die Breite wird beim Loslassen gespeichert, getrennt für normale und kompakte Ansicht. Beim automatischen Einklappen bleibt die gespeicherte Breite erhalten.
+- Ein Profil auswählen: vorhandenen Profil-Tab nutzen oder neu öffnen. Ausgabe vor Ausführung bereinigen (clear/cls). Zielprofil nicht vorhanden. Bitte Schnellbefehl bearbeiten. Zieltab nicht bereit. Bitte erneut ausführen, sobald die Shell frei ist. Profil mit Startaktion geöffnet. Schnellbefehl erst bei freier Shell erneut anklicken.
+- Buttons verwalten… Mehrere Befehle markieren, Zielgruppe wählen und zuordnen. Gruppen können leer bleiben; beim Auflösen bleiben die Befehle unter Ungruppiert erhalten. Änderungen werden sofort gespeichert. Die Verwaltung führt keine Befehle aus.
+- Unter Einstellungen → Schnellbefehle Position links, rechts, oben oder unten wählen. Horizontale Leisten scrollen seitwärts; die Befehle lassen sich auch dort ziehen. Leistenfarbe über Anwenden speichern. Gruppenfarbe in der Verwaltung und Befehlsfarbe sowie Symbol beim Bearbeiten eines Befehls einstellen; ↻ entfernt die eigene Farbe. Befehlsfarben haben Vorrang vor Gruppenfarben. Farben und Symbole ändern keine Befehle.
+- Gruppen- oder Befehlsfarbe im Kontextmenü oder in der Verwaltung öffnen. Hintergrund und Text getrennt wählen; ohne eigene Textfarbe wird bei farbigem Hintergrund automatisch ein Kontrast gewählt. ↻ setzt den jeweiligen Wert zurück. Befehlsfarben haben Vorrang. Farben automatisch zuweisen: Bereich und Palette wählen; bestehende Farben bleiben standardmäßig erhalten. Die Vorschau zeigt das Ergebnis, OK speichert sofort und aktualisiert die Leiste.
+- Unter Einstellungen → Schnellbefehle „Automatisch gruppieren“ öffnen. Analyse nach Name, Befehl, mit Fallback oder kombiniert wählen. Standardmäßig nur ungruppierte Befehle; fehlende Gruppen können erstellt und eingefärbt werden. Vorhandene Gruppen bevorzugen. Die Vorschau erlaubt manuelle Zielwahl; unklare Fälle bleiben unverändert und Projektbindungen bleiben geschützt. OK speichert sofort, Abbrechen ändert nichts. Rücknahme der letzten Gruppierung ist in derselben Sitzung möglich, solange die Schnellbefehlsdaten unverändert sind. Keine Befehle werden ausgeführt.
 
 Vorbefehl-Leiste oben rechts
 - Die Vorbefehl-Leiste sitzt rechts in der Menüleiste.
@@ -5677,21 +5917,23 @@ Ansicht-Menü
 - Aktuellen Tab wieder ins Hauptfenster koppeln: holt einen entkoppelten Tab zurück.
 - Befehlseditor: Ansicht → Befehlseditor oder Rechtsklick im Terminal bzw. auf einen Tab. Enter erzeugt eine neue Zeile; Übernehmen bereitet Eingaben ohne Ausführung vor. Ausführen benötigt eine ausdrückliche Bestätigung und eine freie lokale Bash mit ShellDeck-Prompt, PTY und VT; Bash nach dem Update neu starten. Der aktivierte Vorbefehl kann auf Wunsch als erster Teil desselben Blocks ausgeführt werden. Nach Übernehmen gilt bei manuellem Enter die normale Vorbefehlseinstellung. Im klassischen Eingabefeld ist nur Übernehmen möglich; bei anderen Shells Entwurf kopieren oder als UTF-8-Datei speichern. Automatisch speichern neben Speichern ist zunächst aus. Beim Aktivieren eine Datei wählen; Änderungen werden automatisch gespeichert. Bei Dateikonflikt oder Fehler stoppt die Funktion. Beim Laden oder Verwerfen wird sie ausgeschaltet; die Datei bleibt erhalten. Nach Neustart den Entwurf manuell laden. Beim Schließen eines Tabs, Wechseln des Workspace oder Beenden wird vor Verlust eines ungespeicherten Entwurfs gewarnt. Während der kurzen Übergabe keine weiteren Terminaleingaben; Strg+C bricht ab. Ein abgebrochener Transfer kann vorbereiteten Text hinterlassen; vor Enter prüfen. Keine Passwörter in Entwürfen speichern. Zeilenenden werden zu LF normalisiert; Dateien bis 256 KiB, Übergabe bis 64 KiB. Das Kontextmenü im Entwurf verwendet die gewählte ShellDeck-Sprache; Löschen entfernt nur den markierten Text.
 - Tab-Aktivitätsanzeige: per Rechtsklick auf den gewünschten Tab im Kontextmenü einzeln einschalten oder ausschalten. Neue Tabs und bisherige Tabs ohne gespeicherte Einzelauswahl sind inaktiv. Die Auswahl bleibt beim Wiederherstellen der Tabs und Workspaces erhalten. Die Tab-Miniaturvorschau wird weiterhin separat im Menü Ansicht eingeschaltet (standardmäßig aus). Die animierte Anzeige meldet laufende Vordergrundbefehle auch ohne Ausgabe; ein Haken oder Kreuz zeigt den bekannten Bash-Rückgabecode an, ein gelber Punkt neue Ausgabe in einem nicht sichtbaren Tab. Beim Anzeigen des Tabs werden Abschluss und neue Ausgabe quittiert. Der Statuskanal benötigt eine neu gestartete lokale PTY-Bash mit ShellDeck-Prompt; bei anderen Shells ist der Status eingeschränkt oder unbekannt. Hintergrundjobs nach Rückkehr zum Prompt werden nicht verfolgt. Die Vorschau erscheint nach 500 ms über einer Registerkarte und zeigt bis zu 24 Zeilen mit je 100 Zeichen des Terminalbereichs als Textminiatur, ohne Tabwechsel oder Eingabe. Sie wird höchstens viermal pro Sekunde geprüft und bei Änderungen aktualisiert. Keine Aufzeichnungen; beim Verlassen verschwindet sie. Bei vertraulichen Ausgaben die Vorschau deaktivieren.
+- Im Menü Ansicht kann die Tab-Miniaturvorschau in Farbe separat aktiviert werden (standardmäßig aus). Sie zeigt die verfügbaren Text- und Hintergrundfarben; die Vorschau hat immer einen Rahmen.
 
 Einstellungen-Menü
-- Standardeinstellungen bündelt die dauerhaft gespeicherten App-Vorgaben: Schriftart, Farbschema und Design, Standardbefehl und Startordner, History und Scrollback, Vorbefehl, Profil-/Workspace-Übernahme, Systemintegration, KI-Menü sowie Shell, Engine, Terminalmodus und Startansicht für neue Tabs.
-- Die dauerhaft gespeicherten Optionen sind dort durch Trennlinien nach Darstellung, Verhalten und neuen Tabs gruppiert. Der Startordner lässt sich setzen oder zurücksetzen.
+- Einstellungen öffnet direkt das zentrale Fenster mit dauerhaft gespeicherten App-Vorgaben: Schriftart, Farbschema und Design, Standardbefehl und Startordner, History und Scrollback, Vorbefehl, Profil-/Workspace-Übernahme, Systemintegration, KI-Menü sowie Shell, Engine, Terminalmodus und Startansicht für neue Tabs.
+- Die Optionen sind dort in Kategorien gruppiert; die Suche findet Kategorien und Einstellungsgruppen. Der Startordner lässt sich setzen oder zurücksetzen.
 - Design anpassen: bearbeitet Akzent, Hintergrund, Textfarbe, Eingabefeld, Terminal-Farben, Kontrast, Hintergrund-Deckkraft und Fenster-Transparenz.
 - Shell-Prompt und Python-Umgebung besitzen im Design-Dialog eigene Farbwerte sowie eine Vorschau. "Lokalen PTY-Bash-Prompt automatisch faerben" wirkt nur bei neu gestarteten lokalen PTY-Bash-Tabs unter Linux/macOS. QProcess, SSH-Gegenseite, Windows-ConPTY und andere Shells erhalten keine automatische Prompt-Umstellung. ShellDeck-eigene, ab dieser Version neu erzeugte Prompt-Farbrollen werden im PTY-Renderer sofort umgefaerbt, auch im sichtbaren Verlauf; sonstige ANSI-Farben bleiben unveraendert. Die Farbauswahl zeigt eine Live-Vorschau und kann mit Abbrechen zurueckgesetzt werden. Die Bash-Startdatei ist temporaer und veraendert weder ~/.bashrc noch ~/.profile. Die Farbeingabe fuer Befehlsmarker/Fehler-Marker ersetzt keine Exitcode-Erkennung.
 - Shell, Terminal und Ansicht für neue Tabs: speichert Shell-Backend, Engine, Terminalmodus und Standardaufteilung. Gespeicherte Profile, Workspaces und Tab-Einstellungen behalten ihre eigenen Werte.
 - Aktuellen Tab einstellen: ändert nur Shell-Backend oder Engine des aktiven Tabs und damit nicht die persönlichen Vorgaben.
 - Fehlende Backend-Pakete installieren: richtet optionale Backend-Abhängigkeiten ein.
 - Terminalschrift: Ctrl+Mausrad (macOS: Cmd), Ctrl+Plus/Minus oder Ctrl+0 zum Zurücksetzen ändern standardmäßig nur den aktuellen Tab vorübergehend. Ohne Modifikator scrollt das Mausrad wie bisher. Im VT-Alternativbildschirm und bei aktiver Anwendungs-Maussteuerung bleiben die Eingaben beim Terminalprogramm. Eine neue globale Schriftwahl setzt den lokalen Zoom zurück.
-- Unter Einstellungen → Standardeinstellungen → Terminalschriftzoom lassen sich Zoom, Schrittweite, alle Tabs, Wiederherstellung beim Neustart und Größenanzeige einstellen. Die globale Schrift bleibt unverändert. Im VT werden breite Zeichen über zwei Zellen gezeichnet; arabische und persische Wörter werden zusammen geformt. Bei unklarer Zuordnung, insbesondere RTL-Eingaben, bleibt der Bash-Mauscursor gesperrt. Gleich formatierte arabische und persische Wörter mit einem einzelnen Leerzeichen werden als Phrase geformt. Die visuelle Textauswahl bleibt eingeschränkt. Strg+C verwirft in Bash die noch nicht ausgeführte Eingabe. Die alte Zeile kann mit ^C sichtbar bleiben; ein neuer Prompt zeigt den Abbruch an. Ein Klick auf die aktuelle Cursorposition wird ebenfalls geprüft. Beim Markieren im VT werden breite Zeichen und zusammenhängend geformte RTL-Phrasen vollständig ausgewählt und in ihrer ursprünglichen logischen Reihenfolge kopiert. Eine buchstabengenaue Auswahl innerhalb solcher Phrasen ist noch nicht verfügbar. In gemischten Bash-Eingaben mit arabischen oder persischen Buchstaben ist ein Mausklick in eindeutig zuordenbaren Bereichen außerhalb der geformten RTL-Phrase möglich. Klicks innerhalb der Phrase bleiben gesperrt. Zahlen zwischen RTL-Wörtern und geeignete arabische Satzzeichen mit folgendem Leerzeichen können in derselben Phrase dargestellt werden. Solche Phrasen werden als Ganzes kopiert; Mausklicks zur Cursorbewegung innerhalb der Phrase bleiben gesperrt. Bei unterstützten RTL-Zahlenphrasen ist die Bash-Cursorbewegung per Mausklick außerhalb der Phrase möglich; innerhalb bleibt sie gesperrt. Ausnahme: Beim normalen Ziehen innerhalb einer einzelnen RTL-Phrase können eindeutig zugeordnete Schriftzeichengruppen einzeln markiert werden. Bei mehrdeutiger Zuordnung oder beim Verlassen der Phrase bleibt die Ganzphrasenauswahl; die Maus-Cursorbewegung innerhalb bleibt gesperrt. Ein einzelnes Zeichen markieren: mit der linken Maustaste innerhalb seiner sichtbaren Fläche kurz ziehen und loslassen. Ein einfacher Klick markiert nichts. Weitere Ausnahme: Strg+Klick (macOS: Cmd+Klick) kann in einem einzelnen arabischen oder persischen Wort zwischen eindeutig zugeordneten Schriftzeichengruppen positionieren. Dort zeigt ein schmaler Cursor die Einfügestelle. Wortgrenzen, Zahlenphrasen und unklare Positionen bleiben gesperrt. Diese Ausnahme gilt auch innerhalb einzelner Wörter einer rein arabischen oder persischen Phrase mit einfachen Leerzeichen, wenn das gesamte Schriftlayout eindeutig ist. Bei solchen einfachen RTL-Phrasen sind jetzt auch die beiden Seiten eines einzelnen Leerzeichens per Strg+Klick (macOS: Cmd) erreichbar. Es gilt die nächstgelegene eindeutige Schriftgrenze. Genau in der Mitte eines eindeutig zugeordneten Leerzeichens wird dessen rechte sichtbare Grenze gewählt. In komplexen Phrasen sind jetzt eindeutige Grenzen innerhalb von Wörtern und Zahlen erreichbar; Richtungswechsel, Satzzeichengrenzen außerhalb von Zahlen und mehrdeutige Positionen bleiben gesperrt. Auch ein eindeutig zugeordnetes einzelnes Leerzeichen zwischen Wörtern und Zahlen ist auf beiden Seiten erreichbar. In seiner Mitte gilt die rechte sichtbare Grenze. Der schmale RTL-Cursor blinkt wie der Blockcursor; die Pfeiltasten folgen weiterhin der logischen Bash-Zeichenreihenfolge, die bei RTL visuell umgekehrt erscheinen kann.
-- Unter Einstellungen → Tastenkürzel die Fensteraktionen einzeln belegen. — deaktiviert das Kürzel. Neue Belegungen sind auf Ctrl+PgUp/PgDown und Ctrl+Shift+F1–F12 begrenzt; bekannte System- und Schnellbefehlskonflikte werden abgelehnt. Standardbelegung wiederherstellen und OK speichern; Abbrechen ändert nichts. Vorheriger/Nächster Tab (Ansicht) wechselt zyklisch im aktiven Bereich des Hauptfensters, zunächst ohne Kürzel. F1, F8, Strg+C und weitere feste Terminalkürzel bleiben unverändert. Erkannte Passwort-/Interaktionsprompts und VT-Vollbildprogramme haben bei den verwalteten Kürzeln Vorrang. Keine globalen Systemkürzel.
+- Unter Einstellungen → Erscheinungsbild → Terminalschriftzoom lassen sich Zoom, Schrittweite, alle Tabs, Wiederherstellung beim Neustart und Größenanzeige einstellen. Die globale Schrift bleibt unverändert. Im VT werden breite Zeichen über zwei Zellen gezeichnet; arabische und persische Wörter werden zusammen geformt. Bei unklarer Zuordnung, insbesondere RTL-Eingaben, bleibt der Bash-Mauscursor gesperrt. Gleich formatierte arabische und persische Wörter mit einem einzelnen Leerzeichen werden als Phrase geformt. Die visuelle Textauswahl bleibt eingeschränkt. Strg+C verwirft in Bash die noch nicht ausgeführte Eingabe. Die alte Zeile kann mit ^C sichtbar bleiben; ein neuer Prompt zeigt den Abbruch an. Ein Klick auf die aktuelle Cursorposition wird ebenfalls geprüft. Beim Markieren im VT werden breite Zeichen und zusammenhängend geformte RTL-Phrasen vollständig ausgewählt und in ihrer ursprünglichen logischen Reihenfolge kopiert. Eine buchstabengenaue Auswahl innerhalb solcher Phrasen ist noch nicht verfügbar. In gemischten Bash-Eingaben mit arabischen oder persischen Buchstaben ist ein Mausklick in eindeutig zuordenbaren Bereichen außerhalb der geformten RTL-Phrase möglich. Klicks innerhalb der Phrase bleiben gesperrt. Zahlen zwischen RTL-Wörtern und geeignete arabische Satzzeichen mit folgendem Leerzeichen können in derselben Phrase dargestellt werden. Solche Phrasen werden als Ganzes kopiert; Mausklicks zur Cursorbewegung innerhalb der Phrase bleiben gesperrt. Bei unterstützten RTL-Zahlenphrasen ist die Bash-Cursorbewegung per Mausklick außerhalb der Phrase möglich; innerhalb bleibt sie gesperrt. Ausnahme: Beim normalen Ziehen innerhalb einer einzelnen RTL-Phrase können eindeutig zugeordnete Schriftzeichengruppen einzeln markiert werden. Bei mehrdeutiger Zuordnung oder beim Verlassen der Phrase bleibt die Ganzphrasenauswahl; die Maus-Cursorbewegung innerhalb bleibt gesperrt. Ein einzelnes Zeichen markieren: mit der linken Maustaste innerhalb seiner sichtbaren Fläche kurz ziehen und loslassen. Ein einfacher Klick markiert nichts. Weitere Ausnahme: Strg+Klick (macOS: Cmd+Klick) kann in einem einzelnen arabischen oder persischen Wort zwischen eindeutig zugeordneten Schriftzeichengruppen positionieren. Dort zeigt ein schmaler Cursor die Einfügestelle. Wortgrenzen, Zahlenphrasen und unklare Positionen bleiben gesperrt. Diese Ausnahme gilt auch innerhalb einzelner Wörter einer rein arabischen oder persischen Phrase mit einfachen Leerzeichen, wenn das gesamte Schriftlayout eindeutig ist. Bei solchen einfachen RTL-Phrasen sind jetzt auch die beiden Seiten eines einzelnen Leerzeichens per Strg+Klick (macOS: Cmd) erreichbar. Es gilt die nächstgelegene eindeutige Schriftgrenze. Genau in der Mitte eines eindeutig zugeordneten Leerzeichens wird dessen rechte sichtbare Grenze gewählt. In komplexen Phrasen sind jetzt eindeutige Grenzen innerhalb von Wörtern und Zahlen erreichbar; Richtungswechsel, Satzzeichengrenzen außerhalb von Zahlen und mehrdeutige Positionen bleiben gesperrt. Auch ein eindeutig zugeordnetes einzelnes Leerzeichen zwischen Wörtern und Zahlen ist auf beiden Seiten erreichbar. In seiner Mitte gilt die rechte sichtbare Grenze. Der schmale RTL-Cursor blinkt wie der Blockcursor; die Pfeiltasten folgen weiterhin der logischen Bash-Zeichenreihenfolge, die bei RTL visuell umgekehrt erscheinen kann.
+- Unter Einstellungen → Tastenkürzel direkt die gewünschte Taste drücken. F1–F12 mit oder ohne Strg, Alt oder Umschalt sowie Strg+Bild auf/ab sind belegbar, soweit nicht reserviert. Hilfe (Standard F1) und Schnellbefehlsleiste (Standard F8) sind ebenfalls konfigurierbar. Löschen deaktiviert ein Kürzel. Bekannte Systemkürzel (z. B. Alt+Tab), Terminalkürzel und doppelte Belegungen werden abgelehnt; fremde Desktopbelegungen sind nicht vollständig ermittelbar. Erkannte Passwort-/Interaktionsprompts und VT-Vollbildprogramme haben Vorrang. Anwenden oder OK speichert, Abbrechen verwirft nicht angewandte Änderungen. Vorheriger/Nächster Tab wechselt zyklisch im aktiven Bereich. Keine globalen Systemkürzel.
+- Einstellungen: Einstellungen direkt in den Kategorien bearbeiten. Anwenden oder OK übernimmt die Änderungen aller geöffneten Seiten; Abbrechen verwirft nicht angewandte Änderungen. Gruppen-, Profil-, Workspace-Verwaltung, Aktionen für den aktuellen Tab und Systemaktionen wirken sofort nach ihrer eigenen Bestätigung.
 
 KI-Menü und Ollama
-- Das KI-Menü ist standardmäßig ausblendbar und wird über Einstellungen → Standardeinstellungen → KI-Menü / Ollama aktivieren gesteuert.
+- Das KI-Menü ist standardmäßig ausblendbar und wird über Einstellungen → KI → KI-Menü / Ollama aktivieren gesteuert.
 - Neuer Ollama-Chat: startet einen neuen Ollama-API-Tab mit ausgewähltem Modell.
 - Ollama-Modell wählen: liest verfügbare Modelle über ollama list aus und merkt das bevorzugte Modell.
 - Ollama-Gespräch löschen: leert Ausgabe und Kontext des aktuellen Ollama-Tabs.
@@ -5720,7 +5962,7 @@ Ollama – erster Chat (Schritt für Schritt)
 3. Falls die Liste leer ist, lade in einem normalen Shell-Tab ein für dein System geeignetes Modell, z. B. mit `ollama pull gemma3:1b`. Die Verfügbarkeit des Modells hängt von deiner Ollama-Installation ab.
 4. Stelle sicher, dass der lokale Ollama-Dienst läuft. ShellDeck verbindet sich für den eingebauten Chat mit `http://127.0.0.1:11434/api/generate` (lokale API). Auf Systemen ohne laufenden Dienst kann `ollama serve` nötig sein. Nicht doppelt starten, wenn der Dienst bereits läuft.
 ## In ShellDeck
-5. Öffne `Einstellungen → Standardeinstellungen → KI-Menü / Ollama aktivieren` und aktiviere den Eintrag. Danach erscheint das Menü `KI`.
+5. Öffne `Einstellungen → KI → KI-Menü / Ollama aktivieren` und aktiviere den Eintrag. Danach erscheint das Menü `KI`.
 6. Wähle `KI → Neuer Ollama-Chat`, dann ein lokal installiertes Modell. Es öffnet sich ein eigener Chat-Tab mit klassischem Eingabefeld, unabhängig davon, welche Terminal-Engine normale Tabs nutzen.
 7. Schreibe unten eine Frage, zum Beispiel `Erkläre mir den Unterschied zwischen cd und pwd.`; sende sie mit Enter oder `An Ollama senden`.
 8. Im Chat-Tab werden weitere Eingaben als Fragen an Ollama geschickt, nicht als Shell-Befehle. Zum Beenden ` /bye` (ohne das führende Leerzeichen), `exit` oder `quit` senden oder den Tab schließen.
@@ -5755,7 +5997,7 @@ Ollama – Dateien und Code im Chat
 
 Ollama – häufige Fehler und Lösungen
 ## Problem: KI-Menü fehlt
-- Öffne `Einstellungen → Standardeinstellungen → KI-Menü / Ollama aktivieren`. Das Menü ist standardmäßig ausblendbar. Das Aktivieren installiert weder Ollama noch ein Modell.
+- Öffne `Einstellungen → KI → KI-Menü / Ollama aktivieren`. Das Menü ist standardmäßig ausblendbar. Das Aktivieren installiert weder Ollama noch ein Modell.
 ## Problem: Kein Modell zur Auswahl
 - Prüfe in einem Shell-Tab `ollama --version` und `ollama list`. Falls nichts installiert ist, lade ein passendes Modell mit `ollama pull <modell>` und öffne die Modellauswahl erneut.
 - ShellDeck liest `ollama list` über das ausführbare Programm im PATH. Die Auswahlliste kann leer sein, obwohl ein anderer Ollama-Dienst auf einem anderen Rechner existiert.
@@ -6295,12 +6537,12 @@ Hinweise
 
         QTimer.singleShot(300, run_when_ready)
 
-    def show_system_integration_dialog(self):
+    def show_system_integration_dialog(self, *, page=None):
         """Zeigt plattformabhängig nur die sinnvollen Integrationsaktionen."""
         from shelldeck_i18n_integration_ui import integration_result_text
         language = self.ui_language
         info = system_integration.detect_platform_integration()
-        dialog = QDialog(self)
+        dialog = page if page is not None else QDialog(self)
         dialog.setWindowTitle(translate("integration.title", language))
         layout = QVBoxLayout(dialog)
 
@@ -6388,7 +6630,10 @@ Hinweise
         buttons.accepted.connect(dialog.accept)
         layout.addWidget(buttons)
         refresh_status()
-        dialog.exec()
+        if page is not None:
+            buttons.hide()
+        else:
+            dialog.exec()
 
 
     def closeEvent(self, event):

@@ -48,9 +48,11 @@ class Menu:
         self.parent, self.actions, self.submenus, self.deleted = parent, [], [], False
         parent.last_menu = self
 
-    def addAction(self, action):
+    def addAction(self, action, callback=None):
         if isinstance(action, str):
             action = Action(action, self)
+        if callback is not None:
+            action.triggered.connect(callback)
         assert action.parent is self
         self.actions.append(action)
         return action
@@ -82,7 +84,7 @@ def host_for(code, host=None):
     host = host if host is not None else SimpleNamespace()
     host.window = SimpleNamespace(ui_language=code)
     callbacks(host.window, 'save_current_output save_current_ollama_chat_markdown stop_current_ollama_response new_tab duplicate_current_tab rename_current_tab show_command_palette update_current_tab_directory close_current_tab attach_file_to_current_prompt')
-    callbacks(host, 'paste_into_inline_input cut_inline_selection copy_all_output copy_output_plain_text copy_all_output_plain_text clear_terminal_output copy_last_ollama_code_block show_output_search_dialog find_output_text paste_and_execute_command exit_client_mode restart_lost_batch_shell send_return_key send_control_character toggle_pure_terminal_mode rerun_command_task load_command_task_into_input undo_command_task delete_command_task clear_command_tasks command_task_details_text all_command_tasks_text set_command_task_panel_expanded load_selected delete_entries delete_filtered')
+    callbacks(host, 'open_command_editor paste_into_inline_input cut_inline_selection copy_all_output copy_output_plain_text copy_all_output_plain_text clear_terminal_output copy_last_ollama_code_block show_output_search_dialog find_output_text paste_and_execute_command exit_client_mode restart_lost_batch_shell send_return_key send_control_character toggle_pure_terminal_mode rerun_command_task load_command_task_into_input undo_command_task delete_command_task clear_command_tasks command_task_details_text all_command_tasks_text set_command_task_panel_expanded load_selected delete_entries delete_filtered')
     for attr in ('output_area', 'input_line'):
         widget = SimpleNamespace(mapToGlobal=lambda pos: pos, textCursor=lambda: SimpleNamespace(hasSelection=lambda: True))
         callbacks(widget, 'copy paste cut selectAll')
@@ -163,11 +165,13 @@ def test_context_menus_labels_callbacks_and_protection(code):
     menu = host.last_menu
     assert menu.deleted
     assert menu.direction == text_direction(code)
-    assert [a.text for a in menu.actions] == [translate(k, code) for k in OUTPUT_KEYS + COMMON_KEYS]
+    assert [a.text for a in menu.actions] == [translate(k, code) for k in ('editor.title',) + OUTPUT_KEYS + COMMON_KEYS]
     assert menu.submenus[0][0] == translate('classic.signal', code)
-    assert not menu.actions[2].enabled
-    assert menu.actions[2].tooltip == translate('classic.tip_cut_protected', code)
-    menu.actions[2].trigger()
+    menu.actions[0].trigger()
+    host.open_command_editor.assert_called_once_with()
+    assert not menu.actions[3].enabled
+    assert menu.actions[3].tooltip == translate('classic.tip_cut_protected', code)
+    menu.actions[3].trigger()
     host.cut_inline_selection.assert_not_called()
     assert menu.actions[-3].tooltip == translate('classic.tip_recover', code)
     host.restart_lost_batch_shell.assert_not_called()
@@ -176,10 +180,10 @@ def test_context_menus_labels_callbacks_and_protection(code):
     menu = host.last_menu
     assert menu.deleted
     assert menu.direction == text_direction(code)
-    assert [a.text for a in menu.actions] == [translate(k, code) for k in INPUT_KEYS + COMMON_KEYS]
-    assert menu.actions[2].tooltip == translate('classic.tip_paste_execute', code)
+    assert [a.text for a in menu.actions] == [translate(k, code) for k in ('editor.title',) + INPUT_KEYS + COMMON_KEYS]
+    assert menu.actions[3].tooltip == translate('classic.tip_paste_execute', code)
     host.paste_and_execute_command.assert_not_called()
-    menu.actions[2].trigger()
+    menu.actions[3].trigger()
     host.paste_and_execute_command.assert_called_once_with()
     task_menu = method('show_command_task_context_menu', clipboard)
     task_menu(host, 3)
